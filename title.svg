@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 195">
+<defs>
+ <linearGradient id="f" x2="0" y2="1"><stop stop-color="white"/><stop offset=".52" stop-color="white"/><stop offset=".53" stop-color="#d7f6ff"/><stop offset="1" stop-color="#87c3ff"/></linearGradient>
+ <linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff886"/><stop offset=".43" stop-color="#ffdf2b"/><stop offset=".44" stop-color="#ffc608"/><stop offset="1" stop-color="#ff9400"/></linearGradient>
+ <path id="R" fill-rule="evenodd" d="M0 100V0H61L75 14V54L62 67L78 100H48L34 70H27V100ZM27 22V48H47V22Z"/>
+ <path id="E" d="M0 0H66V23H27V38H60V60H27V77H66V100H0Z"/>
+ <path id="I" d="M0 0H27V100H0Z"/>
+ <path id="D" fill-rule="evenodd" d="M0 0H58L75 16V84L58 100H0ZM27 22V78H47V22Z"/>
+ <path id="O" fill-rule="evenodd" d="M0 15L15 0H60L75 15V85L60 100H15L0 85ZM28 22V78H47V22Z"/>
+ <path id="S" d="M0 14L14 0H60L74 14V32H47V22H27V36L62 43L74 55V86L60 100H14L0 86V67H27V78H47V63L12 56L0 44Z"/>
+ <path id="P" fill-rule="evenodd" d="M0 100V0H60L74 14V57L60 71H28V100ZM28 22V49H47V22Z"/>
+ <path id="N" d="M0 0H28L52 48V0H77V100H49L25 51V100H0Z"/>
+ <path id="A" fill-rule="evenodd" d="M0 100L21 0H63L84 100H55L52 83H31L28 100ZM35 62H48L42 22Z"/>
+ <path id="L" d="M0 0H28V77H61V100H0Z"/>
+ <path id="T" d="M0 0H77V23H52V100H25V23H0Z"/>
+ <g id="first"><use href="#R"/><use href="#E" x="82"/><use href="#I" x="156"/>
+ <g transform="translate(197 22) scale(.53 .56)"><use href="#D"/><use href="#O" x="84"/><use href="#S" x="168"/></g>
+ <path d="M197 4H325L324 12H197ZM197 89H324V97H197Z"/></g>
+ <g id="last" transform="translate(345 0)">
+ <use href="#P"/><use href="#E" x="81"/><path d="M85 -7L102 -25H128L144 -7H121L115 -13L108 -7Z"/>
+ <use href="#N" x="155"/><use href="#A" x="236"/><use href="#L" x="324"/><use href="#T" x="370"/><use href="#I" x="454"/><use href="#S" x="489"/></g>
+ <g id="all"><use href="#first"/><use href="#last"/></g>
+</defs>
+<g transform="translate(36 64) scale(.922 1.04) skewX(-11)" stroke-linejoin="round">
+ <use href="#all" stroke="#061332" stroke-width="23" y="12"/>
+ <use href="#all" stroke="#071535" stroke-width="23"/>
+ <use href="#all" stroke="#1560b3" stroke-width="16" y="7"/>
+ <use href="#all" stroke="#081943" stroke-width="12"/>
+ <use href="#first" fill="#3175ce" y="5"/><use href="#last" fill="#d55309" y="5"/>
+ <use href="#first" fill="url(#f)"/><use href="#last" fill="url(#g)"/>
+</g>
+<g transform="translate(10 21) rotate(-14 45 24)" stroke-linejoin="round">
+<path d="M0 0L25 16L42 -9L59 16L87 0L75 48H11Z" fill="url(#g)" stroke="#091941" stroke-width="8"/>
+<path fill="#fc8d00" d="M7 10L29 24L41 32L13 32ZM80 10L71 32H45L57 24Z"/>
+<path stroke="#0b1841" stroke-width="4" d="M10 35H76"/>
+<path fill="white" d="M31 20L42 0L47 7Z"/><path fill="#159dff" stroke="#0b1841" stroke-width="3" d="M43 11L51 20L43 29L35 20Z"/>
+</g>
+</svg>
