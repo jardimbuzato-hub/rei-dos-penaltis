@@ -13,6 +13,7 @@ function layout(){
 }
 window.addEventListener('resize',()=>{if(screen==='match')layout()});
 function startMatch(){
+ if(!career||career.awaitDraw)return;
  foe=rival();career.kicks??=[[],[]];put('copa',career);
  if(won(career.kicks)!==-1){finishMatch();return}
  show('match','<header class="scoreboard" id="board"></header><div class="instructions box" role="status" id="hint"></div>');
@@ -38,7 +39,7 @@ function turn(){
  else{
   // O adversário decide o chute antes de conhecer o salto do jogador.
   let x=.07+.86*Math.random(),y=.11+.79*Math.random();
-  if(Math.random()<.13-.016*career.stage)x=x<.5?-.04:1.04;
+  if(Math.random()<.13-.016*career.stage-.022*strength(foe))x=x<.5?-.04:1.04;
   aiTarget=[x,y];hint('<b>Defenda!</b> Clique onde quer pular','target')
  }
  board();tone(975,.12,.01,.04)
@@ -63,7 +64,8 @@ function launch(){
  }else [shotX,shotY]=aiTarget;
  let hitPost=Math.min(Math.abs(shotX),Math.abs(1-shotX))<.026||Math.abs(shotY)<.069;
  let outside=shotX<-.026||shotX>1.026||shotY<-.069;
- let save=Math.hypot((shotX-gloveX)/(attacking?.183:.215),(shotY-gloveY)/(attacking?.42:.495))<=1;
+ const reach=attacking?1+.048*strength(foe):1;
+ let save=Math.hypot((shotX-gloveX)/(attacking?.183:.215),(shotY-gloveY)/(attacking?.42:.495))<=reach;
  result=outside?'out':hitPost?'post':save?'save':'goal';
  mode='run';elapsed=0;$('hint').style.visibility='hidden';field.style.cursor='default'
 }

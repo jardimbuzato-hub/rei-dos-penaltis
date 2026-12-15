@@ -38,7 +38,7 @@ function dialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal();mixS
 modal.addEventListener("close",mixStadium);
 function closeModal(){modal.close()}
 function help(){
- dialog('<h2>Como jogar</h2><p><b>Para cobrar</b><br>Segure o botão esquerdo ou o dedo na tela. A seta sobe e continua indo de um lado para o outro. Solte para travar a mira e clique ou toque de novo para chutar.</p><p><b>Para defender</b><br>Clique uma vez no ponto do gol onde quer que seu goleiro pule.</p><p><b>Mata-mata</b><br>O sorteio define quem joga a preliminar e quem vai direto às oitavas. Vença uma copa para liberar o time especial. Cada time tem 5 cobranças. Se empatar, as cobranças seguem em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
+ dialog('<h2>Como jogar</h2><p><b>Para cobrar</b><br>Segure o botão esquerdo ou o dedo na tela. A seta sobe e continua indo de um lado para o outro. Solte para travar a mira e clique ou toque de novo para chutar.</p><p><b>Para defender</b><br>Clique uma vez no ponto do gol onde quer que seu goleiro pule.</p><p><b>Mata-mata</b><br>Os placares saem após sua disputa. A cada fase, os classificados voltam ao sorteio até sobrarem os dois finalistas. A campanha de 2026 dá uma leve vantagem aos favoritos. Vença uma copa para liberar o time especial. Cada time tem 5 cobranças. Se empatar, as cobranças seguem em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
 }
 function unlocked(){return Object.values(titles).some(n=>n>0)}
 function secretTeam(){
@@ -71,47 +71,116 @@ function play(){
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){let n=Math.floor(Math.random()*(i+1));[a[i],a[n]]=[a[n],a[i]]}return a}
 function pairs(list){let m=[];for(let i=0;i<list.length;i+=2)m.push({a:list[i],b:list[i+1]});return m}
+// Pontos das 38 rodadas de 2026. As escalas são parâmetros do jogo.
+// https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026
+// https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-b/2026
+const serieA26={FLA:82,PAL:75,CRU:72,FLU:63,BAH:60,CAP:58,SAN:56,RBB:53,VAS:53,CAM:52,SAO:49,COR:47,CFC:47,VIT:44,MIR:44,GRE:44};
+const serieB26={NOV:73,JUV:71,VIL:66,FOR:65};
+function strength(id){
+ const tag=teams[id][1];
+ if(id===SPECIAL)return 0;
+ // Faixa dos promovidos próxima à dos clubes que se mantiveram na Série A.
+ const adjusted=serieA26[tag]??(46+(serieB26[tag]-65)*.5);
+ return (adjusted-54)/28
+}
 function newCup(){
  if(selected===SPECIAL&&!unlocked())return;
  closeModal();
- // A equipe extra só participa quando escolhida. Sempre restam 16 nas oitavas.
  const all=shuffle(teams.slice(0,selected===SPECIAL?21:20).map((_,i)=>i));
  const prelim=2*(all.length-16);
- career={player:selected,stage:0,rounds:[pairs(all.slice(0,prelim))],bye:all.slice(prelim),kicks:null};
- if(!myGame())advance();
- put('copa',career);fx([400,490,650]);bracket()
+ career={player:selected,stage:0,rounds:[pairs(all.slice(0,prelim))],bye:all.slice(prelim),kicks:null,awaitDraw:false};
+ fx([400,490,650]);
+ // Se você teve folga, a preliminar precisa terminar antes das oitavas.
+ if(!myGame()){
+  career.rounds[0].forEach(settle);career.awaitDraw=true
+ }
+ put('copa',career);
+ if(career.awaitDraw)roundReport(career);
+ else bracket()
 }
 function myGame(){return career.rounds[career.stage].find(m=>m.a===career.player||m.b===career.player)}
 function rival(){let m=myGame();return m.a===career.player?m.b:m.a}
+function winner(m){return m.score[0]>m.score[1]?m.a:m.b}
 function settle(m){
  if(m.score)return;
- let a=0,b=0;
- for(let i=0;i<5;i++){
-   a+=Math.random()<.71?1:0;if(a>b+5-i||b>a+4-i)break;
-   b+=Math.random()<.71?1:0;if(a>b+4-i||b>a+4-i)break
- }
- while(a===b){a+=Math.random()<.7?1:0;b+=Math.random()<.7?1:0}
- m.score=[a,b];
+ const edge=.018*(strength(m.a)-strength(m.b));
+ const shots=[[],[]];
+ let side=0;
+ do{
+  shots[side].push(Math.random()<.72+(side===0?edge:-edge));
+  side=1-side
+ }while(won(shots)===-1);
+ m.score=shots.map(k=>k.filter(Boolean).length)
 }
-function advance(){
- let round=career.rounds[career.stage];round.forEach(settle);
- let winners=round.map(m=>m.score[0]>m.score[1]?m.a:m.b);
- if(career.stage===0)winners=shuffle(winners.concat(career.bye));
- career.stage++;career.rounds.push(pairs(winners));career.kicks=null
+function drawRound(){
+ if(!career?.awaitDraw||career.stage>=4)return;
+ const games=career.rounds[career.stage];
+ if(games.some(m=>!m.score))return;
+ const pool=games.map(winner);
+ if(career.stage===0)pool.push(...career.bye);
+ // Sorteio sem cabeças de chave e sem levar em conta a força ou o palpite.
+ career.rounds.push(pairs(shuffle(pool)));
+ career.stage++;career.kicks=null;career.awaitDraw=false;
+ put('copa',career);fx([490,650,790]);bracket()
+}
+const phaseNames=['Fase preliminar','Oitavas de final','Quartas de final','Semifinal','Grande final'];
+function fixtures(games,player,reveal=false){
+ const html=games.map((m,j)=>{
+  const mine=m.a===player||m.b===player;
+  const club=(i,left)=>{
+   const crestHtml=crest(i),label='<span>'+teams[i][0]+'</span>';
+   return '<div class="fixtureTeam '+(m.score&&winner(m)===i?'through':'')+'">'+(left?label+crestHtml:crestHtml+label)+'</div>'
+  };
+  return '<div class="fixture '+(mine?'myFixture':'')+'" style="--order:'+j+'">'+club(m.a,true)+'<strong>'+(m.score?m.score.join(' × '):'×')+'</strong>'+club(m.b,false)+'</div>'
+ }).join('');
+ return '<div class="fixtures '+(games.length<=3?'few ':'')+(reveal?'reveal':'')+'">'+html+'</div>'
+}
+function otherSemi(cup){
+ return cup.rounds[3]?.find(m=>m.a!==cup.player&&m.b!==cup.player)
+}
+function makeGuess(i){
+ if(!career||career.stage!==3||career.kicks||career.awaitDraw)return;
+ const m=otherSemi(career);
+ if(![m.a,m.b].includes(i))return;
+ career.guess=career.guess===i?null:i;
+ put('copa',career);$('guess').innerHTML=prediction()
+}
+function prediction(){
+ const m=otherSemi(career);
+ const choice=i=>'<button aria-pressed="'+(career.guess===i)+'" onclick="makeGuess('+i+')">'+crest(i)+teams[i][0]+'</button>';
+ return '<h3>Quem vence a outra semifinal?</h3><div class="picks">'+choice(m.a)+choice(m.b)+'</div><p>Palpite opcional • O resultado sai depois do seu jogo</p>'
+}
+function roundReport(cup,lost=false){
+ const {stage,player,rounds,guess}=cup;
+ const games=rounds[stage],mine=games.find(m=>m.a===player||m.b===player);
+ const rest=games.filter(m=>m!==mine);
+ const heading=!mine?'Direto nas oitavas':lost?'Eliminado':stage===3?'Na final!':'Classificado!';
+ let note='';
+ if(stage===3){
+  const finalist=winner(otherSemi(cup));
+  note='<p class="guessResult">'+(guess==null?'':guess===finalist?'Acertou o palpite! ':'Seu palpite foi '+teams[guess][0]+'. ')+teams[finalist][0]+' está na final.</p>'
+ }
+ const next=['SORTEAR OITAVAS','SORTEAR QUARTAS','SORTEAR SEMIFINAIS','IR PARA A FINAL'];
+ const buttons=lost?action('JOGAR DE NOVO','newCup()')+alt('ESCOLHER TIME','menu()'):action(next[stage],'drawRound()',false);
+ const myResult=mine?fixtures([mine],player):'<div class="freepass">'+crest(player)+teams[player][0]+' avançou pelo sorteio</div>';
+ const others=rest.length?'<h3>'+(mine?(stage===3?'Outra semifinal':'Outros resultados'):'Resultados da preliminar')+'</h3>'+fixtures(rest,player,true):'';
+ show('report','<section class="box tour results"><div class="level">'+phaseNames[stage]+'</div><h1>'+heading+'</h1>'+myResult+others+note+'</section><div class="go">'+buttons+'</div>')
 }
 function matchup(a,b,center='VS'){
  const side=i=>'<div class="side">'+crest(i)+teams[i][0]+'</div>';
  return '<div class="versus">'+side(a)+'<b>'+center+'</b>'+side(b)+'</div>'
 }
 function bracket(n=career.stage){
+ if(career.awaitDraw)return roundReport(career);
  const {player,stage,rounds}=career;
- let live=n===stage,other=rival(),bye=n===1&&career.bye.includes(player);
- let tabs=stages.map((s,i)=>'<button class="'+(i===n?'active':'')+'" '+(i>stage?'disabled':'')+' onclick="bracket('+i+')">'+s+'</button>').join('');
- let games=rounds[n].map(m=>{
- let mine=m.a===player||m.b===player;
- return '<div class="round '+(mine?'mine':'')+'">'+crest(m.a)+teams[m.a][1]+'<strong>'+(m.score?m.score.join(' × '):'×')+'</strong>'+teams[m.b][1]+crest(m.b)+'</div>'
- }).join('');
- show('cup','<section class="box tour"><div class="rail">'+tabs+'</div><h1>'+['Fase preliminar','Oitavas de final','Quartas de final','Semifinal','Grande final'][n]+'</h1>'+(live?'<div class="level">'+(bye?'Sorteio • Direto nas oitavas':'Mata-mata')+'</div>'+matchup(player,other):'')+(live&&n>2?'':'<div class="matches">'+games+'</div>')+(live&&n===3?'<div class="matches">'+games+'</div>':'')+'</section><div class="go">'+(live?action('INICIAR PARTIDA','startMatch()'):alt('FASE ATUAL','bracket()'))+'</div>')
+ const live=n===stage;
+ const tabs=stages.map((s,i)=>'<button class="'+(i===n?'active':'')+'" '+(i>stage?'disabled':'')+' onclick="bracket('+i+')">'+s+'</button>').join('');
+ const vs=live?'<div class="level">'+(n===4?'Vale a taça':'Seu confronto')+'</div>'+matchup(player,rival()):'';
+ let table='';
+ if(!live)table=fixtures(rounds[n],player);
+ else if(n===3)table='<div id="guess">'+prediction()+'</div>';
+ else if(n<3)table='<h3>Outros confrontos</h3>'+fixtures(rounds[n].filter(m=>m!==myGame()),player);
+ show('cup','<section class="box tour tournament"><div class="rail">'+tabs+'</div><h1>'+phaseNames[n]+'</h1>'+vs+table+'</section><div class="go">'+(live?action('INICIAR PARTIDA','startMatch()'):alt('FASE ATUAL','bracket()'))+'</div>')
 }
 function pauseGame(){
  if(screen!=='match'||modal.open)return;
@@ -130,15 +199,21 @@ function won(k){
  return -1
 }
 function finishMatch(){
- let {player,stage,kicks}=career,other=rival(),score=kicks.map(k=>k.filter(Boolean).length);
- const first=!unlocked();
- let win=won(kicks)===0,champ=stage===4&&win,m=myGame();
+ if(!career?.kicks||career.awaitDraw||won(career.kicks)<0)return;
+ const cup=career,{player,stage,kicks}=cup,other=rival(),score=kicks.map(k=>k.filter(Boolean).length);
+ const first=!unlocked(),win=won(kicks)===0,champ=stage===4&&win,m=myGame();
  m.score=m.a===player?score.slice():score.slice().reverse();
- if(win&&!champ)advance();
- else{if(champ){titles[player]=(titles[player]||0)+1;put('titulos',titles)}career=null}
+ // Nenhum resultado paralelo é calculado antes de acabar a disputa do jogador.
+ cup.rounds[stage].forEach(settle);
+ if(win&&!champ){
+  cup.awaitDraw=true;cup.kicks=null
+ }else{
+  if(champ){titles[player]=(titles[player]||0)+1;put('titulos',titles)}
+  career=null
+ }
  put('copa',career);
  fx(champ?[523,659,784,1047,784,1047,1319,1568]:win?[530,660,780,1060]:[370,285,200]);
- if(champ){party(player,other,score,first);return}
- show('end','<div class="box summary">'+'<div class="level">'+stages[stage]+'</div><h2>'+(win?'Classificado!':'Eliminado')+'</h2>'+matchup(player,other,score.join('×'))+(win?action('PRÓXIMA FASE','bracket()'):action('JOGAR DE NOVO','newCup()')+alt('ESCOLHER TIME','menu()'))+'</div>');
+ if(champ)return party(player,other,score,first);
+ roundReport(cup,!win)
 }
 menu();

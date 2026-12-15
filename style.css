@@ -185,3 +185,68 @@ h1{font-size:22px;gap:10px}
 #ui.party{gap:1svh;padding:6px 0 12px}.podiumTitle h2{font-size:11svh}.podiumTitle{gap:4px}.winner{font-size:3.6svh}.partyFooter{flex-direction:row;gap:9px}.partyButtons{gap:8px}.partyButtons .action,.partyButtons .alt{font-size:min(4svh,2.5vw);padding:0 .72em;min-height:10svh;gap:4px}.unlock{font-size:3.6svh;padding:3px 7px;gap:4px}.unlock small{letter-spacing:.5px;font-size:.65em}
 }
 @media(prefers-reduced-motion:reduce){.unlock{animation:none}}
+
+/* Sorteios e placares */
+.tournament,.results{width:min(94vw,880px)}
+#ui.cup,#ui.report{padding-block:clamp(20px,3svh,40px) 26px}
+.tournament .versus{margin:1.8svh auto}
+.tournament .side .badge{width:clamp(48px,10svh,110px)}
+.results h1{color:var(--gold);font-size:clamp(34px,6svh,56px);margin:6px auto 15px}
+.tournament h3,.results h3{color:#cce6ff;letter-spacing:1.1px;font-size:clamp(16px,2.4svh,22px);margin:18px 0 9px}
+.fixtures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px auto 0}
+.fixtures.few{grid-template-columns:100%;max-width:480px}
+.fixture{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;min-height:clamp(43px,6.3svh,59px);padding:6px 8px;background:#061635;border:1px solid #284677;border-radius:10px;font-size:18px}
+.fixtureTeam{display:flex;align-items:center;gap:7px;color:#b9cbe9;line-height:1.04}
+.fixtureTeam:first-child{text-align:right;justify-content:flex-end}
+.fixtureTeam:last-child{text-align:left}
+.fixtureTeam .badge,.freepass .badge{width:1.72em;height:1.72em}
+.fixture strong{color:#fff;white-space:nowrap;font-size:1.15em;min-width:2.25em}
+.fixture .through{color:#70ffae}
+.myFixture{border:2px solid var(--gold);background:linear-gradient(115deg,#163877,#102556);font-size:clamp(18px,2.8svh,25px)}
+.myFixture strong{color:var(--gold)}
+.tournament .myFixture{font-size:18px}
+.freepass,.guessResult{color:#fff;font-size:clamp(18px,2.7svh,25px)}
+.freepass,.picks,.picks button{display:flex;align-items:center;justify-content:center;gap:10px}
+.picks button{background:#173f81;border:2px solid #5788c2;border-radius:10px;padding:7px 13px;min-width:35%;font-size:clamp(18px,2.7svh,24px);box-shadow:0 3px #031232;line-height:1.1}
+.picks button[aria-pressed=true]{background:linear-gradient(#fff176,#ffc21f);color:#0b1e49;border-color:#fff8bb}
+#guess p{margin-top:13px;color:#c3d5f4;font-size:16px}
+.guessResult{margin-top:14px;color:#ffda46}
+.reveal .fixture{animation:placar .28s ease-out backwards;animation-delay:calc(.1s + var(--order)*.13s)}
+@keyframes placar{from{transform:translateY(7px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.reveal .fixture{animation:none}}
+@media(max-width:1090px){
+ #ui.cup,#ui.report{padding-top:80px}
+ .fixture{font-size:16px;gap:5px}
+ .fixtureTeam{gap:5px}
+}
+@media(max-width:740px){
+ .fixtures{grid-template-columns:100%;gap:5px}
+ .fixture{min-height:36px;padding:4px 6px;font-size:clamp(14px,3.95vw,18px)}
+ .fixtureTeam .badge{width:1.6em;height:1.6em}
+ .tournament,.results{max-width:530px}
+ .tournament h3,.results h3{margin:12px auto 7px}
+ .tournament .side .badge{width:clamp(43px,8svh,72px)}
+ .picks button{width:48%;padding:8px 4px;gap:5px;font-size:17px}
+ #ui.report .go{flex-direction:column}
+ #ui.report .action{font-size:clamp(18px,5.7vw,25px);padding:0 1em}
+ .tournament h1,.results h1{font-size:clamp(22px,6.8vw,33px);gap:9px}
+}
+@media(max-width:650px) and (min-height:540px){
+ #ui.cup,#ui.report{padding-top:60px;gap:14px}
+}
+@media(max-height:610px) and (orientation:landscape){
+ #ui.cup,#ui.report{padding:9px 0 14px;gap:10px}
+ .tournament,.results{width:min(calc(100vw - 248px),880px);min-width:min(92vw,412px)}
+ .fixtures{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:5px}
+ .fixture{min-height:28px;font-size:14px;padding:3px;gap:3px}
+ .fixtureTeam{gap:3px}.fixtureTeam .badge{width:20px;height:20px}
+ .tournament h1,.results h1{font-size:22px;margin:6px auto}
+ .tournament h3,.results h3{margin:7px auto;font-size:15px}
+ .picks button{font-size:16px;padding:3px}
+ #guess p,.guessResult{margin-top:7px;font-size:14px}
+ #ui.report .go{flex-direction:row}
+}
+@media(max-height:610px) and (max-width:700px) and (orientation:landscape){
+ #ui.cup,#ui.report{padding-top:64px}
+ .tournament,.results{width:96vw;max-width:none}
+}

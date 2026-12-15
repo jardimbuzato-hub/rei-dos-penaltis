@@ -1,6 +1,18 @@
-# Rei dos Pênaltis • Brasil 2027 • v3
+# Rei dos Pênaltis • Brasil 2027 • v4
 
 Jogo de pênaltis para um jogador contra o computador. Os 20 clubes são os participantes da [Série A de 2027](https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/02/brasileirao-2027-todos-os-times-da-serie-a.ghtm). O mata-mata é uma criação do jogo. Os escudos são ilustrações personalizadas. Projeto independente.
+
+## O que mudou na versão 4
+
+- Quando você termina uma disputa, aparecem os outros placares da rodada, mesmo se você perder. Se o sorteio colocar seu clube diretamente nas oitavas, a preliminar já aparece concluída.
+- A próxima fase é sorteada quando você aperta o botão de sorteio. Só os classificados entram na rodada seguinte. Os dois vencedores das semifinais jogam a final.
+- Antes da semifinal, toque em um dos clubes da outra chave para registrar um palpite opcional. O palpite não muda o resultado. Os placares e confrontos já definidos ficam salvos no navegador.
+
+### Força dos adversários
+
+Usamos os pontos das 38 rodadas de 2026 da [Série A](https://portaldesports.com.br/tabela-do-brasileirao/) e da [Série B](https://www.band.com.br/esportes/futebol/campeonato-brasileiro-serie-b-2026). A força dos quatro promovidos usa uma escala própria, próxima dos clubes que permaneceram na Série A. O Fragmentado FC tem força neutra.
+
+Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste de até 2,45 pontos percentuais por time conforme a diferença de força. Os chutes são simulados um de cada vez, incluindo as alternadas. Contra o jogador, a força influencia levemente o alcance do goleiro adversário e a frequência de chutes para fora. Os parâmetros são escolhas de equilíbrio do jogo, sem pretensão de prever partidas reais.
 
 ## Para jogar no computador
 
