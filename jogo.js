@@ -18,7 +18,7 @@ const alt=(label,fn)=>'<button class="alt" onclick="'+fn+'">'+label+'</button>';
 const stages=['Preliminar','Oitavas','Quartas','Semifinal','Final'];
 function get(key,fallback){try{return JSON.parse(localStorage.getItem('rdp27-'+key))??fallback}catch{return fallback}}
 function put(key,data){try{localStorage.setItem('rdp27-'+key,JSON.stringify(data))}catch{}}
-let career=get('copa',null),titles=get('titulos',{}),selected=career?.player??get('clube',13),sound=get('som',true),screen='',page=0;
+let career=get('copa',null),titles=get('titulos',{}),selected=career?.player??get('clube',13),sound=true,screen='',page=0;
 function tone(f=530,t=.08,delay=0,v=.05){
  if(!ac||!sound)return;
  let o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+delay;
@@ -26,10 +26,10 @@ function tone(f=530,t=.08,delay=0,v=.05){
 }
 function fx(notes){notes.forEach((n,i)=>tone(n,.19,i*.082,.085))}
 function kickSound(){tone(115,.16,0,.24);tone(65,.21,0,.3);tone(310,.06,0,.09)}
-document.addEventListener('click',e=>{if(e.target.closest('button'))tone(670,.065)},true);
+document.addEventListener('click',e=>{if(e.target.closest('button:not(.audioControl)'))tone(670,.065)},true);
 function toolbar(){
  let left=screen==='menu'?button('Meus títulos','cup','trophyRoom()','trophies',Object.values(titles).reduce((s,n)=>s+n,0)):screen==='match'?button('Pausar','pause','pauseGame()'):button('Voltar ao menu','back','menu()');
- $('tools').innerHTML='<div>'+left+'</div><div>'+(screen==='match'?'':button('Como jogar','help','help()'))+button(sound?'Desligar som':'Ligar som',sound?'sound':'mute','toggleSound()')+'</div>';
+ $('tools').innerHTML='<div>'+left+'</div><div>'+(screen==='match'?'':button('Como jogar','help','help()'))+button(audioPlaying()?'Desligar som':'Ligar som',audioPlaying()?'sound':'mute','toggleSound()','audioControl')+'</div>';
 }
 function show(name,html){
  screen=name;mixStadium();field.hidden=name!=='match';document.body.className=name;ui.className=name;ui.innerHTML=html;toolbar();window.scrollTo(0,0);

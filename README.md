@@ -1,6 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v4
+# Rei dos Pênaltis • Brasil 2027 • v4.1
 
 Jogo de pênaltis para um jogador contra o computador. Os 20 clubes são os participantes da [Série A de 2027](https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/02/brasileirao-2027-todos-os-times-da-serie-a.ghtm). O mata-mata é uma criação do jogo. Os escudos são ilustrações personalizadas. Projeto independente.
+
+## O que mudou na versão 4.1
+
+- O goleiro acompanha a altura do chute, aterrissa, amortece a queda e se levanta antes da próxima cobrança. O movimento continua mesmo quando a bola entra ou vai para fora.
+- Os jogadores erguem a taça no gramado, tanto no fim da campanha quanto em **Rever festa**.
+- O samba começa ao abrir o jogo quando o navegador permite. Se houver bloqueio, um toque ou clique já inicia o som, inclusive no alto-falante.
 
 ## O que mudou na versão 4
 
@@ -24,7 +30,7 @@ Extraia todo o ZIP e abra `index.html` no navegador. Mantenha os arquivos juntos
 4. **Defesa**. Clique ou toque uma vez dentro do gol onde você quer que o goleiro pule. O adversário já escolheu o chute.
 5. Use o botão de pausa ou Esc para voltar ao menu. Para retomar, selecione o mesmo clube e aperte **Continuar**.
 
-O som começa na primeira interação com o jogo se o alto-falante estiver ligado. A trilha original de samba toca mais baixo nas partidas. O canto da torcida e as reações a gols, defesas e erros foram sintetizados para o jogo. Use o ícone de alto-falante para silenciar ou reativar o áudio.
+A trilha original de samba toca mais baixo nas partidas. O canto da torcida e as reações a gols, defesas e erros foram sintetizados para o jogo. Use o ícone de alto-falante para silenciar ou reativar o áudio. Ao recarregar o jogo, o som volta a ficar habilitado.
 
 **Fragmentado FC**. Conquiste seu primeiro título com qualquer clube para liberar o time especial. Ele fica disponível abaixo dos outros times na seleção. Títulos de versões anteriores salvos no mesmo navegador e endereço também contam. Use o ícone da taça e escolha **Rever festa** para assistir à comemoração de cada campeão.
 

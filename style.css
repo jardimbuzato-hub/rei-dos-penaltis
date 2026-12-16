@@ -165,12 +165,33 @@ h1{font-size:22px;gap:10px}
 #ui.menu{gap:8px}.menu .brand{width:61svh}
 }
 /* Festa do título */
-#ui.party{gap:min(2svh,18px);padding:14px 0 23px;min-height:100svh;justify-content:center}
+/* Na imagem do estádio, o gramado começa na linha 672 de 941.
+   A linha de fundo atravessa a cena na altura 58 de 132, sempre
+   acima dos pés dos jogadores, mesmo no ponto mais alto do salto. */
+body.party #stadium{display:none}
+#ui.party{
+ --squad:min(99vw,112svh,1270px);
+ --panorama:max(100%,min(160vw,105svh));
+ display:grid;isolation:isolate;justify-items:center;align-items:center;
+ grid-template-columns:100%;
+ grid-template-rows:minmax(max-content,1fr) calc(var(--squad) * 58 / 306) calc(var(--squad) * 74 / 306) minmax(max-content,.5fr);
+ height:100vh;height:100dvh;min-height:min-content;
+ gap:0;padding:0;
+}
+#ui.party::before,#ui.party::after{
+ content:"";align-self:stretch;justify-self:stretch;grid-column:1;z-index:-1;
+ background-image:url(estadio.png);background-repeat:no-repeat;pointer-events:none
+}
+#ui.party::before{grid-row:1/3;background-size:var(--panorama) calc(100% * 941 / 672);background-position:center top}
+#ui.party::after{grid-row:3/5;background-size:var(--panorama) calc(100% * 941 / 269);background-position:center bottom}
+.podiumTitle{grid-area:1 / 1;padding:12px 0}
+#celebration{grid-area:2 / 1 / 4 / 2}
+.partyFooter{grid-area:4 / 1;padding:10px 0 max(15px,env(safe-area-inset-bottom));max-width:100%}
 .podiumTitle{display:grid;justify-items:center;gap:9px}
 .podiumTitle h2{font-size:clamp(50px,min(12.4svh,13vw),134px);font-style:italic;color:#ffdc1d;-webkit-text-stroke:.065em #061435;paint-order:stroke fill;text-shadow:0 .045em #ed8505,0 .09em #05132d;letter-spacing:.02em}
 .winner{font-size:clamp(15px,min(4.5vw,3.6svh),32px);display:flex;align-items:center;justify-content:center;gap:.4em;padding:.18em .7em;background:#06173bef;border:2px solid #5a98df;border-radius:12px;text-transform:uppercase;box-shadow:0 4px 0 #040d28}
 .winner b{padding-left:.65em;margin-left:.2em;border-left:1px solid #5684bd;white-space:pre;color:#ffd63b;font-size:.85em}
-#celebration{width:min(99vw,112svh,1270px);height:auto;image-rendering:pixelated;display:block;filter:drop-shadow(0 4px 1px #0c123233)}
+#celebration{width:var(--squad);height:auto;image-rendering:pixelated;display:block;filter:drop-shadow(0 4px 1px #0c123233)}
 .partyFooter,.unlock,.partyButtons{display:flex;align-items:center;justify-content:center;gap:14px}
 .partyFooter{flex-direction:column}
 .unlock{background:linear-gradient(100deg,#15295c 0%,#0b1744 90%);border:2px solid gold;box-shadow:0 3px 0 #571f09,0 0 26px #ffcb00a6;padding:5px 29px 6px 18px;border-radius:14px;line-height:1.05;font-size:clamp(23px,3.45svh,36px);animation:prize .6s ease-out}
@@ -179,10 +200,15 @@ h1{font-size:22px;gap:10px}
 .partyButtons .action,.partyButtons .alt{min-height:clamp(46px,6.8svh,69px);padding:0 1em;font-size:clamp(18px,3svh,32px)}
 @keyframes prize{from{transform:scale(.67);opacity:.2}to{transform:scale(1);opacity:1}}
 @media(max-width:650px) and (orientation:portrait){
-#ui.party{gap:3svh;padding-top:58px}.partyButtons{flex-direction:column;gap:12px}.partyButtons .action{font-size:clamp(17px,5.2vw,24px)}.unlock{font-size:24px}
+.podiumTitle{padding-top:54px}.partyFooter{gap:10px}.partyButtons{flex-direction:column;gap:12px}.partyButtons .action{font-size:clamp(17px,5.2vw,24px)}.unlock{font-size:24px}
 }
 @media(max-height:610px) and (orientation:landscape){
-#ui.party{gap:1svh;padding:6px 0 12px}.podiumTitle h2{font-size:11svh}.podiumTitle{gap:4px}.winner{font-size:3.6svh}.partyFooter{flex-direction:row;gap:9px}.partyButtons{gap:8px}.partyButtons .action,.partyButtons .alt{font-size:min(4svh,2.5vw);padding:0 .72em;min-height:10svh;gap:4px}.unlock{font-size:3.6svh;padding:3px 7px;gap:4px}.unlock small{letter-spacing:.5px;font-size:.65em}
+.podiumTitle{padding:6px 0}.partyFooter{padding:4px 0 10px}.podiumTitle h2{font-size:11svh}.podiumTitle{gap:4px}.winner{font-size:3.6svh}.partyFooter{flex-direction:row;gap:9px}.partyButtons{gap:8px}.partyButtons .action,.partyButtons .alt{font-size:min(4svh,2.5vw);padding:0 .72em;min-height:10svh;gap:4px}.unlock{font-size:3.6svh;padding:3px 7px;gap:4px}.unlock small{letter-spacing:.5px;font-size:.65em}
+}
+@media(max-height:670px) and (orientation:portrait){
+ .partyFooter .unlock{font-size:20px;padding-block:3px}
+ .partyFooter .action,.partyFooter .alt{min-height:41px}
+ .podiumTitle{gap:5px}
 }
 @media(prefers-reduced-motion:reduce){.unlock{animation:none}}
 

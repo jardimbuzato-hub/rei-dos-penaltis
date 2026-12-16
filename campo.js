@@ -199,7 +199,7 @@ function head(front,y,skin,hair,style){
  if(style===2){px(-8,-15,16,3,'#332322');px(-6,-17,12,4,'#302229');px(-3,-18,6,2,'#312127')}
  p.restore()
 }
-function athlete(isGK,x,y,size,angle,move,follow){
+function athlete(isGK,x,y,size,angle,move,follow,rig=null){
  const id=isGK?(attacking?foe:career.player):(attacking?career.player:foe);
  let [name,abbr,a,b,c,style]=teams[id];a='#'+a;b='#'+b;c='#'+c;
  let styleID=(id+jersey)%4;
@@ -215,10 +215,11 @@ function athlete(isGK,x,y,size,angle,move,follow){
  let hy=Math.round(4+idle),sy=hy-15;
  let stride=Math.sin(move*7)*Math.sin(move*3.14159);
  for(let s of [-1,1]){
-  let kneeX=isGK?s*(9+move*3):s*(6+stride*2)+follow*3;
-  let kneeY=hy+12-(isGK?move*s*3:Math.max(0,s*stride)*6+(s===1?follow*9:0));
-  let footX=isGK?s*(13+move*4):s*(8-stride*2)+follow*(s===1?11:0);
-  let footY=isGK?29-move*s*6:29-Math.max(0,stride*s)*12-(s===1?follow*19:0);
+  const leg=rig?.parts[s===-1?0:1];
+  const kneeX=isGK?leg.kx:s*(6+stride*2)+follow*3;
+  const kneeY=isGK?leg.ky:hy+12-Math.max(0,s*stride)*6-(s===1?follow*9:0);
+  const footX=isGK?leg.fx:s*(8-stride*2)+follow*(s===1?11:0);
+  const footY=isGK?leg.fy:29-Math.max(0,stride*s)*12-(s===1?follow*19:0);
   limb(s*4,hy,kneeX,kneeY,6,skin);limb(kneeX,kneeY,footX,footY,5,socks);
   px(kneeX-3,kneeY,6,2,isGK?ink:b);if(special)px(kneeX-3,kneeY+4,6,1,b);px(kneeX-2,kneeY+2,5,1,'#fff7');
   poly([footX-3,footY-2,footX+3,footY-2,footX+3+s*3,footY+1,footX+3+s*3,footY+3,footX-3+s*2,footY+3,footX-3,footY+2],ink,2);
@@ -227,10 +228,11 @@ function athlete(isGK,x,y,size,angle,move,follow){
  }
  px(-8,hy-2,16,7,shorts);px(-8,hy,16,2,'#06072944');
  for(let s of [-1,1]){
-  let ax=s*8,ay=sy+2,elbowX=s*(isGK?mix(13,10,move):13+follow*3);
-  let elbowY=ay+(isGK?mix(7,-8,move):9-stride*s*3-follow*6);
-  let wristX=isGK?s*mix(18,6,move):s*(12+stride*s*2+follow*11);
-  let wristY=isGK?mix(3+idle,sy-21,move):elbowY+7-follow*6;
+  const arm=rig?.parts[s===-1?0:1];
+  const ax=s*8,ay=sy+2,elbowX=isGK?arm.ex:s*(13+follow*3);
+  const elbowY=isGK?arm.ey:ay+9-stride*s*3-follow*6;
+  const wristX=isGK?arm.wx:s*(12+stride*s*2+follow*11);
+  const wristY=isGK?arm.wy:elbowY+7-follow*6;
   limb(ax,ay,elbowX,elbowY,6,a);
   limb(elbowX,elbowY,wristX,wristY,4.5,isGK?a:skin);
   if(isGK){
@@ -256,17 +258,76 @@ function athlete(isGK,x,y,size,angle,move,follow){
  head(isGK,sy-4,skin,hair,styleID);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size/67,size/67);ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-56,-56);ctx.restore()
 }
-function goalie(t){
- let tx=result==='save'?mix(gloveX,shotX,.78):gloveX,ty=result==='save'?mix(gloveY,shotY,.78):gloveY;
- let height=GH*.75,delta=tx-.5,rot=clamp(delta*5,-1,1)*1.22;
- if(!t){delta=0;rot=0}
- const a=rot*t;
- const start=C+Math.sin(clock*.0033)*G*.022;
- let x=mix(start,t?L+G*tx-Math.sin(rot)*height*.46:C,t);
- let y=mix(B-height*.48,t?T+GH*ty+Math.cos(rot)*height*.45:B,t)-Math.sin(t*Math.PI)*height*.19;
- y=Math.min(y,B-height*(.48-.30*Math.abs(Math.sin(a))));
- oval(x,B+3,height*.34,height*.042,'#04102368');
- athlete(true,x,y,height,a,t,0)
+// Posições das articulações no espaço do sprite (67 unidades de altura).
+// A projeção da chuteira, do joelho ou do braço mais baixo define o apoio.
+function easeKeeper(t){t=clamp(t);return t*t*(3-2*t)}
+function keeperRig(angle,reach,fold,bend,low,lean){
+ const sn=Math.sin(angle),cs=Math.cos(angle);
+ let support=11;
+ const parts=[-1,1].map(s=>{
+  const bottom=sn*s>0;
+  const kx=s*mix(9+3*bend,bottom?5:13,fold);
+  const ky=16-5*bend-(bottom?0:4)*fold;
+  const fx=s*mix(13+2*bend,bottom?5:16,fold);
+  const fy=29-9*bend-(bottom?0:7)*fold;
+  const ex=s*mix(mix(13,10,reach),bottom?8:14,lean);
+  const ey=mix(mix(-2,-17,reach),bottom?-3:-8,lean);
+  const wx=s*mix(mix(18,6,reach),bottom?8:13,lean)*(1-low*.68);
+  const wy=mix(mix(mix(3,-32,reach),12,low),bottom?-13:-18,lean);
+  support=Math.max(support,fx*sn+fy*cs+4,kx*sn+ky*cs+4,ex*sn+ey*cs+4,wx*sn+wy*cs+4);
+  return {kx,ky,fx,fy,ex,ey,wx,wy}
+ });
+ return {angle,support,parts}
+}
+function keeperPose(flight,ms){
+ const size=GH*.75,unit=size/67;
+ const idle=C+Math.sin(clock*.0033)*G*.022;
+ if(!flight){
+  const bend=mode==='run'?Math.sin(Math.PI*clamp(elapsed/410))*.42:0;
+  const rig=keeperRig(0,0,0,bend,0,0);
+  return {x:idle,y:B-rig.support*unit,size,rig,stretch:0,clearance:0}
+ }
+ const tx=result==='save'?mix(gloveX,shotX,.92):gloveX;
+ const ty=result==='save'?mix(gloveY,shotY,.92):gloveY;
+ const dx=tx-.5,dir=Math.sign(dx),side=easeKeeper((Math.abs(dx)-.025)/.15);
+ const low=(1-side)*easeKeeper((ty-.49)/.35);
+ const reach=mix(easeKeeper((.66-ty)/.30),1,side);
+ const rotation=dir*side*(1.08+ty*.49);
+ const hit=keeperRig(rotation,reach,side*.78,low,low,0);
+ const hands=(hit.parts[0].wy+hit.parts[1].wy)/2;
+ const contact=Math.max(hit.support,(1-ty)*GH/unit+hands*Math.cos(rotation));
+ const extend=Math.min(Math.abs(dx)*G*.83,Math.abs(hands*Math.sin(rotation))*unit);
+ const targetX=C+dx*G-dir*extend;
+ const lateral=flight*(1.38-.38*flight);
+ let x=mix(idle,targetX,lateral);
+ const apex=side*7+reach*4;
+ // Uma bola alta pede mais tempo de queda. A bola rasteira termina com um mergulho curto.
+ const drop=contact-mix(33,12,side);
+ const duration=clamp(140+4.9*drop,120,435);
+ const fall=clamp(ms/duration),landed=Math.max(0,ms-duration);
+ const slide=clamp(ms/(duration+185));
+ const recover=easeKeeper((landed-160)/515);
+ const impact=Math.sin(Math.PI*clamp(landed/180));
+ const bend=clamp(low*flight*(1-fall)+impact*.54+Math.sin(Math.PI*recover)*.83);
+ const turn=mix(rotation*easeKeeper(flight),dir*side*Math.PI/2,fall);
+ const fold=side*mix(.78*flight,1,fall)*(1-recover);
+ const stretch=reach*easeKeeper(flight)*(1-easeKeeper((ms-duration*.55)/310));
+ const brace=side*easeKeeper((ms-duration*.58)/215)*(1-recover);
+ const rig=keeperRig(turn*(1-recover),stretch,fold,bend,low*flight*(1-fall),brace);
+ x+=dir*side*unit*(9*slide*(2-slide)-7*recover);
+ let elevation=mix(33,contact,flight)+apex*4*flight*(1-flight);
+ if(ms>0){
+  const end=mix(33,12,side);
+  elevation=contact-(contact-end)*fall*fall;
+ }
+ const clearance=fall===1?0:Math.max(0,elevation-rig.support);
+ return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch,clearance}
+}
+function goalie(flight){
+ const {x,y,size,rig,stretch,clearance}=keeperPose(flight,mode==='result'?elapsed:0);
+ const spread=Math.abs(Math.sin(rig.angle)),lift=clamp(clearance/45);
+ oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
+ athlete(true,x,y,size,rig.angle,stretch,0,rig)
 }
 function football(x,y,r,spin){
  ctx.save();ctx.translate(x,y);ctx.rotate(spin);ctx.scale(r,r);
@@ -300,8 +361,7 @@ function draw(){
  let moving=mode==='run'||mode==='fly'||mode==='result',flight=mode==='result'?1:mode==='fly'?clamp(elapsed/435):0;
  let approach=mode==='run'?clamp(elapsed/410):moving?1:0;
  let after=mode==='result'?clamp(elapsed/650):0;
- let leap=clamp(flight*1.07);leap=leap*(2-leap);
- goalie(leap);
+ goalie(flight);
  if(mode==='defend'){
   ctx.save();ctx.strokeStyle='#42f6ed';ctx.lineWidth=3;ctx.setLineDash([11,9]);ctx.lineDashOffset=-clock*.022;ctx.strokeRect(L+8,T+8,G-16,GH-14);ctx.restore();
   if(hover&&hover[0]>L&&hover[0]<L+G&&hover[1]>T&&hover[1]<B)target(...hover,'#44ffcf',16);

@@ -35,15 +35,28 @@ async function prepareTracks(){
  canto=playTrack('canto',0,true,start);
  mixStadium();
 }
+function audioPlaying(){
+ return sound&&ac?.state==='running'&&!!samba
+}
+function refreshSpeaker(){
+ const control=document.querySelector('.audioControl');
+ if(!control)return;
+ const active=audioPlaying();
+ const label=active?'Desligar som':'Ligar som';
+ if(control.title===label)return;
+ control.title=label;control.setAttribute('aria-label',label);
+ control.innerHTML=icon(active?'sound':'mute')
+}
 function readyAudio(){
- if(!sound)return;
+ if(!sound||document.hidden)return;
  try{
   if(!ac){
    ac=new (window.AudioContext||window.webkitAudioContext)();
    master=ac.createGain();master.connect(ac.destination);mixStadium();
-   prepareTracks().catch(err=>console.warn('Trilha indisponível',err));
+   ac.onstatechange=refreshSpeaker;
+   prepareTracks().then(refreshSpeaker).catch(err=>console.warn('Trilha indisponível',err));
   }
-  if(ac.state!=='running')ac.resume().catch(()=>{});
+  if(ac.state!=='running')ac.resume().then(refreshSpeaker).catch(refreshSpeaker);
  }catch{}
 }
 function stopReactions(){
@@ -70,10 +83,23 @@ function crowdReaction(outcome,ourShot){
  canto.gain.setTargetAtTime(.34,now+1.35,.4);
 }
 function toggleSound(){
- sound=!sound;put('som',sound);
- if(!sound)stopReactions();
- readyAudio();mixStadium();tone();toolbar()
+ // Se o navegador aguardava um gesto, este clique inicia a música.
+ sound=!audioPlaying();
+ if(sound)readyAudio();
+ else stopReactions();
+ mixStadium();refreshSpeaker()
 }
-document.addEventListener('pointerdown',readyAudio);
-document.addEventListener('click',readyAudio,true);
-document.addEventListener('visibilitychange',mixStadium);
+function unlockOnInteraction(event){
+ // O botão do som trata seu próprio clique para não ligar e desligar no mesmo toque.
+ if(event.target?.closest?.('.audioControl'))return;
+ if(sound&&ac?.state!=='running')readyAudio()
+}
+document.addEventListener('DOMContentLoaded',readyAudio,{once:true});
+for(const type of ['pointerdown','pointerup','touchend','click','keydown']){
+ document.addEventListener(type,unlockOnInteraction,{capture:true,passive:true});
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)readyAudio();
+ mixStadium();refreshSpeaker()
+});
+window.addEventListener('pageshow',()=>{if(ac)readyAudio()});
