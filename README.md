@@ -1,6 +1,10 @@
-# Rei dos Pênaltis • Brasil 2027 • v5.2
+# Rei dos Pênaltis • Brasil 2027 • v5.2.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Toque prolongado no celular
+
+O campo mantém o controle da mira quando você segura o dedo na tela. O jogo bloqueia a seleção de texto, o arraste de imagens e o menu de contexto durante a partida. Solte para travar a mira e toque outra vez para chutar.
 
 ## Replay das cobranças decisivas
 

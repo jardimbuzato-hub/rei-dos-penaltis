@@ -22,6 +22,7 @@ function startMatch(){
  <div class="instructions box" role="status" id="hint"></div>
  <div id="handoff" hidden></div>
  <button id="skip" class="alt" onclick="skipReplay()" hidden>PULAR REPLAY</button>`);
+ clearMatchSelection();
  layout();prepareArena();turn();cancelAnimationFrame(loopId);last=performance.now();loopId=requestAnimationFrame(frame)
 }
 function board(){
@@ -147,7 +148,21 @@ function endKick(){
 function skipReplay(){
  if(replaying&&!modal.open&&screen==='match')endKick()
 }
-field.oncontextmenu=e=>e.preventDefault();
+// A mira usa os eventos de ponteiro. No campo, cancele o gesto nativo de
+// toque longo sem bloquear os cliques nos controles nem a rolagem dos menus.
+function preventMatchSelection(e){
+ if(screen==='match'&&!modal.open&&e.cancelable)e.preventDefault()
+}
+function clearMatchSelection(){
+ if(screen!=='match'||modal.open)return;
+ const selection=window.getSelection?.();
+ if(selection&&!selection.isCollapsed)selection.removeAllRanges()
+}
+for(const type of ['selectstart','contextmenu','dragstart']){
+ document.addEventListener(type,preventMatchSelection,true)
+}
+document.addEventListener('selectionchange',clearMatchSelection);
+field.addEventListener('touchstart',preventMatchSelection,{passive:false});
 field.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary||modal.open||screen!=='match'||replaying)return;
  e.preventDefault();readyAudio();
