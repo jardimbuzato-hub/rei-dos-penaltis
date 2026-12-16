@@ -9,6 +9,9 @@ const profile=Object.assign({
 // O recorde da versão anterior também vale para o desafio da Seleção.
 profile.bestRun=Math.max(profile.bestRun,get('invencivel',null)?.wins||0);
 const titleCount=()=>Object.values(titles).reduce((a,b)=>a+b,0);
+// Antes da 6.1.2 qualquer vitória dava giro. Preserve os clubes já sorteados
+// e só mantenha giros pendentes cobertos por títulos que ainda não viraram clubes.
+profile.titleSpins??=Math.max(0,Math.min(titleCount(),profile.spinWins)-profile.draws.length);
 const baseClubs=teams.slice(0,SPECIAL).map((_,i)=>i);
 const outsiders=baseClubs.slice().sort((a,b)=>strength(a)-strength(b)).slice(0,5);
 function achievements(){
@@ -53,7 +56,6 @@ function trackMatch(team,other,kicks,score,win,final){
  profile.clubs[team]=(profile.clubs[team]||0)+1;
  if(win){
   profile.win++;profile.streak++;
-  if(!localGame()&&profile.spinWins<16)profile.spinWins++;
   profile.longest=Math.max(profile.longest,profile.streak);
   if(kicks[1].length>5)profile.extraWins++
  }else{profile.loss++;profile.streak=0}

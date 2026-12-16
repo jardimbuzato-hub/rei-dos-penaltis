@@ -1,4 +1,4 @@
-# Rei dos Pênaltis • Brasil 2027 • v6.1.1
+# Rei dos Pênaltis • Brasil 2027 • v6.1.2
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
 
@@ -6,7 +6,7 @@ Jogo independente em pixel art para computador e celular. Entre no [jogo publica
 
 Comece com **20. Vila Nova**, **19. Juventude**, **18. Novorizontino** e **17. Fortaleza**. A numeração nas cartas indica a ordem da coleção no jogo. Toque em um escudo com cadeado para consultar o desafio ou a chance individual de desbloqueio.
 
-Cada vitória no Clássico ou no Invencível vale um giro, até ter giros suficientes para completar os 20 clubes. Acesse a roleta depois da partida, no menu inicial, na seleção de time ou em Minha carreira. Você pode guardar giros. O jogo registra o resultado antes da animação. Cada giro libera um dos 16 clubes restantes sem repetição. Os clubes bloqueados podem aparecer como adversários. No multiplayer local, os dois jogadores usam a coleção do aparelho e precisam escolher times diferentes.
+Cada título no Clássico vale um giro até você ter giros suficientes para completar os 20 clubes. Vitórias nas fases anteriores, no multiplayer e no Invencível não dão giros. Acesse a roleta na festa do título, no menu inicial, na seleção de time ou em Minha carreira. Você pode guardar giros. O jogo registra o resultado antes da animação. Cada giro libera um dos 16 clubes restantes sem repetição. Os clubes bloqueados podem aparecer como adversários. No multiplayer local, os dois jogadores usam a coleção do aparelho e precisam escolher times diferentes.
 
 | Raridade | Clubes | Chance no primeiro giro |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Os clubes ainda bloqueados dentro de uma mesma raridade têm chances iguais. Cad
 
 Os dois times ficam fora da roleta e podem ser escolhidos nos três modos depois de liberados. Ao usar um deles no Clássico, você enfrenta os 20 clubes da Série A. A conquista Rei do Brasileirão continua considerando apenas esses 20 clubes.
 
-O jogo mantém os títulos, as estatísticas e os jogos em andamento do mesmo navegador. Caso uma campanha anterior use um clube agora bloqueado, use **Continuar com** para terminá-la. Os giros contam a partir da versão 6.0.
+O jogo mantém os títulos, as estatísticas e os jogos em andamento do mesmo navegador. Caso uma campanha anterior use um clube agora bloqueado, use **Continuar com** para terminá-la. Na versão 6.1.2, os clubes já liberados continuam disponíveis. Dos giros antigos que sobraram, vale um por título do Clássico, descontados os clubes já sorteados. O saldo mínimo é zero. Cada novo título dá direito a um giro enquanto ainda houver clubes para liberar.
 
 ## Chute direto e mira no celular
 

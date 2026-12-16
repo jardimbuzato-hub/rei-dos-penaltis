@@ -36,7 +36,7 @@ function startingClub(preference,except=null){
  return albums.find(i=>i!==except)
 }
 const remaining=()=>albums.filter(i=>!playable(i));
-const spinCount=()=>Math.min(remaining().length,Math.max(0,profile.spinWins-profile.draws.length));
+const spinCount=()=>Math.min(remaining().length,profile.titleSpins);
 const spinsText=()=>spinCount()+' giro'+(spinCount()===1?'':'s');
 function spinChances(){
  const pool=remaining();
@@ -55,7 +55,7 @@ function drawClub(random=Math.random){
  if(!spinCount())return null;
  const id=sampleClub(spinChances(),random);
  // A animação só revela o prêmio. Interrompê-la nunca consome um segundo giro.
- profile.draws.push(id);put('perfil',profile);
+ profile.titleSpins--;profile.draws.push(id);put('perfil',profile);
  return id
 }
 const ticket=`<svg class="ticket" aria-hidden="true" viewBox="0 0 32 26" shape-rendering="crispEdges">
@@ -72,7 +72,7 @@ function wheelButton(small=false){
 }
 function earnedSpin(){
  if(!spinCount())return '';
- return `<button class="prizeEntry" onclick="openWheel()">${ticket} <span>Giro disponível</span><b>Abrir roleta</b></button>`
+ return `<button class="prizeEntry" onclick="openWheel()">${ticket} <span>Giro de campeão</span><b>Abrir roleta</b></button>`
 }
 function selectTile(i){
  const special=i>=SPECIAL,free=playable(i),used=i===firstClub;
@@ -89,7 +89,7 @@ function lockedInfo(i){
  const g=special?null:spinChances().find(g=>g.key===tier(i));
  const task=i===BRAZIL?'Vença 20 partidas seguidas no Invencível. Uma derrota reinicia a sequência.':
  i===SPECIAL?'Conquiste o primeiro título no Clássico.':
- `Ganhe giros no Clássico ou no Invencível. A chance de sair este clube no próximo giro é de <b>${percent(g.percent/g.ids.length)}</b>.`;
+ `Cada título no Clássico vale um giro. A chance de sair este clube no próximo giro é de <b>${percent(g.percent/g.ids.length)}</b>.`;
  dialog(`<div class="lockedDetails" data-tier="${tier(i)}" style="--rarity:${rarities[tier(i)][1]}">
  ${crest(i)}<h2>${teams[i][0]}</h2><strong>${labelTier(i)}</strong>
  ${special?'':`<p>${rankOf(i)}º no ranking da CBF de 2027</p>`}<p>${task}</p>
@@ -165,7 +165,7 @@ function openWheel(){
  <h2>${complete?'Coleção completa!':'Roleta de clubes'}</h2>
  ${band(samples)}
  <div class="oddRow">${oddsStrip()}</div>
- <div class="wheelHelp">${complete?'Você liberou os 20 clubes da Série A.':passes?`<b>${spinsText()}</b> • ${pool.length===1?'Último clube garantido':'Um clube novo por giro'}`:'Vença no Clássico ou no Invencível para ganhar um giro.'}</div>
+ <div class="wheelHelp">${complete?'Você liberou os 20 clubes da Série A.':passes?`<b>${spinsText()}</b> • ${pool.length===1?'Último clube garantido':'Um clube novo por giro'}`:'Seja campeão no Clássico para ganhar um giro.'}</div>
  ${control}<button class="oddsLink" onclick="oddsPanel()">Ver ranking da CBF e chances</button></section>`);
  centerBand(modal.querySelector('.belt'),4)
 }

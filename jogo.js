@@ -50,7 +50,7 @@ function dialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal();moda
 modal.addEventListener("close",mixStadium);
 function closeModal(){modal.close()}
 function help(){
- dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Um clique ou toque rápido chuta direto na direção da seta. Para levantar a bola, segure. Ao soltar, a seta continua de um lado para o outro na altura escolhida. Toque ou clique de novo para chutar.</p><p><b>Defesa</b><br>Você tem 6 segundos para tocar no ponto do gol onde quer pular. Se o tempo acabar, o goleiro fica parado no meio.</p><p><b>Decisão</b><br>Quando a cobrança pode decidir o jogo, o coração bate mais forte e a seta acelera. Só o último lance da partida tem replay.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Roleta de clubes</b><br>Vila Nova, Juventude, Novorizontino e Fortaleza já estão livres. Cada vitória no Clássico ou no Invencível vale um giro até completar a coleção. Todos os giros liberam um clube novo.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Vença 20 seguidas para liberar o Brasil, de raridade GOAT. Seu recorde anterior também conta.</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
+ dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Um clique ou toque rápido chuta direto na direção da seta. Para levantar a bola, segure. Ao soltar, a seta continua de um lado para o outro na altura escolhida. Toque ou clique de novo para chutar.</p><p><b>Defesa</b><br>Você tem 6 segundos para tocar no ponto do gol onde quer pular. Se o tempo acabar, o goleiro fica parado no meio.</p><p><b>Decisão</b><br>Quando a cobrança pode decidir o jogo, o coração bate mais forte e a seta acelera. Só o último lance da partida tem replay.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Roleta de clubes</b><br>Vila Nova, Juventude, Novorizontino e Fortaleza já estão livres. Só o título no Clássico vale um giro. Cada giro libera um clube novo até completar a coleção.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Vença 20 seguidas para liberar o Brasil, de raridade GOAT. Seu recorde anterior também conta.</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
 }
 function unlocked(){return Object.values(titles).some(n=>n>0)}
 function trophyRoom(){showProfile('gallery')}
@@ -151,7 +151,7 @@ function roundReport(cup,lost=false){
  const buttons=lost?action('JOGAR DE NOVO','newCup()')+alt('ESCOLHER TIME',"selectMode('copa')"):action(next[stage],'drawRound()',false);
  const myResult=mine?fixtures([mine],player):'<div class="freepass">'+crest(player)+teams[player][0]+' avançou pelo sorteio</div>';
  const others=rest.length?'<h3>'+(mine?(stage===3?'Outra semifinal':'Outros resultados'):'Resultados da preliminar')+'</h3>'+fixtures(rest,player,true):'';
- show('report','<section class="box tour results"><div class="level">'+phaseNames[stage]+'</div><h1>'+heading+'</h1>'+myResult+(mine&&!lost?earnedSpin():'')+others+note+'</section><div class="go">'+buttons+'</div>')
+ show('report','<section class="box tour results"><div class="level">'+phaseNames[stage]+'</div><h1>'+heading+'</h1>'+myResult+others+note+'</section><div class="go">'+buttons+'</div>')
 }
 function matchup(a,b,center='VS'){
  const side=i=>'<div class="side">'+crest(i)+teams[i][0]+'</div>';
@@ -198,7 +198,10 @@ function finishMatch(){
  if(win&&!champ){
   cup.awaitDraw=true;cup.kicks=null;cup.saves=0
  }else{
-  if(champ){titles[player]=(titles[player]||0)+1;put('titulos',titles)}
+  if(champ){
+   titles[player]=(titles[player]||0)+1;put('titulos',titles);
+   if(profile.titleSpins<remaining().length)profile.titleSpins++
+  }
   career=null
  }
  trackMatch(player,other,kicks,score,win,stage===4);

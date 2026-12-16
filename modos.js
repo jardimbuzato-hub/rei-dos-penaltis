@@ -171,7 +171,7 @@ function finishQuickGame(cup,win,score){
  trackMatch(player,other,kicks,score,win,false);saveGame();
  fx(local||win?[530,660,780,1060]:[370,285,200]);
  const heading=local?'Jogador '+(win?1:2)+' venceu!':win?'Segue invencível!':'Fim da sequência';
- const detail=local?'':`<div class="runFacts">${winsText(cup.wins)} • ${cup.wins>best?'Novo recorde!':'Recorde '+profile.bestRun}</div>${goatProgress(cup.wins)}${win?earnedSpin():''}`;
+ const detail=local?'':`<div class="runFacts">${winsText(cup.wins)} • ${cup.wins>best?'Novo recorde!':'Recorde '+profile.bestRun}</div>${goatProgress(cup.wins)}`;
  const next=local?action('REVANCHE',`newDuel(${player},${other})`):
   win?action('PRÓXIMO RIVAL','nextRival()'):action('TENTAR DE NOVO','startRun()');
  show('quick',`<section class="box tour quickBox"><div class="level">${modes[gameType][0]}</div><h1>${heading}</h1>${matchup(player,other,score.join(' × '))}${detail}</section>`+next+alt('VOLTAR AO MENU','menu()'))
