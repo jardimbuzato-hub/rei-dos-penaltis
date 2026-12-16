@@ -7,7 +7,7 @@ function party(team,other=null,score=null,first=false){
  const strip=replay?'★  '+titles[team]+' '+(titles[team]===1?'TÍTULO':'TÍTULOS')+'  ★':teams[team][1]+'  '+score.join(' × ')+'  '+teams[other][1];
  let reward=first?'<div class="unlock">'+lionBadge()+'<div><small>TIME ESPECIAL LIBERADO</small>Fragmentado FC</div></div>':'';
  const next=replay?'':first?action('JOGAR COM O FRAGMENTADO','specialCup()'):action('JOGAR DE NOVO','newCup()');
- show('party','<canvas id="fires" aria-hidden="true"></canvas><div class="podiumTitle"><h2>É CAMPEÃO!</h2><div class="winner">'+crest(team)+'<span>'+teams[team][0]+'</span><b>'+strip+'</b></div></div><canvas id="celebration" width="306" height="132" role="img" aria-label="Jogadores do '+teams[team][0]+' sorrindo e pulando enquanto o capitão ergue a taça"></canvas><section class="partyFooter">'+reward+'<div class="partyButtons">'+next+alt(replay?'VOLTAR AO MENU':'ESCOLHER TIME',replay?'menu()':"selectMode('copa')")+'</div></section>');
+ show('party','<canvas id="fires" aria-hidden="true"></canvas><div class="podiumTitle"><h2>É CAMPEÃO!</h2><div class="winner">'+crest(team)+'<span>'+teams[team][0]+'</span><b>'+strip+'</b></div></div><canvas id="celebration" width="306" height="132" role="img" aria-label="Jogadores do '+teams[team][0]+' sorrindo e pulando enquanto o capitão ergue a taça"></canvas><section class="partyFooter">'+reward+(!replay?earnedSpin():'')+'<div class="partyButtons">'+next+alt(replay?'VOLTAR AO MENU':'ESCOLHER TIME',replay?'menu()':"selectMode('copa')")+'</div></section>');
  const canvas=$('celebration'),g=canvas.getContext('2d'),start=performance.now();
  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const colors=['#fff4a0','#ffcc19','#fff','#'+teams[team][2],'#'+teams[team][3]];
@@ -60,12 +60,12 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump){
  const skin=['#b76d43','#80452e','#f5ae74','#d88552','#965232','#ee9c5b','#713f2d'][which];
  const hair=['#312039','#15152b','#bb652e','#211526','#16122c','#ebac46','#1f172b'][which];
  let [,,a,b,c,style]=teams[id];a='#'+a;b='#'+b;c='#'+c;
- let special=id===SPECIAL,shorts=special?'#091f51':id===15?'#fff':a==='#ffffff'||b==='#ffffff'?b:ink;
+ let special=id===SPECIAL,shorts=id===BRAZIL?c:special?'#091f51':id===15?'#fff':a==='#ffffff'||b==='#ffffff'?b:ink;
  const n=cap?(special?7:10):[4,8,11,0,9,6,2][which];
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  for(let s of [-1,1]){
   let foot=s*(8+Math.round(jump*.6)),fy=29-Math.round((s===Math.sign(index)?jump*.7:0));
-  limb(s*4,5,s*7,17,6,skin);limb(s*7,17,foot,fy,5,a);
+  limb(s*4,5,s*7,17,6,skin);limb(s*7,17,foot,fy,5,id===BRAZIL?'white':a);
   px(s*7-3,16,6,2,b);px(s*7-3,19,6,1,'white');
   limb(foot,fy,foot+3*s,fy+1,4,ink);px(foot-2,fy,5,2,special?'white':'#ff651b');
   limb(s*4,4,s*5,10,8,shorts);
@@ -91,8 +91,8 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump){
  if(style==='d')poly([-9,-12,-5,-13,9,0,8,4,4,4,-9,-8],b);
  px(-8,2,16,2,'#01163855');px(6,-10,2,13,'#02154945');
  px(-4,-13,8,3,special?'#fff':b);
- p.font='900 9px Arial';p.textAlign='center';p.lineWidth=2;p.strokeStyle=a==='#ffffff'||id===11?'white':ink;p.fillStyle=a==='#ffffff'||id===11?ink:'white';
- p.strokeText(n,0,2);p.fillText(n,0,2);
+ kitNumber(n,2,id);
+ if(id===BRAZIL){px(4,-11,4,4,b);px(5,-10,2,2,c)}
  if(special){px(4,-10,4,5,b);px(5,-9,2,3,a);px(5,-12,2,1,b)}
  head(true,-16,skin,hair,which%4);
  // Olhos sorrindo, bochechas e boca aberta.

@@ -1,0 +1,324 @@
+/* Tipografia original de placar, desenhada em uma grade de 5 × 7. */
+@font-face{font-family:Arquibancada;src:url(arquibancada.woff) format('woff');font-style:normal;font-weight:700;font-display:swap}
+:root{--arcade:Arquibancada,Barlow,sans-serif}
+h1,h2,.level,.modeCopy strong,.action,.alt,.score,.count,.instructions,.ribbon,.runFacts,.versus>b,
+.wheelTop,.wheelEntry,.prizeEntry,.oddsPanel h2,.drawCard small,.lockedDetails strong,.cardNum,.goatGoal strong{
+ font-family:var(--arcade);font-style:normal;font-weight:700;letter-spacing:0;text-transform:uppercase;
+ -webkit-font-smoothing:none;font-synthesis:none
+}
+.action,.alt{font-size:clamp(17px,min(4.65vw,3svh),29px);padding-inline:1.2em;text-shadow:0 .09em #063421;-webkit-text-stroke:0}
+.alt{text-shadow:0 .09em #06143b}
+dialog .action,dialog .alt{font-size:clamp(17px,4.9vw,22px);padding-inline:8px}
+dialog h2{font-size:clamp(23px,6vw,30px)}
+#ui.home{gap:clamp(15px,2.7svh,28px);padding-block:clamp(72px,9svh,104px) max(24px,4svh)}
+.home .brand{width:min(67vw,76svh,740px)}
+.home h1{font-size:clamp(21px,3.35svh,36px)}
+.modeCopy strong{font-size:clamp(19px,min(2.83vw,3.75svh),41px);letter-spacing:-.01em}
+.modeCopy span{text-wrap:balance}
+.modeCopy{line-height:1.1}
+.playMode{padding-inline:6px}
+.ribbon{font-size:clamp(15px,2.1svh,23px)}
+.home .wheelEntry{margin-top:5px}
+#ui.home .playMode.invencivel .modeCopy>span{max-width:100%}
+.ticket{width:2.05em;flex:none;filter:drop-shadow(0 2px #050b29)}
+.wheelEntry,.prizeEntry{
+ display:flex;justify-content:center;align-items:center;gap:.7em;
+ font-size:clamp(17px,2.45svh,26px);color:white;line-height:1;text-shadow:0 2px #060b34;
+ background:linear-gradient(#324a9e 0,#253776 46%,#15275f 47%,#0a1840 100%);
+ border:3px solid #060f30;border-radius:12px;box-shadow:inset 0 0 0 2px #719ef1,inset 0 5px #aad3ff,0 5px 0 #050d28;
+ padding:.54em 1em;min-height:48px
+}
+.wheelEntry b,.prizeEntry b{font-weight:700;color:var(--gold);background:#061534;padding:.47em .63em;font-size:.84em;border-radius:6px}
+.wheelEntry em{font:700 1em Barlow;color:#b7dcff}
+.wheelEntry.hasSpin,.prizeEntry{background:linear-gradient(#8352d5 0,#6431ad 46%,#421983 47%,#231055);box-shadow:inset 0 0 0 2px #ffbe36,inset 0 5px #fff599,0 5px 0 #050d28}
+.hasSpin b,.prizeEntry b{color:#10153b;text-shadow:none;background:#ffda3b}
+.careerWheel .wheelEntry{width:100%;font-size:clamp(14px,4vw,19px);margin:13px auto}
+.prizeEntry{margin:14px auto 5px;font-size:clamp(15px,3.9vw,20px);padding:.38em .75em;gap:.55em}
+.partyFooter .prizeEntry{margin:0;min-height:40px;font-size:clamp(14px,2.35svh,18px)}
+.tour h1{font-size:clamp(22px,min(5.9vw,4.7svh),40px)}
+.podiumTitle h2{font-size:clamp(39px,min(10.3svh,13vw),115px);font-style:normal}
+.partyButtons .action,.partyButtons .alt{font-size:clamp(15px,min(4.6vw,2.6svh),26px)}
+.goatGoal{display:flex;align-items:center;justify-content:center;text-align:left;gap:12px;background:linear-gradient(110deg,#045d57,#092c58);border:2px solid #28a889;border-radius:10px;
+ max-width:358px;margin:14px auto 0;padding:7px 15px}
+.goatGoal .badge{width:53px;height:53px}
+.goatGoal>div{flex:1}
+.goatGoal strong{display:flex;align-items:center;justify-content:space-between;font-size:20px}
+.goatGoal strong b{color:#ffdf36;text-shadow:0 2px #0b1430}
+.goatGoal span{font-size:17px}
+.steps{height:8px;border:1px solid #041e30;margin-top:4px;background:repeating-linear-gradient(to right,#032237 0 calc(5% - 2px),#1c5d69 0 5%)}
+.steps i{display:block;height:100%;background:linear-gradient(#fff571,#ffae0a)}
+/* Seleção de time */
+#ui.menu{padding:clamp(75px,10svh,100px) 0 max(20px,3svh);gap:clamp(14px,2.7svh,32px)}
+.picker.box{width:min(94vw,127svh,1180px);padding:clamp(14px,2svh,22px);background:linear-gradient(135deg,#122b65fa,#071631f7)}
+.pickerHeader{display:flex;align-items:center;justify-content:space-between;margin:0 3px}
+.pickerHeader .level{color:#9bd6ff;justify-content:flex-start;font-size:clamp(15px,2.25svh,21px)}
+.pickerHeader h1{font-size:clamp(21px,3.6svh,37px);margin-top:4px;justify-content:flex-start;text-align:left}
+.pickerHeader h1:before,.pickerHeader h1:after{display:none}
+.wheelEntry.compact{font-size:clamp(16px,2.4svh,24px);padding:.44em .7em;gap:.46em}
+.teams,.specials{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.95svh,12px);margin-top:clamp(11px,2svh,18px)}
+.specials{grid-template-columns:repeat(2,minmax(0,1fr))}
+.picker .team.albumTile{
+ --base:color-mix(in srgb,var(--rarity) 24%,#0b1b44);
+ position:relative;min-width:0;justify-content:flex-start;display:flex;flex-direction:row;
+ height:clamp(60px,9.6svh,102px);gap:5%;padding:3px 9px 3px 5%;border-radius:9px;
+ background:linear-gradient(137deg,var(--base),#101f42 75%);text-transform:uppercase;
+ border:1px solid color-mix(in srgb,var(--rarity) 51%,#071535);border-bottom:3px solid var(--rarity);
+ color:white;box-shadow:0 3px 0 #050d25,inset 0 2px #ffffff24;text-align:left;text-shadow:0 2px #040f23
+}
+.picker .team.sealed{background:linear-gradient(130deg,color-mix(in srgb,var(--rarity) 13%,#061538),#071735 78%);color:#d7e3f4}
+.sealed .badge{opacity:.64;filter:grayscale(.6) brightness(.87)}
+.team.albumTile .badge{width:30%;max-width:68px;height:76%}
+.tileText{display:flex;flex-direction:column;gap:5px;line-height:1.02}
+.tileText strong{font-size:clamp(15px,min(1.62vw,2.41svh),24px);font-weight:700}
+.tileText small{font-size:clamp(14px,1.85svh,18px);color:var(--rarity);text-transform:none}
+.tileLock,.cardNum{position:absolute;top:6%;right:3%;color:#c8daff;line-height:1}
+.tileLock svg{width:clamp(13px,1.88svh,20px);height:auto;display:block}
+.cardNum{right:auto;left:3%;font-size:13px;opacity:.8;color:var(--rarity)}
+.picker .team.albumTile[aria-pressed=true]{background:linear-gradient(130deg,#ffed7c,#ffb50c);color:#06163a;border-color:#fff698;border-bottom-color:#ff9500;
+ box-shadow:0 3px 0 #8c4a05,inset 0 2px #fffcb3,0 0 16px #ffde4666;text-shadow:none}
+.team[aria-pressed=true] .cardNum,.team[aria-pressed=true] small{color:#072049}
+.picker .team.specialTile{justify-content:center;height:clamp(57px,8.1svh,86px);padding:3px;gap:12px}
+.picker .specialTile .badge{width:auto;height:96%}
+.picker .specialTile[data-tier=goat]{background:linear-gradient(105deg,#093143,#085648 60%,#092542)}
+.menu .go{flex-wrap:wrap;max-width:96%}
+.menu .action{font-size:clamp(21px,3.5svh,34px)}
+.menu .go .alt{font-size:clamp(16px,2.5svh,23px)}
+.lockedDetails>.badge{width:102px;height:102px}
+.lockedDetails h2{color:white;margin:10px auto}
+.lockedDetails strong{font-size:20px;color:var(--rarity)}
+/* Placar e campo em grade de pixels. A escala visual é independente da área de toque. */
+#field{image-rendering:pixelated}
+.score,.instructions{border-radius:7px;box-shadow:0 5px 0 #04102d,inset 0 0 0 2px #4894d9,inset 0 5px #85d5ff,0 0 0 2px #06112b}
+.score{padding:9px 20px;gap:12px}
+.score .club{font-size:clamp(19px,2.97svh,32px)}
+.score strong{font-size:clamp(24px,4.4svh,45px);text-shadow:0 3px #7c3a09;white-space:nowrap}
+.dots i{border-radius:1px}
+.count{font-size:clamp(14px,1.9svh,18px);letter-spacing:0;text-shadow:0 2px #071932;border-radius:0 0 5px 5px}
+.instructions,.instructions.result{font-style:normal;text-shadow:0 2px #05132d}
+.instructions{font-size:clamp(16px,2.52svh,27px);padding:13px 22px;line-height:1.15}
+.instructions.result{font-size:clamp(26px,4.7svh,55px)}
+.instructions svg{flex:none;width:1.35em}
+#handoff .action{font-size:clamp(17px,3svh,27px)}
+#skip{font-size:clamp(15px,2.25svh,22px)}
+/* Roleta. O trilho se move em unidades de uma carta mesmo ao girar o aparelho. */
+dialog:has(.wheel),dialog:has(.oddsPanel){width:min(94vw,770px);max-width:96vw;padding:0;border-radius:18px;overscroll-behavior:contain;
+ background:radial-gradient(ellipse at 50% 42%,#184699 0,#0d2553 50%,#071736 90%);box-shadow:inset 0 0 0 2px #4384e7,inset 0 5px #97e7ff,0 7px #030f2b}
+.wheel{position:relative;padding:clamp(24px,4svh,41px) 0 clamp(17px,3svh,30px);overflow:hidden;isolation:isolate}
+.wheel:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from -5deg at center,#a9f9ff13 0 8deg,transparent 8deg 17deg);mask-image:radial-gradient(ellipse,black 8%,transparent 73%);z-index:-1}
+.wheel .closeWheel{position:absolute;top:11px;right:11px;background:#041533bc;border:2px solid #4578c2;border-radius:8px;width:38px;height:38px;padding:6px}
+.closeWheel svg{width:100%;height:100%}
+.wheelTop{font-size:clamp(15px,2.4svh,21px);color:#a9daff;text-shadow:0 2px #06143e}
+.wheel h2{font-size:clamp(23px,6.3vw,44px);color:#ffdb26;text-shadow:0 3px #ae4704,0 6px #061432;line-height:1.2;margin:10px auto 25px}
+.machine{--step:clamp(109px,28vw,154px);position:relative;height:calc(var(--step)*1.29 + 28px);border-block:4px solid #4b8bdb;
+ background:#030f2b;box-shadow:0 -4px #041333,0 4px #050d24,0 6px 18px #060e36}
+.machine:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#040f2ef5,transparent 18% 82%,#040f2ef5);pointer-events:none}
+.belt{display:flex;position:absolute;top:10px;left:50%;will-change:transform}
+.slot{flex:0 0 var(--step);padding-inline:4px;height:calc(var(--step)*1.29)}
+.drawCard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8% 0;isolation:isolate;width:100%;height:100%;
+ background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--rarity) 55%,#18214e),#071a40 70%);
+ border:2px solid var(--rarity);box-shadow:inset 0 -5px var(--rarity),inset 0 3px #ffffff55,inset 0 0 0 5px #040e3299;
+ border-radius:9px;overflow:hidden;text-shadow:0 2px 1px #061537}
+.drawCard:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 6deg,#ffffff19 0 8deg,transparent 8deg 20deg);mask-image:radial-gradient(ellipse,black 0,transparent 79%)}
+.drawCard small{color:var(--rarity);font-size:clamp(14px,3.5vw,18px)}
+.drawCard strong{font-size:clamp(15px,4vw,21px);text-transform:uppercase;line-height:1.1}
+.drawArt{flex:1;display:grid;place-items:center;width:100%;min-height:0;position:relative}
+.drawArt .badge{position:absolute;width:68%;height:85%;filter:drop-shadow(0 3px 0 #05133099)}
+.pin{position:absolute;top:-5px;bottom:-5px;left:calc(50% - 1px);width:2px;background:#fff080;box-shadow:0 0 9px #ffab19,0 0 1px 1px #613509}
+.pin:before,.pin:after{content:"";position:absolute;top:-6px;left:-13px;width:28px;height:22px;clip-path:polygon(0 0,100% 0,100% 40%,50% 100%,0 40%);background:linear-gradient(#fffab2,#ffc614 65%,#f60)}
+.pin:after{top:auto;bottom:-6px;transform:rotate(180deg)}
+.oddRow{display:flex;flex-wrap:wrap;gap:6px 15px;margin:21px auto 9px;align-items:center;justify-content:center}
+.oddRow span{color:var(--rarity);font-size:clamp(15px,3vw,19px)}
+.oddRow span:before{content:"";display:inline-block;width:8px;height:8px;background:var(--rarity);margin-right:6px}
+.oddRow span b{color:#fff}
+.wheelHelp{font-size:clamp(18px,3.9vw,23px);line-height:1.15;color:white;padding:0 15px;text-wrap:balance}
+.wheel .action,.wheel .alt{width:min(78%,353px);margin:17px auto 5px}
+.wheel .action svg{width:2em;height:auto}
+.oddsLink{display:block;background:none;color:#b9e4ff;margin:12px auto -3px;text-decoration:underline;text-underline-offset:4px;padding:8px;font-size:18px}
+.rolling .alt{margin-top:28px}
+.oddsPanel{padding:22px clamp(7px,2.8vw,25px) 24px}
+.oddsPanel table{border-collapse:collapse;width:100%;font-size:clamp(14px,3.95vw,19px);text-align:center;line-height:1.16}
+.oddsPanel td,.oddsPanel th{padding:7px 2px;border-bottom:1px solid #5799ea50}
+.oddsPanel tr:nth-child(odd){background:#0614358c}
+.oddsPanel th{color:#a9dfff}
+.oddsPanel td:nth-child(2),.oddsPanel th:nth-child(2){text-align:left}
+.oddsPanel td:nth-child(4){color:var(--rarity)}
+.oddsPanel p{font:700 18px/1.16 Barlow,sans-serif;text-wrap:balance;margin:10px auto 14px;color:#cde4ff}
+.oddsPanel .alt{position:sticky;bottom:0}
+.reveal h2{color:var(--light);text-shadow:0 4px #070e30;margin-bottom:16px}
+.prizeCard{width:clamp(175px,min(55vw,35svh),257px);height:auto;aspect-ratio:.82;
+ padding:14px 0;margin:20px auto;animation:turnCard .48s cubic-bezier(.17,.84,.31,1.2) both;
+ box-shadow:inset 0 -5px var(--rarity),inset 0 2px #ffffff70,inset 0 0 0 6px #041842,0 6px #020920,0 0 35px color-mix(in srgb,var(--rarity) 50%,transparent)}
+.prizeCard[data-tier=goat]{background:radial-gradient(#17bd65,#006250 58%,#042339)}
+.prizeCard .kit{width:94%;position:absolute;left:-6%;transform:rotate(-8deg);filter:drop-shadow(0 5px 1px #030c2577)}
+.prizeCard .badge{width:45%;height:61%;bottom:1%;right:6%;transform:rotate(6deg)}
+.prizeCard small{font-size:clamp(17px,3svh,23px);margin:3px 0}
+.prizeCard strong{font-size:clamp(22px,3.75svh,29px)}
+.prizeCard .shine{position:absolute;inset:-14% -60%;background:linear-gradient(105deg,transparent 41%,#fff9,transparent 59%);animation:sweep 3s ease .3s infinite both;z-index:1}
+.sparks{position:absolute;inset:0;z-index:-1}
+.sparks i{position:absolute;width:14px;height:16px;background:var(--light);animation:shine 1.8s ease-in-out infinite;clip-path:polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%)}
+@keyframes turnCard{0%{transform:scale(.38) rotateY(90deg)}100%{transform:none}}
+@keyframes sweep{0%{transform:translateX(-60%)}48%,100%{transform:translateX(65%)}}
+@keyframes shine{0%,100%{transform:translateY(13px) scale(.2);opacity:.1}50%{transform:translateY(-11px) scale(1.1);opacity:.94}}
+@media(prefers-reduced-motion:reduce){.sparks i,.prizeCard,.prizeCard .shine{animation:none}.prizeCard .shine{display:none}}
+
+@media(max-width:960px){
+ .teams{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .picker.box{width:96vw}
+ .picker .team.albumTile{padding-left:7%}
+ .tileText strong{font-size:clamp(14px,1.98vw,19px)}
+ .picker .specialTile .tileText strong{font-size:18px}
+ .team.albumTile:not(.specialTile) .badge{width:28%}
+}
+@media(max-width:740px) and (orientation:portrait){
+ #ui.home{padding:65px 0 25px;gap:clamp(12px,2.25svh,22px)}
+ .home .brand{width:min(90vw,48svh)}
+ .home h1{font-size:clamp(18px,2.9svh,26px)}
+ .ribbon{font-size:clamp(14px,2svh,19px)}
+ .playModes{width:min(93vw,58svh,510px);gap:clamp(12px,1.8svh,22px)}
+ .playMode{min-height:clamp(96px,15svh,158px);padding:7px 4px 9px}
+ .playMode canvas{width:36%;max-height:13svh;object-fit:contain}
+ .modeCopy{font-size:clamp(15px,4.1vw,21px);gap:3px;line-height:1.06}
+ .modeCopy strong{font-size:clamp(16px,min(5.45vw,3svh),28px)}
+ .modeCopy small{font-size:14px;padding:4px 7px}
+ .wheelEntry,.careerWheel .wheelEntry{font-size:clamp(14px,4.3vw,21px);gap:.45em;padding:.5em .7em}
+ .careerWheel .wheelEntry{padding:.5em .16em;gap:.26em;font-size:clamp(14px,4.2vw,20px)}
+ .wheelEntry b{font-size:.88em}
+ .wheelEntry em{font-size:1.02em}
+ #ui.menu{padding:61px 0 max(21px,env(safe-area-inset-bottom));gap:2svh}
+ .picker.box{padding:12px 7px}
+ .pickerHeader{margin:0 3px 0 5px}
+ .pickerHeader .level{font-size:clamp(14px,3.7vw,20px)}
+ .pickerHeader h1{font-size:clamp(15px,4.7vw,23px);max-width:52vw}
+ .wheelEntry.compact{font-size:clamp(14px,4vw,21px);position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:5px;row-gap:2px;padding:6px 9px;border-width:2px;min-height:44px}
+ .compact svg{grid-row:span 2}
+ .compact b{font-size:14px;background:transparent;color:#ffdf40;text-shadow:0 2px #091c3c;padding:0}
+ .teams,.specials{gap:7px 5px;margin-top:12px}
+ .picker .teams .albumTile{height:clamp(71px,10.7svh,103px);flex-direction:column;gap:3px;text-align:center;padding:1px 0 3px;justify-content:center}
+ .picker .teams .albumTile .badge{width:auto;max-width:58%;height:clamp(32px,5.4svh,54px)}
+ .tileText{gap:2px}
+ .tileText strong,.picker .specialTile .tileText strong{font-size:clamp(14px,3.73vw,20px);text-transform:none}
+ .tileText small{font-size:clamp(13px,3.45vw,17px)}
+ .cardNum{font-size:12px;top:4px;left:3px}
+ .tileLock{top:3px;right:2px}
+ .tileLock svg{width:13px}
+ .picker .specials .team.specialTile{height:clamp(46px,6.9svh,70px);padding:1px 8px 1px 4px;justify-content:flex-start;gap:5px}
+ .picker .specialTile .badge{width:26%;height:auto}
+ .specialTile .tileLock{top:auto;bottom:4px}
+ .menu .go{gap:10px}
+ .menu .action{font-size:24px;min-width:160px}
+ #start:has(.alt) .action,#start .alt{font-size:4.5vw}
+ .menu .go>.alt{font-size:16px;min-height:42px}
+ .partyFooter{gap:8px}
+ .partyButtons{gap:9px}
+ .partyButtons .action,.partyButtons .alt{font-size:clamp(16px,4.8vw,24px)}
+ .tour h1:before,.tour h1:after{max-width:1.25em}
+ .quick .action{font-size:clamp(17px,5vw,23px)}
+ .score{padding:7px 8px;gap:6px}
+ .score .club{font-size:clamp(16px,4.75vw,21px)}
+ .score strong{font-size:clamp(18px,5vw,23px)}
+ .score .badge{height:auto;width:clamp(23px,7vw,38px)}
+ .count{font-size:clamp(13px,3.5vw,16px);gap:5px;max-width:96vw;white-space:nowrap}
+ .instructions{font-size:clamp(16px,4.25vw,21px);padding:11px 10px;gap:8px;text-wrap:balance}
+ .instructions.result{font-size:clamp(26px,8vw,43px)}
+ .oddRow{display:grid;grid-template-columns:1fr 1fr;max-width:96%;gap:5px}
+ .oddRow span{font-size:17px}
+ .wheel .closeWheel{width:32px;height:32px;top:8px;right:8px}
+ .wheel h2{font-size:clamp(23px,6.4vw,36px)}
+}
+@media(max-width:365px){
+ .teams{gap:6px 4px}
+ .picker.box{width:98vw;padding-inline:5px}
+ .picker .teams .albumTile .badge{height:34px;max-width:54%}
+ .tileText strong,.picker .specialTile .tileText strong{font-size:13px}
+ .cardNum{font-size:11px;left:2px}
+ .score{gap:4px;padding-inline:5px}
+ .score .dots i{width:6px;height:6px}
+ .wheelEntry{padding-inline:7px}
+ .wheelEntry.compact{padding:6px}
+ .specials .tileLock{display:none}
+ .home .modeCopy strong{font-size:5.25vw}
+ .home .modeCopy>span{font-size:14px}
+ .wheelEntry .ticket{width:1.7em}
+}
+@media(max-height:610px) and (orientation:landscape){
+ #ui.home{padding:7px 0 15px;gap:2svh}
+ .home .brand{width:min(55svh,38vw)}
+ .home h1{font-size:5.25svh}
+ .ribbon{font-size:14px}
+ .playMode canvas{width:min(23svh,70%)}
+ .modeCopy{font-size:clamp(13px,1.85vw,16px);gap:2px}
+ .modeCopy strong{font-size:min(2.6vw,5.1svh)}
+ .wheelEntry,.prizeEntry{min-height:36px;font-size:16px;padding:.25em .6em}
+ .home .wheelEntry{margin-top:4px}
+ #ui.menu{padding:8px 0 12px;gap:11px}
+ .picker.box{padding:7px 9px}
+ .pickerHeader{justify-content:center;gap:4vw}
+ .pickerHeader h1{font-size:17px}
+ .pickerHeader .level{font-size:14px}
+ .wheelEntry.compact{font-size:15px;min-height:32px;padding:3px 7px}
+ .teams,.specials{gap:5px;margin-top:7px}
+ .teams{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .picker .team.albumTile{height:clamp(37px,11.8svh,65px);gap:5%;padding:1px 2px 1px 5px}
+ .team.albumTile:not(.specialTile) .badge{width:25%;height:90%}
+ .tileText{gap:1px}
+ .tileText strong,.picker .specialTile .tileText strong{font-size:clamp(12px,1.79vw,17px);text-transform:none}
+ .tileText small{font-size:12px}
+ .tileLock{top:auto;bottom:1px}
+ .tileLock svg{width:10px}
+ .cardNum{display:none}
+ .picker .team.specialTile{height:clamp(34px,10svh,50px)}
+ .partyFooter .prizeEntry{font-size:14px;min-height:32px;padding-inline:5px}
+ .partyFooter .prizeEntry span{display:none}
+ .partyButtons .action,.partyButtons .alt{font-size:min(3.6svh,2.12vw);padding:0 8px}
+ .menu .action,.action,.alt,.menu .go .alt,#start .alt{font-size:17px;padding-inline:13px}
+ .tour h1{font-size:22px}
+ .goatGoal{margin-top:7px;padding:4px 9px}
+ .goatGoal .badge{width:38px;height:38px}
+ .goatGoal strong{font-size:16px}
+ .goatGoal span{font-size:14px}
+ .score{padding:3px 8px;gap:5px}
+ .score .club{font-size:15px}
+ .score strong{font-size:18px}
+ .score .badge{width:25px}
+ .count{font-size:13px;padding:4px 6px}
+ .instructions{font-size:15px;padding:5px 12px;bottom:1.9svh}
+ .instructions.result{font-size:23px}
+ .wheel{padding:10px 0}
+ .wheel h2{font-size:22px;margin:3px auto 13px}
+ .wheelTop{font-size:14px}
+ .machine{--step:clamp(88px,25svh,125px)}
+ .oddRow{margin:10px auto 4px}
+ .drawCard strong{font-size:14px}
+ .drawCard small{font-size:13px}
+ .wheelHelp{font-size:16px}
+ .wheel .action,.wheel .alt{min-height:37px;font-size:16px;margin:9px auto 4px}
+ .oddsLink{padding:4px 6px;margin:3px auto;font-size:16px}
+ .prizeCard{width:36svh;margin:10px auto;padding:8px 0}
+ .prizeCard small,.prizeCard strong{font-size:15px}
+}
+
+/* Reserva espaço para o cadeado, inclusive em telas estreitas. */
+@media(min-width:961px) and (min-height:611px){
+ .picker .teams .albumTile{padding-left:7%;gap:4%;padding-right:6px}
+ .picker .teams .albumTile .badge{width:28%}
+ .teams .tileText strong{font-size:clamp(15px,min(1.56vw,2.15svh),23px)}
+ .picker .teams .albumTile .tileLock{top:auto;bottom:8%}
+}
+@media(max-width:740px) and (orientation:portrait) and (max-height:685px){
+ #ui.menu{padding-block:56px 16px;gap:12px}
+ .pickerHeader h1{font-size:16px}
+ .pickerHeader .level{font-size:14px}
+ .picker.box{padding-block:7px}
+ .picker .teams .albumTile{height:clamp(58px,10.4svh,70px);gap:1px;padding-bottom:2px}
+ .picker .teams .albumTile .badge{height:clamp(25px,4.5svh,31px)}
+ .teams,.specials{margin-top:8px;row-gap:5px}
+ .picker .specials .team.specialTile{height:42px}
+ .menu .go .action,.menu .go .icon{height:45px;min-height:45px}
+ .wheelEntry.compact{min-height:39px;padding:3px 7px}
+}
+@media(max-height:455px) and (orientation:landscape){
+ .picker .teams .albumTile{height:clamp(38px,11.5svh,54px)}
+ .teams .tileText strong{font-size:clamp(12px,1.7vw,15px)}
+ .partyFooter{flex-wrap:wrap}
+ .partyFooter .prizeEntry{min-width:110px}
+}

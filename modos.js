@@ -5,7 +5,7 @@ const saveGame=()=>put(gameType,career);
 const modes={
  copa:['Clássico','Mata-mata até a taça'],
  dupla:['Multiplayer local','Duas pessoas no mesmo aparelho'],
- invencivel:['Invencível','Vença até cair']
+ invencivel:['Invencível','Vença 20 seguidas e libere o Brasil']
 };
 const conditions=['Dia','Noite','Chuva'];
 const brand=()=>{
@@ -61,13 +61,12 @@ function menu(){
    <span class="modeCopy"><strong>${name}</strong><span>${sub}</span>
    <small class="${save?'resume':''}">${flag}</small></span></button>`
  }).join('');
- show('home',brand()+'<h1>Escolha o modo</h1><div class="playModes">'+cards+'</div>');
+ show('home',brand()+'<h1>Escolha o modo</h1><div class="playModes">'+cards+'</div>'+wheelButton());
  for(const key of Object.keys(modes))modeArt(key)
 }
 function selectMode(key){
  gameType=key;career=get(gameType,null);firstClub=null;
- selected=career?.player??get('clube',13);
- if(selected===SPECIAL&&!unlocked())selected=13;
+ selected=startingClub(career?.player??get('clube',18));
  weatherChoice=career?.weather??0;
  picker()
 }
@@ -77,21 +76,27 @@ function leavePicker(){
 }
 function picker(){
  const who=localGame()?'Jogador '+(firstClub==null?1:2):modes[gameType][0];
- const clubs=teams.slice(0,SPECIAL).map(([name],i)=>
-  `<button class="team" aria-pressed="${i===selected}" ${i===firstClub?'disabled':''} onclick="pick(${i})">${crest(i)}<span>${name}</span></button>`).join('');
- const extra=firstClub===SPECIAL?secretTeam().replace('<button ','<button disabled '):secretTeam();
+ const clubs=albums.map(selectTile).join('');
+ const special=[SPECIAL,BRAZIL].map(selectTile).join('');
  const label=firstClub===null?'Escolha seu time':'Contra '+teams[firstClub][0];
- show('menu',brand()+`<section class="picker box"><h1>${who} • ${label}</h1>
- <div class="teams">${clubs}</div>${extra}</section><div class="go">${button('Sortear time','dice','randomClub()')}<div id="start"></div></div>`);
+ // Um clube de um save antigo pode concluir a partida, sem furar o bloqueio em jogos novos.
+ const old=career&&!playable(career.player)?alt('CONTINUAR COM '+tagOf(career.player),'continueSaved()'):'';
+ show('menu',`<section class="picker box"><header class="pickerHeader"><div><div class="level">${who} • ${20-remaining().length}/20</div><h1>${label}</h1></div>${wheelButton(true)}</header>
+ <div class="teams">${clubs}</div><div class="specials">${special}</div></section>
+ <div class="go">${button('Sortear time','dice','randomClub()')}<div id="start"></div>${old}</div>`);
  updateStart()
 }
+function continueSaved(){
+ if(career){selected=career.player;play()}
+}
 function pick(i){
- if(i===firstClub||i===SPECIAL&&!unlocked())return;
+ if(!teams[i]||i===firstClub)return;
+ if(!playable(i))return lockedInfo(i);
  selected=i;
- document.querySelectorAll('.team').forEach((el,k)=>el.setAttribute('aria-pressed',k===selected));updateStart()
+ document.querySelectorAll('.team').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.team)===selected));updateStart()
 }
 function randomClub(){
- const list=teams.map((_,i)=>i).filter(i=>i!==selected&&i!==firstClub&&(i!==SPECIAL||unlocked()));
+ const list=teamOrder.filter(i=>i!==selected&&i!==firstClub&&playable(i));
  pick(shuffle(list)[0]);fx([450,600,850])
 }
 function updateStart(){
@@ -113,8 +118,9 @@ function confirmNew(){
  dialog('<h2>Começar de novo?</h2><p>Você vai encerrar o jogo em andamento com o '+teams[career.player][0]+' neste modo.</p>'+action('NOVO JOGO','closeModal();startSelection()',false)+alt('VOLTAR','closeModal()'))
 }
 function startSelection(){
+ if(!playable(selected))return selectMode(gameType);
  if(localGame()&&firstClub==null){
-  firstClub=selected;selected=firstClub===6?13:6;
+  firstClub=selected;selected=startingClub(null,firstClub);
   // Uma partida em andamento só é trocada depois de confirmar a nova dupla.
   career=null;picker();return
  }
@@ -124,6 +130,7 @@ function startSelection(){
  startRun()
 }
 function newDuel(player,other){
+ if(!playable(player)||!playable(other)||other===player)return selectMode('dupla');
  career={kind:'dupla',player,other,stage:3,weather:weatherChoice,kicks:null};
  saveGame();quickIntro()
 }
@@ -131,6 +138,7 @@ function chooseWeather(i){
  weatherChoice=career.weather=i;saveGame();quickIntro()
 }
 function startRun(){
+ if(!playable(selected))return selectMode('invencivel');
  career={kind:'invencivel',player:selected,wins:0,pool:[]};
  nextRival()
 }
@@ -148,7 +156,7 @@ function quickIntro(){
  const local=localGame();
  const detail=local?`<div class="weatherOptions">${conditions.map((w,i)=>`<button aria-pressed="${career.weather===i}" onclick="chooseWeather(${i})">${w}</button>`).join('')}</div>
  <p><b>Jogador 2</b>, pegue o aparelho e escolha onde defender sem mostrar a tela. Depois passe ao Jogador 1 para cobrar.</p><p>As estatísticas contam para o Jogador 1.</p>`:
- `<div class="runFacts">${winsText(career.wins)} • Recorde ${profile.bestRun}</div><p>Continue vencendo. A primeira derrota encerra a sequência.</p>`;
+ `<div class="runFacts">${winsText(career.wins)} • Recorde ${profile.bestRun}</div>${goatProgress(career.wins)}<p>Continue vencendo. A primeira derrota encerra a sequência.</p>`;
  show('quick',`<section class="box tour quickBox"><div class="level">${modes[gameType][0]}</div><h1>${local?'J1 contra J2':'Desafio '+(career.wins+1)}</h1>${matchup(career.player,career.other)}${detail}</section>`+action('INICIAR PARTIDA','startMatch()'))
 }
 function winsText(n){return n+' vitória'+(n===1?'':'s')}
@@ -163,8 +171,9 @@ function finishQuickGame(cup,win,score){
  trackMatch(player,other,kicks,score,win,false);saveGame();
  fx(local||win?[530,660,780,1060]:[370,285,200]);
  const heading=local?'Jogador '+(win?1:2)+' venceu!':win?'Segue invencível!':'Fim da sequência';
- const detail=local?'':`<div class="runFacts">${winsText(cup.wins)} • ${cup.wins>best?'Novo recorde!':'Recorde '+profile.bestRun}</div>`;
+ const detail=local?'':`<div class="runFacts">${winsText(cup.wins)} • ${cup.wins>best?'Novo recorde!':'Recorde '+profile.bestRun}</div>${goatProgress(cup.wins)}${win?earnedSpin():''}`;
  const next=local?action('REVANCHE',`newDuel(${player},${other})`):
   win?action('PRÓXIMO RIVAL','nextRival()'):action('TENTAR DE NOVO','startRun()');
  show('quick',`<section class="box tour quickBox"><div class="level">${modes[gameType][0]}</div><h1>${heading}</h1>${matchup(player,other,score.join(' × '))}${detail}</section>`+next+alt('VOLTAR AO MENU','menu()'))
+ if(!local&&win&&cup.wins===20&&best<20){prizeId=BRAZIL;revealPrize()}
 }

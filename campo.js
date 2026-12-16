@@ -5,8 +5,9 @@ const clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),mix=(a,b,t)=>a+(b-a)*t;
 let jersey,W,H,G,L,T,B,GH,C,spot,R,pixel;
 let mode='off',attacking,clock=0,elapsed=0,last=0,pointer=null,aimX,aimY,gloveX,gloveY,shotX,shotY,result,foe,loopId,hover=null,holdTime,holdClock,aiTarget,phase;
 function layout(){
- W=innerWidth;H=innerHeight;C=W/2;pixel=Math.min(2,devicePixelRatio||1);
- field.width=Math.round(W*pixel);field.height=Math.round(H*pixel);ctx.setTransform(pixel,0,0,pixel,0,0);
+ W=innerWidth;H=innerHeight;C=W/2;// Uma grade para a bola, a trave, a mira e os personagens. O toque continua em pixels CSS.
+ pixel=clamp(540/Math.min(W,H*1.35),.52,1);
+ field.width=Math.round(W*pixel);field.height=Math.round(H*pixel);ctx.setTransform(field.width/W,0,0,field.height/H,0,0);ctx.imageSmoothingEnabled=false;
  G=Math.min(W*(W<H?.9:.77),H*1.065);GH=G*.345;L=C-G/2;B=Math.max(.49*H,.572*H-(H-G)*.16);T=B-GH;
  if(T<Math.min(150,H*.223)){T=Math.min(150,H*.223);B=T+GH}
  spot=.804*H;R=Math.min(H*.032,Math.max(15,G*.035));
@@ -254,6 +255,25 @@ const sprite=document.createElement('canvas');sprite.width=sprite.height=112;
 const p=sprite.getContext('2d');
 const ink='#0a1431';
 function px(x,y,w,h,c){p.fillStyle=c;p.fillRect(Math.round(x),Math.round(y),w,h)}
+// Números desenhados no próprio sprite para se manterem nítidos durante o salto.
+const kitDigits=[
+ [7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],
+ [7,4,7,1,7],[7,4,7,5,7],[7,1,1,2,2],[7,5,7,5,7],[7,5,7,1,7]
+];
+function kitNumber(n,bottom,id,gk=false){
+ const digits=String(n).split(''),x0=digits.length===1?-3:-7;
+ const light=!gk&&(id===BRAZIL||id===11||teams[id][2]==='ffffff');
+ const color=!gk&&id===BRAZIL?'#006343':light?ink:'#fff';
+ const edge=light?'#ffffffba':ink;
+ for(const outline of [1,0]){
+  if(outline&&id===BRAZIL&&!gk)continue;
+  digits.forEach((d,k)=>kitDigits[+d].forEach((bits,y)=>{
+   for(let x=0;x<3;x++)if(bits&(4>>x)){
+    px(x0+k*8+x*2-outline,bottom-10+y*2-outline,2+2*outline,2+2*outline,outline?edge:color)
+   }
+  }))
+ }
+}
 function poly(coords,c,border=0){
  p.beginPath();for(let i=0;i<coords.length;i+=2)p.lineTo(Math.round(coords[i]),Math.round(coords[i+1]));
  p.closePath();if(border){p.lineJoin='round';p.lineWidth=border;p.strokeStyle=ink;p.stroke()}p.fillStyle=c;p.fill()
@@ -309,6 +329,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null){
  const special=id===SPECIAL&&!isGK;
  if(special)shorts='#081c47';
  let socks=attacking||!isGK?a:b;
+ if(id===BRAZIL){shorts=c;socks='#ffffff'}
  if(isGK){a=attacking?'#ff8c11':'#22f4ec';b=attacking?'#ffeb42':'#0a92c1';style='g';socks=a;shorts=ink}
  let idle=Math.sin(clock*.005)*1.15*(1-move)+(rig?.gesture?.bob||0);
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
@@ -354,8 +375,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null){
   for(let s of [-1,1])px(s*7-2,sy-1,4,1,'white')
  }
  const n=isGK?'1':String((special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]);
- p.font='900 '+(isGK?9:13)+'px Arial';p.textAlign='center';p.lineWidth=2;p.strokeStyle=(a==='#ffffff'||a==='#ffdf19')?'white':ink;p.fillStyle=(a==='#ffffff'||a==='#ffdf19')?ink:'white';
- p.strokeText(n,0,hy-2);p.fillText(n,0,hy-2);
+ kitNumber(n,hy-2,id,isGK);
  head(isGK,sy-4+crouch*5,skin,hair,styleID,rig?.gesture);
  if(isGK)keeperDetails(rig,a);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size/67,size/67);ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-56,-56);ctx.restore()
@@ -467,7 +487,7 @@ function drawReplayMark(t){
  ctx.fillStyle=navy;ctx.fill(band);
  ctx.save();ctx.transform(1,0,-.2,1,0,0);
  ctx.fillStyle='#65d2ff';ctx.fillRect(-350,-39,86,5);ctx.fillRect(-350,36,86,5);
- ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 46px Barlow, sans-serif';
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 42px Arquibancada, Barlow, sans-serif';
  ctx.fillText('0,4×',-307,0,87);
  ctx.translate(-236,-50);
  const gold=ctx.createLinearGradient(0,0,0,100);

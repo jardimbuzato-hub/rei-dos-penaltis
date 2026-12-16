@@ -4,8 +4,10 @@ graphics.medal='<path d="M4 2H9L12 7L15 2H20L15 10H9Z"/><circle cx="12" cy="15" 
 graphics.lock='<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7A5 5 0 0 1 17 7V10M12 15V17"/>';
 const profile=Object.assign({
  win:0,loss:0,shots:0,goals:0,against:0,saves:0,streak:0,longest:0,hot:0,bestShots:0,
- bestSaves:0,extraWins:0,bestRun:0,clubs:{},finals:[],badges:[]
+ bestSaves:0,extraWins:0,bestRun:0,draws:[],spinWins:0,clubs:{},finals:[],badges:[]
 },get('perfil',{}));
+// O recorde da versão anterior também vale para o desafio da Seleção.
+profile.bestRun=Math.max(profile.bestRun,get('invencivel',null)?.wins||0);
 const titleCount=()=>Object.values(titles).reduce((a,b)=>a+b,0);
 const baseClubs=teams.slice(0,SPECIAL).map((_,i)=>i);
 const outsiders=baseClubs.slice().sort((a,b)=>strength(a)-strength(b)).slice(0,5);
@@ -17,6 +19,7 @@ function achievements(){
   ['zebra','Zebra','Ganhe a copa com '+outsiders.map(i=>teams[i][0]).join(', ').replace(/, ([^,]+)$/,' ou $1')+'.',Number(outsiders.some(i=>titles[i]>0)),1],
   ['lion','Fragmentado','Seja campeão com o Fragmentado FC.',titles[SPECIAL]||0,1],
   ['cold','Frio e calculista','Vença 5 disputas nas alternadas.',profile.extraWins,5],
+  ['goat','GOAT','Vença 20 partidas seguidas no Invencível para liberar a Seleção Brasileira.',profile.bestRun,20],
   ['br','Rei do Brasileirão','Seja campeão com os 20 clubes da Série A.',baseClubs.filter(i=>titles[i]>0).length,20]
  ]
 }
@@ -50,6 +53,7 @@ function trackMatch(team,other,kicks,score,win,final){
  profile.clubs[team]=(profile.clubs[team]||0)+1;
  if(win){
   profile.win++;profile.streak++;
+  if(!localGame()&&profile.spinWins<16)profile.spinWins++;
   profile.longest=Math.max(profile.longest,profile.streak);
   if(kicks[1].length>5)profile.extraWins++
  }else{profile.loss++;profile.streak=0}
@@ -66,11 +70,11 @@ function profileStats(){
  ${tile(games,'Partidas')+tile(profile.win,'Vitórias')+tile(profile.loss,'Derrotas')}
  ${tile(pct(profile.goals,profile.shots),'Conversão')+tile(profile.goals+' / '+profile.shots,'Gols / chutes')+tile(profile.saves,'Defesas')}
  ${tile(profile.longest,'Melhor sequência')+tile(profile.bestRun,'Recorde Invencível')+tile(titleCount(),'Títulos')}
- </div><h3>Clube mais usado</h3><div class="fav">${club}</div>
+ </div><div class="careerWheel">${wheelButton()}</div>${goatProgress(profile.bestRun,'Recorde')}<h3>Clube mais usado</h3><div class="fav">${club}</div>
  <p class="minor">A carreira conta as partidas a partir da versão 5.0. No modo local, vale o desempenho do Jogador 1. Títulos antigos também contam.</p>`
 }
 function profileBadges(){
- return `<div class="badgeProgress">${profile.badges.length} de 7 conquistas</div>`+achievements().map(([id,name,task,n,total])=>{
+ return `<div class="badgeProgress">${profile.badges.length} de ${achievements().length} conquistas</div>`+achievements().map(([id,name,task,n,total])=>{
   const earned=profile.badges.includes(id);
   const missing=id==='br'&&!earned?`<details><summary>Times que faltam</summary>${baseClubs.filter(i=>!titles[i]).map(i=>teams[i][0]).join(' • ')}</details>`:'';
   return `<div class="award ${earned?'earned':''}">${icon(earned?'medal':'lock')}<div><strong>${name}</strong><span>${task}</span>${missing}</div><b>${earned?'✓':n+' / '+total}</b></div>`

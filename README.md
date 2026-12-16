@@ -1,6 +1,32 @@
-# Rei dos Pênaltis • Brasil 2027 • v5.2.1
+# Rei dos Pênaltis • Brasil 2027 • v6.0
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Roleta de clubes
+
+Comece com **20. Vila Nova**, **19. Juventude**, **18. Novorizontino** e **17. Fortaleza**. A numeração nas cartas indica a ordem da coleção no jogo. Toque em um escudo com cadeado para consultar o desafio ou a chance individual de desbloqueio.
+
+Cada vitória no Clássico ou no Invencível vale um giro, até ter giros suficientes para completar os 20 clubes. Acesse a roleta depois da partida, no menu inicial, na seleção de time ou em Minha carreira. Você pode guardar giros. O jogo registra o resultado antes da animação. Cada giro libera um dos 16 clubes restantes sem repetição. Os clubes bloqueados podem aparecer como adversários. No multiplayer local, os dois jogadores usam a coleção do aparelho e precisam escolher times diferentes.
+
+| Raridade | Clubes | Chance no primeiro giro |
+| --- | --- | --- |
+| Incomum | Coritiba, Mirassol, Vitória, RB Bragantino | 60% |
+| Raro | Grêmio, Athletico-PR, Bahia | 30% |
+| Épico | Cruzeiro, Fluminense, Vasco, Atlético-MG | 9% |
+| Lendário | Santos, São Paulo, Corinthians, Palmeiras, Flamengo | 1% |
+
+O [Ranking Nacional dos Clubes de 2027 da CBF](https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/RNC_2027_Masculino_Ranking_Nacional_dos_Clubes_4f2949c72a.pdf) fornece as posições e os pontos para a tabela **Ver ranking da CBF e chances**. As raridades e as probabilidades fazem parte do jogo. Fora dos quatro iniciais e do G5 personalizado, os clubes até a 7ª posição são épicos, do 8º ao 14º são raros e do 15º em diante são incomuns.
+
+Os clubes ainda bloqueados dentro de uma mesma raridade têm chances iguais. Cada lendário começa com 0,2%. Enquanto restar outro grupo, os lendários mantêm juntos 1% por giro. Os demais grupos dividem proporcionalmente os 99% restantes conforme seus pesos. Quando só faltarem lendários, todos os giros serão lendários. A tabela é atualizada depois de cada giro.
+
+## Times de desafio
+
+- **Seleção Brasileira • GOAT** — alcance 20 vitórias seguidas no Invencível. A derrota zera a sequência e preserva o recorde. Quem já tinha um recorde de 20 ou mais recebe a Seleção automaticamente. É possível seguir na mesma sequência após vencer o desafio.
+- **Fragmentado FC • Especial** — seja campeão do Clássico pela primeira vez.
+
+Os dois times ficam fora da roleta e podem ser escolhidos nos três modos depois de liberados. Ao usar um deles no Clássico, você enfrenta os 20 clubes da Série A. A conquista Rei do Brasileirão continua considerando apenas esses 20 clubes.
+
+O jogo mantém os títulos, as estatísticas e os jogos em andamento do mesmo navegador. Caso uma campanha anterior use um clube agora bloqueado, use **Continuar com** para terminá-la. Os giros contam a partir desta atualização.
 
 ## Toque prolongado no celular
 
@@ -44,6 +70,7 @@ Abra o balão no canto superior esquerdo para ver partidas, vitórias, derrotas,
 | Zebra | Ganhe com Grêmio, Mirassol, Vitória, Fortaleza ou Vila Nova, os cinco clubes de menor força no jogo. |
 | Fragmentado | Ganhe uma copa com o Fragmentado FC. |
 | Frio e calculista | Vença cinco disputas nas alternadas. |
+| GOAT | Vença 20 partidas seguidas no Invencível. |
 | Rei do Brasileirão | Ganhe a copa com cada um dos 20 clubes da Série A. O painel mostra quais faltam. |
 
 O primeiro título no Clássico libera o **Fragmentado FC** nos três modos. Com ele, a copa reúne 21 clubes e dez disputam a preliminar. A festa acontece no gramado e tem fogos de artifício.
@@ -59,7 +86,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 ## Quando quiser usar o GitHub
 
 1. Confirme se está na sua conta do GitHub e escolha um repositório vazio.
-2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
+2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
 3. Para apenas guardar o código, pare aqui. Se quiser colocar o jogo na internet, confira a visibilidade desejada antes de ativar o Pages. O site pode ficar público mesmo quando o repositório é privado.
 4. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**. Selecione `main` e `/ (root)`. Salve em **Save**.
 5. Aguarde a conclusão da publicação. Abra o endereço indicado pelo GitHub Pages e teste uma partida.
@@ -68,6 +95,8 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 
 ## Onde editar
 
+- `colecao.js` contém as raridades, a tabela da CBF, as chances, a animação e as recompensas.
+- `arcade.css` e a fonte original `arquibancada.woff` dão o visual em pixels à interface.
 - `clubes.js` contém os times, as paletas, os uniformes e os escudos.
 - `jogo.js` controla menus, sorteio, placar, sons e progresso.
 - `modos.js` contém a escolha de modo, o multiplayer e o Invencível.

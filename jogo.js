@@ -26,7 +26,7 @@ function put(key,data){
  sessionData.set(key,data);
  try{localStorage.setItem('rdp27-'+key,JSON.stringify(data))}catch{}
 }
-let career=get('copa',null),titles=get('titulos',{}),selected=career?.player??get('clube',13),sound=true,screen='';
+let career=get('copa',null),titles=get('titulos',{}),selected=career?.player??get('clube',18),sound=true,screen='';
 function tone(f=530,t=.08,delay=0,v=.05){
  if(!ac||!sound)return;
  let o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+delay;
@@ -50,13 +50,9 @@ function dialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal();moda
 modal.addEventListener("close",mixStadium);
 function closeModal(){modal.close()}
 function help(){
- dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Segure o mouse ou o dedo para subir a seta. Solte para fixar a mira e toque de novo para chutar.</p><p><b>Defesa</b><br>Toque no gol onde quer pular. Em uma cobrança que pode decidir o jogo, o coração bate mais forte e a seta acelera.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Tente superar seu recorde!</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
+ dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Segure o mouse ou o dedo para subir a seta. Solte para fixar a mira e toque de novo para chutar.</p><p><b>Defesa</b><br>Toque no gol onde quer pular. Em uma cobrança que pode decidir o jogo, o coração bate mais forte e a seta acelera.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Roleta de clubes</b><br>Vila Nova, Juventude, Novorizontino e Fortaleza já estão livres. Cada vitória no Clássico ou no Invencível vale um giro até completar a coleção. Todos os giros liberam um clube novo.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Vença 20 seguidas para liberar o Brasil, de raridade GOAT. Seu recorde anterior também conta.</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
 }
 function unlocked(){return Object.values(titles).some(n=>n>0)}
-function secretTeam(){
- if(!unlocked())return '<div class="bonus locked"><svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 10V7a5 5 0 1 1 10 0V10"/><rect x="2" y="10" width="14" height="10" rx="2"/><path d="M9 13V17"/></svg><b>TIME ESPECIAL</b> Vença uma copa para liberar</div>';
- return '<button class="team bonus" aria-pressed="'+(selected===SPECIAL)+'" onclick="pick(20)">'+lionBadge()+'<span>Fragmentado FC</span><small>TIME ESPECIAL</small></button>'
-}
 function trophyRoom(){showProfile('gallery')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let n=Math.floor(Math.random()*(i+1));[a[i],a[n]]=[a[n],a[i]]}return a}
 function pairs(list){let m=[];for(let i=0;i<list.length;i+=2)m.push({a:list[i],b:list[i+1]});return m}
@@ -68,15 +64,16 @@ const serieB26={NOV:73,JUV:71,VIL:66,FOR:65};
 function strength(id){
  const tag=teams[id][1];
  if(id===SPECIAL)return 0;
+ if(id===BRAZIL)return 1;
  // Faixa dos promovidos próxima à dos clubes que se mantiveram na Série A.
  const adjusted=serieA26[tag]??(46+(serieB26[tag]-65)*.5);
  return (adjusted-54)/28
 }
 function newCup(){
  gameType='copa';
- if(selected===SPECIAL&&!unlocked())return;
+ if(!playable(selected))return selectMode("copa");
  closeModal();
- const all=shuffle(teams.slice(0,selected===SPECIAL?21:20).map((_,i)=>i));
+ const all=shuffle(selected>=SPECIAL?[...baseClubs,selected]:baseClubs.slice());
  const prelim=2*(all.length-16);
  career={kind:'copa',player:selected,stage:0,rounds:[pairs(all.slice(0,prelim))],bye:all.slice(prelim),kicks:null,awaitDraw:false};
  fx([400,490,650]);
@@ -154,7 +151,7 @@ function roundReport(cup,lost=false){
  const buttons=lost?action('JOGAR DE NOVO','newCup()')+alt('ESCOLHER TIME',"selectMode('copa')"):action(next[stage],'drawRound()',false);
  const myResult=mine?fixtures([mine],player):'<div class="freepass">'+crest(player)+teams[player][0]+' avançou pelo sorteio</div>';
  const others=rest.length?'<h3>'+(mine?(stage===3?'Outra semifinal':'Outros resultados'):'Resultados da preliminar')+'</h3>'+fixtures(rest,player,true):'';
- show('report','<section class="box tour results"><div class="level">'+phaseNames[stage]+'</div><h1>'+heading+'</h1>'+myResult+others+note+'</section><div class="go">'+buttons+'</div>')
+ show('report','<section class="box tour results"><div class="level">'+phaseNames[stage]+'</div><h1>'+heading+'</h1>'+myResult+(mine&&!lost?earnedSpin():'')+others+note+'</section><div class="go">'+buttons+'</div>')
 }
 function matchup(a,b,center='VS'){
  const side=i=>'<div class="side">'+crest(i)+teams[i][0]+'</div>';

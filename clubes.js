@@ -20,9 +20,10 @@ const teams=[
  ['Vasco','VAS','131724','ffffff','e21d36','d'],
  ['Vila Nova','VIL','e01535','ffffff','ab1834','s'],
  ['Vitória','VIT','181623','ec1330','ffffff','h'],
- ['Fragmentado FC','FFC','0a2860','ffce17','ffffff','v']
+ ['Fragmentado FC','FFC','0a2860','ffce17','ffffff','v'],
+ ['Brasil','BRA','ffe12f','008449','1254bc','s']
 ];
-const SPECIAL=20;
+const SPECIAL=20, BRAZIL=21;
 const starPath='M0 -10L2.6 -3.5L9.6 -3L4.1 1.5L6 8L0 4.3L-6 8L-4.1 1.5L-9.6 -3L-2.6 -3.5Z';
 const star=(x,y,z,col='#ffd231')=>'<path transform="translate('+x+' '+y+') scale('+z+')" fill="'+col+'" d="'+starPath+'"/>';
 const badgeShapes=[
@@ -36,6 +37,7 @@ const badgeShapes=[
 let uid=0;
 function crest(i){
  if(+i===SPECIAL)return lionBadge();
+ if(+i===BRAZIL)return brazilBadge();
  let [name,tag,...colors]=teams[i], [a,b,c]=colors.map(k=>'#'+k);
  const uid1='badge'+uid++, shape=badgeShapes[[1,0,2,3,2,2,0,3,4,2,2,0,1,2,5,0,4,3,3,0][i]];
  const rect=(x,y,w,h,col)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+col+'"/>';
@@ -79,4 +81,16 @@ function lionBadge(){
  '<path d="M53 34L51 29L56 31L59 28L62 31L66 29L64 34Z"/>'+
  '<text x="60" y="101" font-family="Barlow, sans-serif" font-weight="bold" text-anchor="middle" font-size="14" textLength="73" lengthAdjust="spacingAndGlyphs">FRAGMENTADO</text>'+
  '<text x="60" y="116" font-family="Barlow, sans-serif" font-weight="bold" text-anchor="middle" font-size="16">FC</text></g></svg>'
+}
+
+// Escudo da Seleção em pixel art, com o Cruzeiro do Sul e cinco estrelas.
+function brazilBadge(){
+ return '<svg class="badge brasil" viewBox="0 0 108 110" aria-hidden="true">'+
+ [0,1,2,3,4].map(k=>star(14+20*k,9+Math.abs(2-k)*3,.91,'#ffdd31')).join('')+
+ '<path d="M7 27H29V22H43V18H65V22H79V27H101V65H95V77H88V84H78V91H68V97H60V103H48V97H40V91H30V84H20V77H13V65H7Z" fill="#ffd627" stroke="#061532" stroke-width="5"/>'+
+ '<path d="M14 33H33V28H47V24H61V28H75V33H94V62H88V74H81V81H70V87H62V92H46V87H38V81H27V74H20V62H14Z" fill="#048653"/>'+
+ '<path d="M16 53L54 29L92 53L54 81Z" fill="#ffe341"/><circle cx="54" cy="53" r="19" fill="#153eab"/>'+
+ '<path d="M36 49Q54 46 71 61" fill="none" stroke="white" stroke-width="4"/>'+
+ [[58,42],[43,58],[55,65],[61,57],[50,60]].map(([x,y])=>star(x,y,.24,'#fff')).join('')+
+ '<text x="54" y="84" fill="white" font-family="Arquibancada,Barlow" text-anchor="middle" font-size="16">BRA</text></svg>'
 }
