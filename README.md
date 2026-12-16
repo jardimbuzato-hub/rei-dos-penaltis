@@ -1,8 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v5.1
+# Rei dos Pênaltis • Brasil 2027 • v5.2
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
 
-## Provocações do goleiro na versão 5.1
+## Replay das cobranças decisivas
+
+A faixa **REPLAY** aparece no centro com uma bola em chamas à direita. Antes do chute, ela sobe para o espaço acima do gol e fica visível até o fim da câmera lenta. O placar volta na próxima cobrança. A velocidade do replay continua em 0,4×.
+
+## Provocações do goleiro
 
 O goleiro pode chamar o cobrador com a mão, apontar um canto, bater as luvas, dar dois pulinhos, abrir um sorriso de deboche com uma piscada ou fazer uma dancinha. Cada sequência sorteia os seis gestos sem repetir. Nos modos individuais, os dois goleiros têm sequências próprias. No multiplayer local, os dois jogadores compartilham a sequência.
 

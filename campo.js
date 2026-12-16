@@ -25,6 +25,10 @@ function startMatch(){
  layout();prepareArena();turn();cancelAnimationFrame(loopId);last=performance.now();loopId=requestAnimationFrame(frame)
 }
 function board(){
+ if(replaying){
+  $('board').innerHTML='<span role="status" style="position:absolute;clip-path:inset(50%)">REPLAY • 0,4×</span>';
+  return
+ }
  const k=career.kicks,offset=Math.max(0,k[0].length-5);
  function stats(n,i){
   let dots=Array.from({length:5},(_,j)=>'<i class="'+(['no','yes'][+k[n][j+offset]]||'')+'"></i>').join('');
@@ -32,7 +36,7 @@ function board(){
  }
  const stage=localGame()?'J1 × J2':gameType==='invencivel'?'Invencível • '+(career.wins+1):stages[career.stage];
  const penalty=jersey>=5?'Alternadas':(jersey+1)+'ª cobrança';
- const badge=replaying?'<em>REPLAY • 0,4×</em>':decisive?'<em class="pressure"><span>♥</span> DECISÃO</em>':'';
+ const badge=decisive?'<em class="pressure"><span>♥</span> DECISÃO</em>':'';
  $('board').innerHTML=`<div class="score box">${crest(career.player)}${stats(0,career.player)}<strong>${k[0].filter(Boolean).length} × ${k[1].filter(Boolean).length}</strong>${stats(1,foe)}${crest(foe)}</div>
  <div class="count">${badge}${stage} • ${penalty}</div>`
 }
@@ -426,6 +430,78 @@ function football(x,y,r,spin){
  ctx.beginPath();for(let i=0;i<5;i++)ctx.lineTo(Math.sin(i*1.257)*.394,-Math.cos(i*1.257)*.394);ctx.fill();
  let shade=ctx.createRadialGradient(-.33,-.45,.16,-.18,-.35,1.3);shade.addColorStop(0,'#ffffff33');shade.addColorStop(.55,'#a6d0ff00');shade.addColorStop(1,'#1021539c');oval(0,0,1,1,shade);ctx.restore()
 }
+// Vinheta do replay: letras do título, bola do jogo e chamas animadas.
+// A coordenada (0,0) é o centro da palavra. Os elementos laterais não deslocam o texto.
+let replayLetters;
+function drawReplayMark(t){
+ if(!replayLetters)replayLetters=new Path2D(
+  'M0 100V0H61L75 14V54L62 67L78 100H48L34 70H27V100ZM27 22V48H47V22Z'+
+  'M84 0H150V23H111V38H144V60H111V77H150V100H84Z'+
+  'M159 100V0H219L233 14V57L219 71H187V100ZM187 22V49H206V22Z'+
+  'M241 0H269V77H302V100H241Z'+
+  'M306 100L327 0H369L390 100H361L358 83H337L334 100ZM341 62H354L348 22Z'+
+  'M383 0H413L427 35L442 0H472L441 63V100H413V63Z');
+ ctx.save();
+ ctx.lineJoin='round';
+ // Faixa inclinada com contorno duplo.
+ const band=new Path2D('M-358 -76H335L305 76H-388Z');
+ const navy=ctx.createLinearGradient(0,-76,0,76);
+ navy.addColorStop(0,'#164b9f');navy.addColorStop(.54,'#102c64');navy.addColorStop(.55,'#091e4a');navy.addColorStop(1,'#071432');
+ ctx.strokeStyle='#030f29';ctx.lineWidth=18;ctx.stroke(band);
+ ctx.strokeStyle='#65d2ff';ctx.lineWidth=6;ctx.stroke(band);
+ ctx.fillStyle=navy;ctx.fill(band);
+ ctx.save();ctx.transform(1,0,-.2,1,0,0);
+ ctx.fillStyle='#65d2ff';ctx.fillRect(-350,-39,86,5);ctx.fillRect(-350,36,86,5);
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 46px Barlow, sans-serif';
+ ctx.fillText('0,4×',-307,0,87);
+ ctx.translate(-236,-50);
+ const gold=ctx.createLinearGradient(0,0,0,100);
+ gold.addColorStop(0,'#fffba7');gold.addColorStop(.46,'#ffe645');gold.addColorStop(.47,'#ffcd0a');gold.addColorStop(1,'#ff9e05');
+ ctx.translate(0,7);ctx.strokeStyle='#040c23';ctx.lineWidth=11;ctx.stroke(replayLetters);
+ ctx.fillStyle='#c84b04';ctx.fill(replayLetters,'evenodd');ctx.translate(0,-7);
+ ctx.fillStyle=gold;ctx.fill(replayLetters,'evenodd');
+ ctx.restore();
+ // Três camadas de fogo acompanham a borda da bola.
+ ctx.translate(311,5);
+ const glow=ctx.createRadialGradient(0,-16,16,0,-16,95);
+ glow.addColorStop(0,'#ffe332');glow.addColorStop(.6,'#ff6b00ba');glow.addColorStop(1,'#ff340000');
+ oval(0,-16,95,95,glow);
+ for(let i=0;i<3;i++){
+  const a=Math.sin(t*13+i),b=Math.cos(t*19+i);
+  ctx.save();ctx.scale(1-i*.12,1-i*.17);
+  ctx.beginPath();ctx.moveTo(-50,42);
+  ctx.bezierCurveTo(-90,3,-59,-51,-74,-79+9*a);
+  ctx.quadraticCurveTo(-49,-70,-46,-49);
+  ctx.bezierCurveTo(-45,-98,-10+12*a,-102,-14+9*b,-147+8*a);
+  ctx.quadraticCurveTo(18,-124,14,-89);
+  ctx.quadraticCurveTo(56,-109,51+9*b,-139+8*b);
+  ctx.bezierCurveTo(84,-94,36,-77,55,-48);
+  ctx.lineTo(76,-81+10*a);ctx.bezierCurveTo(77,-51,93,13,45,46);
+  ctx.quadraticCurveTo(-6,95,-50,42);ctx.closePath();
+  if(i===0){ctx.lineWidth=8;ctx.strokeStyle='#490e1c';ctx.stroke()}
+  ctx.fillStyle=['#f4320b','#ff8c06','#ffed38'][i];ctx.fill();ctx.restore()
+ }
+ for(let i=0;i<8;i++){
+  const u=(i*.37+t*1.6)%1;
+  ctx.globalAlpha=1-u;ctx.fillStyle=i%2?'#ff9423':'#ffed76';
+  ctx.fillRect((i%2?1:-1)*(42+35*Math.sin(i*2.54+u)),-65-95*u,6,11)
+ }
+ ctx.globalAlpha=1;oval(0,0,58,58,'#fff89a');football(0,0,53,t*1.7+.28);ctx.restore()
+}
+function replayOverlay(){
+ // O relógio do lance pausa junto com o jogo. A faixa sai do centro antes do contato aos 410 ms.
+ const ms=clock-strikeClock;
+ const up=reducedMotion?Number(ms>=350):easeKeeper((ms-280)/118);
+ const intro=Math.min(W*.91/810,H*.68/254,1.06);
+ const room=T-Math.max(8,G*.018);
+ const small=Math.min(Math.max(0,W-134)/810,room/288,.54);
+ const scale=mix(intro,small,up);
+ ctx.save();
+ if(up<1){ctx.fillStyle='rgba(2,9,31,'+(.35*(1-up))+')';ctx.fillRect(0,0,W,H)}
+ ctx.translate(C,mix(H*.5,room*.61,up));ctx.scale(scale,scale);
+ drawReplayMark(reducedMotion?0:ms/400);
+ ctx.restore()
+}
 function target(x,y,col,r){
  oval(x,y,r,r,'#06143575');ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=col;ctx.stroke();oval(x,y,r*.25,r*.25,col)
 }
@@ -504,5 +580,6 @@ function draw(){
  football(x,y,r,flight*8+after*4+.23);
  weatherOverlay();
  if(['aim','rise','locked'].includes(mode))aimGuide();
+ if(replaying)replayOverlay();
  if(!localGame()&&!attacking&&mode==='run'&&!replaying)target(L+gloveX*G,T+gloveY*GH,'#26ffdf',14);
 }
