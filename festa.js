@@ -139,12 +139,16 @@ function fireworks(canvas,t,colors){
  const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*.61*scale);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  g.clearRect(0,0,w,h);
+ g.globalCompositeOperation='source-over';
+ const dusk=g.createLinearGradient(0,0,0,h);
+ dusk.addColorStop(0,'#03052eba');dusk.addColorStop(.46,'#0c0d4f95');dusk.addColorStop(1,'#040d2200');
+ g.fillStyle=dusk;g.fillRect(0,0,w,h);
  g.globalCompositeOperation='lighter';
- const spread=Math.min(w*.228,h*.32);
+ const spread=Math.min(w*.24,h*.33);
  const palette=['#ffc32c','#83f6ff',colors[3],'#fc72bc','#fff1bb'];
  for(let j=0;j<6;j++){
   const u=(t+j*.49)%2.94,round=Math.floor((t+j*.49)/2.94);
-  const x=w*([.14,.85,.33,.69,.1,.92][j]+.039*Math.sin(round*29+j));
+  const x=w*([.18,.81,.27,.74,.12,.9][j]+.039*Math.sin(round*29+j));
   const y=h*(.21+.29*(.5+.5*Math.cos(j*8+round*3)));
   const color=palette[(j+round)%5];
   if(u<.64){
@@ -162,12 +166,20 @@ function fireworks(canvas,t,colors){
   for(let k=0;k<54;k++){
    const angle=k*2.39996+j,speed=spread*(.53+.47*Math.sin(k*6.92)**2);
    const fade=clamp(1-v/(1.3+(k%8)*.08));
+   const head=speed*(1-Math.exp(-v*3)),tailV=Math.max(0,v-.28);
+   const tail=speed*(1-Math.exp(-tailV*3));
+   const dx=Math.cos(angle),dy=Math.sin(angle);
+   g.globalAlpha=fade*.88;
+   g.lineWidth=Math.min(2.6,Math.max(1.5,w/480));
+   g.strokeStyle=k%4?color:'#fff';
+   g.beginPath();g.moveTo(x+tail*dx,y+tail*dy+spread*tailV*tailV*.28);
+   g.lineTo(x+head*dx,y+head*dy+spread*v*v*.28);g.stroke();
    for(let n=0;n<4;n++){
     const a=Math.max(0,v-n*.044),r=speed*(1-Math.exp(-a*3));
     const px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r+spread*a*a*.28;
     g.globalAlpha=fade*(1-n*.21);
     g.fillStyle=n||k%3?color:'#fffadd';
-    const dim=(n?1.6:3)*Math.min(1.5,Math.max(.8,w/750));
+    const dim=(n?1.9:3.2)*Math.min(1.5,Math.max(.92,w/750));
     g.fillRect(Math.floor(px),Math.floor(py),dim,dim)
    }
   }
