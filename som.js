@@ -103,3 +103,15 @@ document.addEventListener('visibilitychange',()=>{
  mixStadium();refreshSpeaker()
 });
 window.addEventListener('pageshow',()=>{if(ac)readyAudio()});
+// Batida dupla com ataque e queda curtos para destacar a decisão.
+function heartbeat(){
+ if(!sound||!ac||ac.state!=='running'||document.hidden||modal.open)return;
+ for(const [delay,level,hz] of [[0,.32,125],[.155,.21,104]]){
+  const at=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(hz,at);
+  o.frequency.exponentialRampToValueAtTime(49,at+.13);
+  g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(level,at+.012);
+  g.gain.exponentialRampToValueAtTime(.001,at+.18);
+  o.connect(g);g.connect(master);o.start(at);o.stop(at+.2)
+ }
+}

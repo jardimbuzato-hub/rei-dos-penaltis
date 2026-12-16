@@ -1,0 +1,170 @@
+// Seleção de modo, clubes, revezamento local e sequência de adversários.
+let gameType='copa', firstClub=null, weatherChoice=0;
+const localGame=()=>gameType==='dupla';
+const saveGame=()=>put(gameType,career);
+const modes={
+ copa:['Clássico','Mata-mata até a taça'],
+ dupla:['Multiplayer local','Duas pessoas no mesmo aparelho'],
+ invencivel:['Invencível','Vença até cair']
+};
+const conditions=['Dia','Noite','Chuva'];
+const brand=()=>{
+ const s='<svg viewBox="-10 -10 20 20">'+star(0,0,.97)+'</svg>';
+ return '<div class="brand"><img src="title.svg" alt="Rei dos Pênaltis"><div class="ribbon">'+s+' BRASILEIRÃO <span>2027</span> '+s+'</div></div>'
+};
+// Ilustrações do menu em pixels inteiros.
+function modeArt(key){
+ const sprite=$('art-'+key),g=sprite.getContext('2d');
+ g.imageSmoothingEnabled=false;
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const draw=(x,y,rows,colors,scale=1)=>{
+  rows.forEach((r,j)=>[...r].forEach((k,i)=>{if(colors[k])rect(x+i*scale,y+j*scale,scale,scale,colors[k])}))
+ };
+ const glint=(x,y,c)=>{rect(x-3,y,7,1,c);rect(x,y-3,1,7,c);rect(x-1,y-1,3,3,'white')};
+ g.fillStyle='#06163977';g.beginPath();g.ellipse(60,65,35,3,0,0,Math.PI*2);g.fill();
+ if(key==='copa'){
+  const cup=['......##################......','.....#wwwwwwwwwwwwwwwwww#.....','..####yyyyyyyyyyyyyyyyyy####..',
+ '.#www#wwywwwwyyyyyyyooyy#wwy#.','#yoooy#wywwyyyyyyyyyoyo#yooyy#','#yy###wywyyyyywwyyyyyoo###yyo#',
+ '#yo#..#wywyyyywwyyyyyoo#..#yo#','#yo#..#wywyyywoowyyyyoo#..#yo#','#yo#..#wywyyyyoooyyyyoo#..#yo#',
+ '.#yo#..#wywyooooooyyoo#..#yo#.','.#yoo#.#wyyyyooooyyyoo#.#yoo#.','..#yoo##wwyyyooyooyooo##yoo#..',
+ '...##yoo#wyyyyyyyyooo#ooy##...','.....##yo#wyyyyyyooo#oy##.....','.......####wyyooooo####.......',
+ '...........##yooo##...........','............#wyyoo#...........','............#wyyo#............',
+ '...........#wwyyyo#...........','..........#wwwyyyyo#..........','.........############.........',
+ '.........#laaaaaaaab#.........','........#laawwwwwaaab#........','........#laayyyyyaaab#........','.......################.......','.......#aaaaaaaaaaaabb#.......','.......################.......'];
+  draw(30,8,cup,{'#':'#071332',w:'#fffaca',y:'#ffd022',o:'#ec7d04',a:'#7d3330',l:'#ff9151',b:'#4e1f31'},2);
+  glint(43,16,'#fffaba');glint(90,38,'#ffdd36')
+ }else if(key==='dupla'){
+  const shirt=['.....#########.....','...###wwbbbww###...','..#ahhwwwwwwwhha#..','.#ahhhhaaaaahhhha#.','#ahhhhhaaaaahhhhha#',
+ '#aaaaaaawwwaaaaaaa#','#wwabaaaaaaaaabaww#','##bb#aaaaaaaaa#bb##','..###aaaaaaaaa###..',
+ '....#aaaaaaaaa#....','....#aaaaaaaaa#....','....#aaaaaaaaa#....','....#aaaaaaaaa#....','....#aaaaaaaaa#....','....#baaaaaaab#....','....#bbbbbbbbb#....','....###########....'];
+  [[11,6,'#0082fd','#47deff','#103baa'],[57,13,'#ef2446','#ff765c','#991447']].forEach(([x,y,a,h,b],i)=>{
+   draw(x,y,shirt,{'#':'#061438',a,h,b,w:'#fff4d8'},3);
+   draw(x+21,y+22,i?['wwwww','....w','wwwww','w....','wwwww']:['..ww.','.www.','..ww.','..ww.','.wwww'],{w:'#fff'},3)
+  });
+  glint(91,8,'#a3fbff')
+ }else{
+  const fire=['.....r..........','...rrr...r......','....rrr.rr......','r...rorrroor....','rr..roorroyor...','ror.rrooooyorr..','.rorroroyyyoorr.','.rooroooyyyyyoor','..rooyyoyyyyyoor','..rooyyyyyyyyoor','...rooyyyyyyyoor','...rrooyyyyyoorr','.....rrooooorr..','........rrrr....'];
+  draw(13,5,fire,{r:'#f73a04',o:'#ff8b06',y:'#ffef47'},4);
+  const ball=['......#####......','....##wwwba##....','...#bbwwwbbbb#...','..#bbbwwllbbbw#..','.#wbbwwwwllbwww#.','.#wwlwwwwwwwlww#.','#wwwllwwbbwwllww#','#wwwwlbbbbbbwwww#','#bbwwlbbbbbbwwbb#','#bbbwlbbbbblwbbb#','#bbbwwlbbbllwbbb#','.#bbwwlwwwllwbb#.','.#llwwlwwwwllll#.','..#llllbbbblll#..','...#lllbbbbla#...','....##abbbb##....','......#####......'];
+  draw(44,12,ball,{'#':'#0a0e32',w:'#fffbe7',l:'#a5dafa',a:'#5074bc',b:'#0b1837'},3);glint(39,49,'#ffd831')
+ }
+ glint(16,26,'#fff9a2');glint(107,42,'#fff9a2')
+}
+function menu(){
+ cancelAnimationFrame(loopId);
+ const cards=Object.entries(modes).map(([key,[name,sub]])=>{
+  const save=get(key,null);
+  const flag=save?'Continuar • '+teams[save.player][1]:
+   key==='invencivel'?'Recorde • '+profile.bestRun:key==='dupla'?'2 jogadores':'1 jogador';
+  return `<button class="playMode ${key}" onclick="selectMode('${key}')">
+   <canvas width="120" height="72" id="art-${key}" aria-hidden="true"></canvas>
+   <span class="modeCopy"><strong>${name}</strong><span>${sub}</span>
+   <small class="${save?'resume':''}">${flag}</small></span></button>`
+ }).join('');
+ show('home',brand()+'<h1>Escolha o modo</h1><div class="playModes">'+cards+'</div>');
+ for(const key of Object.keys(modes))modeArt(key)
+}
+function selectMode(key){
+ gameType=key;career=get(gameType,null);firstClub=null;
+ selected=career?.player??get('clube',13);
+ if(selected===SPECIAL&&!unlocked())selected=13;
+ weatherChoice=career?.weather??0;
+ picker()
+}
+function leavePicker(){
+ if(firstClub==null)return menu();
+ selected=firstClub;firstClub=null;career=get(gameType,null);picker()
+}
+function picker(){
+ const who=localGame()?'Jogador '+(firstClub==null?1:2):modes[gameType][0];
+ const clubs=teams.slice(0,SPECIAL).map(([name],i)=>
+  `<button class="team" aria-pressed="${i===selected}" ${i===firstClub?'disabled':''} onclick="pick(${i})">${crest(i)}<span>${name}</span></button>`).join('');
+ const extra=firstClub===SPECIAL?secretTeam().replace('<button ','<button disabled '):secretTeam();
+ const label=firstClub===null?'Escolha seu time':'Contra '+teams[firstClub][0];
+ show('menu',brand()+`<section class="picker box"><h1>${who} • ${label}</h1>
+ <div class="teams">${clubs}</div>${extra}</section><div class="go">${button('Sortear time','dice','randomClub()')}<div id="start"></div></div>`);
+ updateStart()
+}
+function pick(i){
+ if(i===firstClub||i===SPECIAL&&!unlocked())return;
+ selected=i;
+ document.querySelectorAll('.team').forEach((el,k)=>el.setAttribute('aria-pressed',k===selected));updateStart()
+}
+function randomClub(){
+ const list=teams.map((_,i)=>i).filter(i=>i!==selected&&i!==firstClub&&(i!==SPECIAL||unlocked()));
+ pick(shuffle(list)[0]);fx([450,600,850])
+}
+function updateStart(){
+ const resume=career&&career.player===selected&&firstClub===null;
+ let label=resume?'CONTINUAR':!localGame()?'JOGAR':firstClub==null?'ESCOLHER J2':'CONFIRMAR';
+ $('start').innerHTML=action(label,'play()')+(resume&&localGame()?alt('NOVA DUPLA','confirmNew()'):'')
+}
+function play(){
+ if(career){
+  if(selected!==career.player)return confirmNew();
+  if(career.kicks)return startMatch();
+  if(gameType==='copa')return bracket();
+  if(career.pending)return nextRival();
+  return quickIntro()
+ }
+ startSelection()
+}
+function confirmNew(){
+ dialog('<h2>Começar de novo?</h2><p>Você vai encerrar o jogo em andamento com o '+teams[career.player][0]+' neste modo.</p>'+action('NOVO JOGO','closeModal();startSelection()',false)+alt('VOLTAR','closeModal()'))
+}
+function startSelection(){
+ if(localGame()&&firstClub==null){
+  firstClub=selected;selected=firstClub===6?13:6;
+  // Uma partida em andamento só é trocada depois de confirmar a nova dupla.
+  career=null;picker();return
+ }
+ put('clube',firstClub??selected);
+ if(gameType==='copa')return newCup();
+ if(localGame())return newDuel(firstClub,selected);
+ startRun()
+}
+function newDuel(player,other){
+ career={kind:'dupla',player,other,stage:3,weather:weatherChoice,kicks:null};
+ saveGame();quickIntro()
+}
+function chooseWeather(i){
+ weatherChoice=career.weather=i;saveGame();quickIntro()
+}
+function startRun(){
+ career={kind:'invencivel',player:selected,wins:0,pool:[]};
+ nextRival()
+}
+function nextRival(){
+ const run=career;
+ if(!run.pool.length){
+  run.pool=shuffle(teams.slice(0,SPECIAL).map((_,i)=>i).filter(i=>i!==run.player));
+  if(run.pool.at(-1)===run.other)run.pool.reverse()
+ }
+ run.other=run.pool.pop();run.stage=Math.min(run.wins,4);
+ run.saves=0;run.kicks=null;run.pending=false;
+ saveGame();quickIntro()
+}
+function quickIntro(){
+ const local=localGame();
+ const detail=local?`<div class="weatherOptions">${conditions.map((w,i)=>`<button aria-pressed="${career.weather===i}" onclick="chooseWeather(${i})">${w}</button>`).join('')}</div>
+ <p><b>Jogador 2</b>, pegue o aparelho e escolha onde defender sem mostrar a tela. Depois passe ao Jogador 1 para cobrar.</p><p>As estatísticas contam para o Jogador 1.</p>`:
+ `<div class="runFacts">${winsText(career.wins)} • Recorde ${profile.bestRun}</div><p>Continue vencendo. A primeira derrota encerra a sequência.</p>`;
+ show('quick',`<section class="box tour quickBox"><div class="level">${modes[gameType][0]}</div><h1>${local?'J1 contra J2':'Desafio '+(career.wins+1)}</h1>${matchup(career.player,career.other)}${detail}</section>`+action('INICIAR PARTIDA','startMatch()'))
+}
+function winsText(n){return n+' vitória'+(n===1?'':'s')}
+function finishQuickGame(cup,win,score){
+ const {player,other,kicks}=cup,local=localGame();
+ const best=profile.bestRun;
+ if(!local&&win){
+  cup.wins++;profile.bestRun=Math.max(best,cup.wins);
+  // O próximo adversário só será escolhido após a disputa.
+  cup.kicks=null;cup.pending=true
+ }else career=null;
+ trackMatch(player,other,kicks,score,win,false);saveGame();
+ fx(local||win?[530,660,780,1060]:[370,285,200]);
+ const heading=local?'Jogador '+(win?1:2)+' venceu!':win?'Segue invencível!':'Fim da sequência';
+ const detail=local?'':`<div class="runFacts">${winsText(cup.wins)} • ${cup.wins>best?'Novo recorde!':'Recorde '+profile.bestRun}</div>`;
+ const next=local?action('REVANCHE',`newDuel(${player},${other})`):
+  win?action('PRÓXIMO RIVAL','nextRival()'):action('TENTAR DE NOVO','startRun()');
+ show('quick',`<section class="box tour quickBox"><div class="level">${modes[gameType][0]}</div><h1>${heading}</h1>${matchup(player,other,score.join(' × '))}${detail}</section>`+next+alt('VOLTAR AO MENU','menu()'))
+}

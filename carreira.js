@@ -1,0 +1,100 @@
+// Estatísticas no aparelho. O jogador da esquerda é o dono da carreira.
+graphics.stats='<path d="M3 3V21H21M8 16V11M13 16V5M18 16V8" stroke-width="2.8"/>';
+graphics.medal='<path d="M4 2H9L12 7L15 2H20L15 10H9Z"/><circle cx="12" cy="15" r="7"/><path d="M12 12L13 14L16 14L14 16L14.5 19L12 17L9.5 19L10 16L8 14L11 14Z" fill="currentColor" stroke="none"/>';
+graphics.lock='<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7A5 5 0 0 1 17 7V10M12 15V17"/>';
+const profile=Object.assign({
+ win:0,loss:0,shots:0,goals:0,against:0,saves:0,streak:0,longest:0,hot:0,bestShots:0,
+ bestSaves:0,extraWins:0,bestRun:0,clubs:{},finals:[],badges:[]
+},get('perfil',{}));
+const titleCount=()=>Object.values(titles).reduce((a,b)=>a+b,0);
+const baseClubs=teams.slice(0,SPECIAL).map((_,i)=>i);
+const outsiders=baseClubs.slice().sort((a,b)=>strength(a)-strength(b)).slice(0,5);
+function achievements(){
+ return [
+  ['wall','Muralha','Defenda 3 pênaltis na mesma partida.',profile.bestSaves,3],
+  ['sniper','Cirúrgico','Converta 10 cobranças seguidas.',profile.bestShots,10],
+  ['king','Rei dos Pênaltis','Vença 10 copas no Clássico.',titleCount(),10],
+  ['zebra','Zebra','Ganhe a copa com '+outsiders.map(i=>teams[i][0]).join(', ').replace(/, ([^,]+)$/,' ou $1')+'.',Number(outsiders.some(i=>titles[i]>0)),1],
+  ['lion','Fragmentado','Seja campeão com o Fragmentado FC.',titles[SPECIAL]||0,1],
+  ['cold','Frio e calculista','Vença 5 disputas nas alternadas.',profile.extraWins,5],
+  ['br','Rei do Brasileirão','Seja campeão com os 20 clubes da Série A.',baseClubs.filter(i=>titles[i]>0).length,20]
+ ]
+}
+let toastTimer;
+function updateBadges(announce=true){
+ const earned=achievements().filter(([id,,,count,target])=>count>=target&&!profile.badges.includes(id));
+ profile.badges.push(...earned.map(item=>item[0]));
+ put('perfil',profile);
+ if(!announce||!earned.length)return;
+ const notice=$('toast');
+ notice.innerHTML=icon('medal')+'<div><small>CONQUISTA LIBERADA</small>'+earned.map(item=>item[1]).join(' • ')+'</div>';
+ notice.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>{notice.hidden=true},2900)
+}
+function trackKick(ours,outcome){
+ if(ours){
+  profile.shots++;
+  if(outcome==='goal'){
+   profile.hot++;profile.goals++;profile.bestShots=Math.max(profile.hot,profile.bestShots)
+  }else profile.hot=0
+ }else{
+  profile.against++;
+  if(outcome==='save'){
+   profile.saves++;career.saves=(career.saves||0)+1;
+   profile.bestSaves=Math.max(profile.bestSaves,career.saves)
+  }
+ }
+ updateBadges()
+}
+function trackMatch(team,other,kicks,score,win,final){
+ profile.clubs[team]=(profile.clubs[team]||0)+1;
+ if(win){
+  profile.win++;profile.streak++;
+  profile.longest=Math.max(profile.longest,profile.streak);
+  if(kicks[1].length>5)profile.extraWins++
+ }else{profile.loss++;profile.streak=0}
+ if(final)profile.finals.unshift({team,other,score,win,day:Date.now()});
+ updateBadges()
+}
+function profileStats(){
+ const games=profile.win+profile.loss;
+ const pct=(n,m)=>m?Math.round(100*n/m)+'%':'—';
+ const fav=Object.keys(profile.clubs).sort((a,b)=>profile.clubs[b]-profile.clubs[a])[0];
+ const club=fav==null?'Nenhuma partida concluída':crest(+fav)+teams[fav][0]+' • '+profile.clubs[fav];
+ const tile=(value,label)=>`<div><b>${value}</b><span>${label}</span></div>`;
+ return `<div class="numbers">
+ ${tile(games,'Partidas')+tile(profile.win,'Vitórias')+tile(profile.loss,'Derrotas')}
+ ${tile(pct(profile.goals,profile.shots),'Conversão')+tile(profile.goals+' / '+profile.shots,'Gols / chutes')+tile(profile.saves,'Defesas')}
+ ${tile(profile.longest,'Melhor sequência')+tile(profile.bestRun,'Recorde Invencível')+tile(titleCount(),'Títulos')}
+ </div><h3>Clube mais usado</h3><div class="fav">${club}</div>
+ <p class="minor">A carreira conta as partidas a partir da versão 5.0. No modo local, vale o desempenho do Jogador 1. Títulos antigos também contam.</p>`
+}
+function profileBadges(){
+ return `<div class="badgeProgress">${profile.badges.length} de 7 conquistas</div>`+achievements().map(([id,name,task,n,total])=>{
+  const earned=profile.badges.includes(id);
+  const missing=id==='br'&&!earned?`<details><summary>Times que faltam</summary>${baseClubs.filter(i=>!titles[i]).map(i=>teams[i][0]).join(' • ')}</details>`:'';
+  return `<div class="award ${earned?'earned':''}">${icon(earned?'medal':'lock')}<div><strong>${name}</strong><span>${task}</span>${missing}</div><b>${earned?'✓':n+' / '+total}</b></div>`
+ }).join('')
+}
+function profileFinals(page){
+ const finals=profile.finals;
+ if(!finals.length)return '<p>Chegue à final do Clássico para registrar o primeiro placar aqui. O histórico começa na versão 5.0.</p>';
+ const perPage=8;
+ const pages=Math.ceil(finals.length/perPage);
+ const rows=finals.slice(page*perPage,(page+1)*perPage).map(({team,other,score,win,day})=>
+  `<div class="historic"><div>${new Date(day).toLocaleDateString('pt-BR')} • <b>${win?'Campeão':'Vice'}</b></div>
+  <div>${crest(team)}${teams[team][1]} <strong>${score.join(' × ')}</strong> ${teams[other][1]}${crest(other)}</div></div>`).join('');
+ return rows+(pages>1?`<div class="pages">${page?`<button onclick="showProfile('finals',${page-1})">Anteriores</button>`:''} ${page+1} / ${pages} ${page<pages-1?`<button onclick="showProfile('finals',${page+1})">Próximas</button>`:''}</div>`:'')
+}
+function gallery(){
+ if(!titleCount())return '<p>Vença a copa no Clássico para levantar a primeira taça!</p>';
+ return '<h3>Galeria de títulos</h3>'+Object.entries(titles).map(([i,n])=>
+  `<button class="round replay" onclick="closeModal();party(${Number(i)})">${crest(+i)}${teams[i][0]}<b>${n} × 🏆</b><span>Rever festa</span></button>`).join('')
+}
+function showProfile(tab='stats',page=0){
+ const tabs={stats:'Resumo',badges:'Conquistas',finals:'Finais',gallery:'Títulos'};
+ const nav=Object.entries(tabs).map(([key,label])=>`<button aria-pressed="${tab===key}" onclick="showProfile('${key}')">${label}</button>`).join('');
+ const area={stats:profileStats,badges:profileBadges,finals:profileFinals,gallery}[tab];
+ dialog(`<section class="profile"><h2>Minha carreira</h2><div class="tabs">${nav}</div>${area(page)}${alt('VOLTAR','closeModal()')}</section>`)
+}
+updateBadges(false);

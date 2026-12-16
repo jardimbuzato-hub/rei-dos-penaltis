@@ -7,7 +7,7 @@ function party(team,other=null,score=null,first=false){
  const strip=replay?'★  '+titles[team]+' '+(titles[team]===1?'TÍTULO':'TÍTULOS')+'  ★':teams[team][1]+'  '+score.join(' × ')+'  '+teams[other][1];
  let reward=first?'<div class="unlock">'+lionBadge()+'<div><small>TIME ESPECIAL LIBERADO</small>Fragmentado FC</div></div>':'';
  const next=replay?'':first?action('JOGAR COM O FRAGMENTADO','specialCup()'):action('JOGAR DE NOVO','newCup()');
- show('party','<div class="podiumTitle"><h2>É CAMPEÃO!</h2><div class="winner">'+crest(team)+'<span>'+teams[team][0]+'</span><b>'+strip+'</b></div></div><canvas id="celebration" width="306" height="132" role="img" aria-label="Jogadores do '+teams[team][0]+' sorrindo e pulando enquanto o capitão ergue a taça"></canvas><section class="partyFooter">'+reward+'<div class="partyButtons">'+next+alt(replay?'VOLTAR AO MENU':'ESCOLHER TIME','menu()')+'</div></section>');
+ show('party','<canvas id="fires" aria-hidden="true"></canvas><div class="podiumTitle"><h2>É CAMPEÃO!</h2><div class="winner">'+crest(team)+'<span>'+teams[team][0]+'</span><b>'+strip+'</b></div></div><canvas id="celebration" width="306" height="132" role="img" aria-label="Jogadores do '+teams[team][0]+' sorrindo e pulando enquanto o capitão ergue a taça"></canvas><section class="partyFooter">'+reward+'<div class="partyButtons">'+next+alt(replay?'VOLTAR AO MENU':'ESCOLHER TIME',replay?'menu()':"selectMode('copa')")+'</div></section>');
  const canvas=$('celebration'),g=canvas.getContext('2d'),start=performance.now();
  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const colors=['#fff4a0','#ffcc19','#fff','#'+teams[team][2],'#'+teams[team][3]];
@@ -16,6 +16,7 @@ function party(team,other=null,score=null,first=false){
   if(screen!=='party'||canvas!==$('celebration'))return;
   const time=reduce?1.6:(now-start)/1000;
   victoryFrame(g,team,time,colors);
+  fireworks($('fires'),time,colors);
   if(time>.75&&!shout){shout=true;crowdReaction('goal',true)}
   if(!reduce)requestAnimationFrame(tick)
  }
@@ -130,4 +131,46 @@ function goldCup(g,x,y,skin,phase){
   rect(s*10-4,-8,8,9,ink);rect(s*10-3,-7,6,6,skin);rect(s*10-2,-6,4,1,'#ffcf9a')
  }
  let k=Math.round(2+2*Math.sin(phase));rect(-10,-32-k,1,1+2*k,'white');rect(-10-k,-32,1+2*k,1,'white');g.restore()
+}
+// Foguetes, rastros e explosões atrás do título. A tela reduzida recebe um quadro fixo.
+function fireworks(canvas,t,colors){
+ const g=canvas.getContext('2d');
+ const scale=Math.min(1,1450/innerWidth);
+ const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*.61*scale);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ g.clearRect(0,0,w,h);
+ g.globalCompositeOperation='lighter';
+ const spread=Math.min(w*.228,h*.32);
+ const palette=['#ffc32c','#83f6ff',colors[3],'#fc72bc','#fff1bb'];
+ for(let j=0;j<6;j++){
+  const u=(t+j*.49)%2.94,round=Math.floor((t+j*.49)/2.94);
+  const x=w*([.14,.85,.33,.69,.1,.92][j]+.039*Math.sin(round*29+j));
+  const y=h*(.21+.29*(.5+.5*Math.cos(j*8+round*3)));
+  const color=palette[(j+round)%5];
+  if(u<.64){
+   const py=y+(h-y)*(1-u/.64)**1.55;
+   const grad=g.createLinearGradient(x,py,x,py+h*.31);
+   grad.addColorStop(0,'#fff7bd');grad.addColorStop(1,'#ff933300');
+   g.fillStyle=grad;g.fillRect(x,py,2,h*.31);g.fillStyle='white';g.fillRect(x-1,py,4,5);continue
+  }
+  const v=u-.64;
+  if(v>1.85)continue;
+  const glow=g.createRadialGradient(x,y,0,x,y,spread);
+  glow.addColorStop(0,'#fff9ba');glow.addColorStop(.29,color);glow.addColorStop(1,color+'00');
+  g.globalAlpha=.5*Math.exp(-v*4);g.fillStyle=glow;
+  g.fillRect(x-spread,y-spread,spread*2,spread*2);
+  for(let k=0;k<54;k++){
+   const angle=k*2.39996+j,speed=spread*(.53+.47*Math.sin(k*6.92)**2);
+   const fade=clamp(1-v/(1.3+(k%8)*.08));
+   for(let n=0;n<4;n++){
+    const a=Math.max(0,v-n*.044),r=speed*(1-Math.exp(-a*3));
+    const px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r+spread*a*a*.28;
+    g.globalAlpha=fade*(1-n*.21);
+    g.fillStyle=n||k%3?color:'#fffadd';
+    const dim=(n?1.6:3)*Math.min(1.5,Math.max(.8,w/750));
+    g.fillRect(Math.floor(px),Math.floor(py),dim,dim)
+   }
+  }
+  g.globalAlpha=1
+ }
 }
