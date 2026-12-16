@@ -3,7 +3,8 @@ const ctx=field.getContext('2d'), bg=new Image();
 bg.src='estadio.png';
 const clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),mix=(a,b,t)=>a+(b-a)*t;
 let jersey,W,H,G,L,T,B,GH,C,spot,R,pixel;
-let mode='off',attacking,clock=0,elapsed=0,last=0,pointer=null,aimX,aimY,gloveX,gloveY,shotX,shotY,result,foe,loopId,hover=null,holdTime,aiTarget,phase;
+let mode='off',attacking,clock=0,elapsed=0,last=0,press=null,aimX,aimY,gloveX,gloveY,shotX,shotY,result,foe,loopId,hover=null,aiTarget,phase;
+const tapLimit=200;
 const defenseLimit=6000;
 let defenseLeft=0,defenseUntil=null,stayCenter=false;
 function layout(){
@@ -57,7 +58,7 @@ function turn(){
  gesture=null;
  stayCenter=false;defenseLeft=0;defenseUntil=null;
  attacking=career.kicks[0].length===career.kicks[1].length;
- jersey=career.kicks[attacking?0:1].length;hover=null;pointer=null;clock=0;elapsed=0;phase=Math.random()>.5?0:Math.PI;
+ jersey=career.kicks[attacking?0:1].length;hover=null;press=null;clock=0;elapsed=0;phase=Math.random()>.5?0:Math.PI;
  decisive=matchPoint(career.kicks);replaying=false;woodwork=false;beatAt=0;result=null;
  $('skip').hidden=true;$('handoff').hidden=true;
  aimX=.5;aimY=.88;
@@ -81,7 +82,7 @@ function readyKick(){
  if(!localGame())chooseGesture();
  const shooter=localGame()?false:attacking;
  mode=shooter?'aim':'defend';elapsed=0;field.style.cursor=shooter?'pointer':'crosshair';
- if(shooter)return hint('<b>Segure</b> para subir a mira');
+ if(shooter)return aimHint();
  defenseLeft=defenseLimit;defenseUntil=performance.now()+defenseLeft;
  if(localGame())hint('<b>J'+(attacking?2:1)+' defende</b> Escolha em segredo • 6 s','target');
  else hint('<b>Defenda!</b> Toque no gol em até 6 s','target')
@@ -125,17 +126,38 @@ function takeControl(){
  if(mode!=='handoff')return;
  chooseGesture();
  $('handoff').hidden=true;field.style.cursor='pointer';mode='aim';elapsed=0;beatAt=0;
- hint('<b>J'+(attacking?1:2)+' cobra</b> Segure para mirar')
+ aimHint()
+}
+function aimHint(){
+ const player=localGame()?'J'+(attacking?1:2)+' • ':'';
+ hint(player+'<b>Toque</b> para chutar ou <b>segure</b> para mirar')
 }
 function horizontalAim(ms){
  return .5+.545*Math.sin(ms*(decisive?1.14:1)/(515-22*career.stage)+phase)
 }
-function updateHeight(){
- aimY=Math.max(-.1,.88-(performance.now()-holdTime)/1180)
+// Use o instante do evento mesmo se um quadro demorado atrasar seu processamento.
+function inputTime(e){
+ const now=performance.now();
+ return e?.timeStamp>0&&e.timeStamp<=now?e.timeStamp:now
 }
-function release(){
+function heightAfter(ms){
+ return Math.max(-.1,press.y-ms/1180)
+}
+function cancelAim(){
  if(mode!=='rise')return;
- updateHeight();mode='locked';pointer=null;tone(710,.09);hint('<b>Altura fixa!</b> Toque para chutar')
+ aimY=press.y;press=null;mode='aim';aimHint()
+}
+function release(e){
+ if(mode!=='rise')return;
+ const held=inputTime(e)-press.start;
+ if(held<=tapLimit){
+  // A pausa pode interromper o gesto, mas nunca deve disparar um chute.
+  if(!e)return cancelAim();
+  // No toque rápido vale a posição exibida ao apertar, antes que a seta avance.
+  aimX=press.x;aimY=press.y;press=null;return launch()
+ }
+ aimY=heightAfter(held);press=null;mode='locked';tone(710,.09);
+ hint('<b>Altura fixa!</b> Toque para chutar')
 }
 function hitsStandingKeeper(){
  // Sem salto, só há defesa se a bola alcançar o corpo ou as luvas.
@@ -207,8 +229,8 @@ field.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary||modal.open||document.hidden||screen!=='match'||replaying)return;
  e.preventDefault();readyAudio();
  if(mode==='aim'){
-  pointer=e.pointerId;field.setPointerCapture(pointer);mode='rise';holdTime=performance.now();tone(530,.08);
-  hint('<b>Solte</b> para fixar a altura')
+  press={id:e.pointerId,start:inputTime(e),x:aimX,y:aimY,holding:false};
+  field.setPointerCapture(e.pointerId);mode='rise';tone(530,.08)
  }else if(mode==='locked')launch();
  else if(mode==='defend'){
   if(!defenseOpen())return;
@@ -217,8 +239,14 @@ field.addEventListener('pointerdown',e=>{
   chooseDefense(clamp(x,.035,.965),clamp(y,.08,.93))
  }
 });
-field.addEventListener('pointerup',e=>{if(e.pointerId===pointer&&e.button===0)release()});
-field.addEventListener('pointercancel',e=>{if(e.pointerId===pointer){mode='aim';pointer=null;aimY=.88;hint('<b>Segure</b> para subir a mira')}});
+field.addEventListener('pointerup',e=>{
+ if(e.pointerId!==press?.id||e.button!==0)return;
+ if(modal.open||document.hidden||screen!=='match')return cancelAim();
+ release(e)
+});
+for(const type of ['pointercancel','lostpointercapture']){
+ field.addEventListener(type,e=>{if(e.pointerId===press?.id)cancelAim()})
+}
 field.addEventListener('pointermove',e=>{if(!localGame()&&mode==='defend'&&e.pointerType==='mouse')hover=[e.clientX,e.clientY]});
 field.addEventListener('pointerleave',()=>hover=null);
 function advance(dt){
@@ -231,7 +259,13 @@ function advance(dt){
  if(mode==='defend'&&!defenseOpen())return;
  // Um único relógio mantém o vaivém contínuo. Soltar fixa apenas a altura.
  if(mode==='aim'||mode==='rise'||mode==='locked')aimX=horizontalAim(clock);
- if(mode==='rise')updateHeight();
+ if(mode==='rise'){
+  const held=performance.now()-press.start;
+  aimY=heightAfter(held);
+  if(!press.holding&&held>tapLimit){
+   press.holding=true;hint('<b>Solte</b> para fixar a altura')
+  }
+ }
  if(mode==='run'&&elapsed>=410){mode='fly';elapsed=0;if(!replaying)kickSound()}
  if(mode==='fly'&&elapsed>=435){
   if(replaying){mode='result';elapsed=0}

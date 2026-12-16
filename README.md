@@ -1,4 +1,4 @@
-# Rei dos Pênaltis • Brasil 2027 • v6.1
+# Rei dos Pênaltis • Brasil 2027 • v6.1.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
 
@@ -28,9 +28,9 @@ Os dois times ficam fora da roleta e podem ser escolhidos nos três modos depois
 
 O jogo mantém os títulos, as estatísticas e os jogos em andamento do mesmo navegador. Caso uma campanha anterior use um clube agora bloqueado, use **Continuar com** para terminá-la. Os giros contam a partir da versão 6.0.
 
-## Toque prolongado no celular
+## Chute direto e mira no celular
 
-O campo mantém o controle da mira quando você segura o dedo na tela. O jogo bloqueia a seleção de texto, o arraste de imagens e o menu de contexto durante a partida. Solte para fixar só a altura. A seta continua indo de um lado para o outro até o próximo toque, que faz o chute.
+Um toque rápido de até 0,2 segundo chuta direto. A bola vai na direção indicada pela seta no instante em que você toca na tela. Se você segurar por mais tempo, pode escolher a altura. O jogo bloqueia a seleção de texto, o arraste de imagens e o menu de contexto durante a partida. Solte para fixar só a altura. A seta continua indo de um lado para o outro até o próximo toque, que faz o chute.
 
 ## Replay do último lance
 
@@ -52,7 +52,7 @@ O canto indicado pode ser um blefe. A direção da defesa é independente da pro
 
 ## Controles
 
-1. Para cobrar, segure o botão esquerdo do mouse ou o dedo na tela. A seta sobe sem parar de se mover para os lados. Solte para fixar a altura. A seta continua se movendo para os lados. Quando ela chegar à direção desejada, clique ou toque de novo para chutar. Na zona vermelha, a bola pode sair, bater na trave e voltar ou desviar por dentro e entrar.
+1. Para chutar direto, dê um clique rápido com o botão esquerdo do mouse ou um toque curto na tela. Para levantar a bola, segure o botão ou o dedo. A seta sobe enquanto se move para os lados. Solte para manter a altura e clique ou toque de novo quando ela apontar na direção desejada. Na zona vermelha, a bola pode sair, bater na trave e voltar ou desviar por dentro e entrar.
 2. Para defender, toque no ponto do gol onde quer pular em até **6 segundos**. O cronômetro começa quando o gol fica disponível para o toque, depois de o cobrador posicionar a bola. A pausa congela o tempo. Se ele acabar, o goleiro permanece no meio, sem pular, e só defende se a bola atingir seu corpo ou suas luvas. No multiplayer local, a mesma regra vale para os dois jogadores. A tela de troca mantém a escolha em segredo.
 3. São cinco cobranças por time, com encerramento antecipado se o placar se tornar inalcançável. O empate leva às alternadas.
 4. Se o acerto ou o erro puder encerrar a partida, o cobrador coloca a bola na marca e a mira fica 14% mais rápida. Só o lance que encerra a partida tem replay, a 40% da velocidade original. Use **Pular replay** para seguir.
