@@ -3,7 +3,9 @@ const ctx=field.getContext('2d'), bg=new Image();
 bg.src='estadio.png';
 const clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),mix=(a,b,t)=>a+(b-a)*t;
 let jersey,W,H,G,L,T,B,GH,C,spot,R,pixel;
-let mode='off',attacking,clock=0,elapsed=0,last=0,pointer=null,aimX,aimY,gloveX,gloveY,shotX,shotY,result,foe,loopId,hover=null,holdTime,holdClock,aiTarget,phase;
+let mode='off',attacking,clock=0,elapsed=0,last=0,pointer=null,aimX,aimY,gloveX,gloveY,shotX,shotY,result,foe,loopId,hover=null,holdTime,aiTarget,phase;
+const defenseLimit=6000;
+let defenseLeft=0,defenseUntil=null,stayCenter=false;
 function layout(){
  W=innerWidth;H=innerHeight;C=W/2;// Uma grade para a bola, a trave, a mira e os personagens. O toque continua em pixels CSS.
  pixel=clamp(540/Math.min(W,H*1.35),.52,1);
@@ -53,6 +55,7 @@ function hint(label,ico='mouse'){
 }
 function turn(){
  gesture=null;
+ stayCenter=false;defenseLeft=0;defenseUntil=null;
  attacking=career.kicks[0].length===career.kicks[1].length;
  jersey=career.kicks[attacking?0:1].length;hover=null;pointer=null;clock=0;elapsed=0;phase=Math.random()>.5?0:Math.PI;
  decisive=matchPoint(career.kicks);replaying=false;woodwork=false;beatAt=0;result=null;
@@ -60,7 +63,8 @@ function turn(){
  aimX=.5;aimY=.88;
  board();tone(975,.12,.01,.04);
  if(localGame()&&career.dive){
-  [gloveX,gloveY]=career.dive;return handoff()
+  // Duplas salvas anteriormente guardavam apenas as duas coordenadas.
+  [gloveX,gloveY,stayCenter=false]=career.dive;return handoff()
  }
  if(!localGame()&&!attacking){
   // A máquina escolhe antes do salto do jogador.
@@ -77,14 +81,42 @@ function readyKick(){
  if(!localGame())chooseGesture();
  const shooter=localGame()?false:attacking;
  mode=shooter?'aim':'defend';elapsed=0;field.style.cursor=shooter?'pointer':'crosshair';
- if(shooter)hint('<b>Segure</b> para subir a mira');
- else if(localGame())hint('<b>J'+(attacking?2:1)+' defende</b> Escolha o canto em segredo','target');
- else hint('<b>Defenda!</b> Toque onde quer pular','target')
+ if(shooter)return hint('<b>Segure</b> para subir a mira');
+ defenseLeft=defenseLimit;defenseUntil=performance.now()+defenseLeft;
+ if(localGame())hint('<b>J'+(attacking?2:1)+' defende</b> Escolha em segredo • 6 s','target');
+ else hint('<b>Defenda!</b> Toque no gol em até 6 s','target')
+}
+function chooseDefense(x,y,timedOut=false){
+ if(mode!=='defend')return;
+ defenseUntil=null;hover=null;
+ gloveX=x;gloveY=y;stayCenter=timedOut;
+ if(localGame()){
+  // A tela de troca não revela nem o canto nem o fim do tempo.
+  career.dive=[x,y,stayCenter];saveGame();handoff()
+ }else{
+  launch();
+  if(stayCenter)hint('<b>Tempo esgotado!</b> Goleiro no meio','target')
+ }
+}
+// O prazo usa tempo real de jogo, independentemente da taxa de quadros.
+// Também é verificado no toque para não aceitar uma escolha atrasada.
+function defenseOpen(){
+ const now=performance.now();
+ if(defenseUntil===null)defenseUntil=now+defenseLeft;
+ defenseLeft=Math.max(0,defenseUntil-now);
+ if(defenseLeft>0)return true;
+ chooseDefense(.5,.6,true);
+ return false
+}
+function pauseDefense(){
+ if(mode!=='defend')return;
+ defenseOpen();
+ defenseUntil=null
 }
 function handoff(){
  mode='handoff';hover=null;field.style.cursor='none';$('hint').hidden=true;
  const h=$('handoff'),id=attacking?career.player:foe;
- h.innerHTML=`<div class="box"><div class="level">Defesa escolhida</div>${crest(id)}
+ h.innerHTML=`<div class="box"><div class="level">Defesa definida</div>${crest(id)}
  <h2>Passe ao Jogador ${attacking?1:2}</h2><p>${teams[id][0]} vai cobrar.</p>
  ${action('ESTOU PRONTO','takeControl()',false)}</div>`;
  h.hidden=false
@@ -98,14 +130,21 @@ function takeControl(){
 function horizontalAim(ms){
  return .5+.545*Math.sin(ms*(decisive?1.14:1)/(515-22*career.stage)+phase)
 }
-function updateHeldAim(){
- const held=performance.now()-holdTime;
- aimX=horizontalAim(holdClock+held);
- aimY=Math.max(-.1,.88-held/1180)
+function updateHeight(){
+ aimY=Math.max(-.1,.88-(performance.now()-holdTime)/1180)
 }
 function release(){
  if(mode!=='rise')return;
- updateHeldAim();mode='locked';pointer=null;tone(710,.09);hint('<b>Toque de novo</b> para chutar')
+ updateHeight();mode='locked';pointer=null;tone(710,.09);hint('<b>Altura fixa!</b> Toque para chutar')
+}
+function hitsStandingKeeper(){
+ // Sem salto, só há defesa se a bola alcançar o corpo ou as luvas.
+ // Converte a trajetória em unidades do sprite, incluindo o raio da bola.
+ const unit=.75*.345/67,dx=Math.abs(shotX-.5)/unit,y=33-(1-shotY)*67/.75;
+ const radius=.016/unit;
+ const touches=(x0,y0,x1,y1)=>Math.hypot(dx-clamp(dx,x0,x1),y-clamp(y,y0,y1))<=radius;
+ return touches(0,-34,10,7)||touches(9,-9,16,1)||touches(14,-1,22,7)||
+  touches(3,6,11,18)||touches(7,18,16,33)
 }
 function resolveShot(){
  const edge=Math.min(shotX,1-shotX);
@@ -115,7 +154,7 @@ function resolveShot(){
  const inside=edge>.008&&shotY>.022;
  const cpu=attacking&&!localGame();
  const reach=cpu?1+.048*strength(foe):1;
- const save=Math.hypot((shotX-gloveX)/(cpu?.183:.215),(shotY-gloveY)/(cpu?.42:.495))<=reach;
+ const save=stayCenter?hitsStandingKeeper():Math.hypot((shotX-gloveX)/(cpu?.183:.215),(shotY-gloveY)/(cpu?.42:.495))<=reach;
  result=outside?'out':post&&!inside?'post':save?'save':'goal';
  woodwork=post&&result==='goal'
 }
@@ -165,19 +204,17 @@ for(const type of ['selectstart','contextmenu','dragstart']){
 document.addEventListener('selectionchange',clearMatchSelection);
 field.addEventListener('touchstart',preventMatchSelection,{passive:false});
 field.addEventListener('pointerdown',e=>{
- if(e.button!==0||!e.isPrimary||modal.open||screen!=='match'||replaying)return;
+ if(e.button!==0||!e.isPrimary||modal.open||document.hidden||screen!=='match'||replaying)return;
  e.preventDefault();readyAudio();
  if(mode==='aim'){
-  pointer=e.pointerId;field.setPointerCapture(pointer);mode='rise';holdTime=performance.now();holdClock=clock;tone(530,.08);
-  hint('<b>Solte</b> para travar a mira')
+  pointer=e.pointerId;field.setPointerCapture(pointer);mode='rise';holdTime=performance.now();tone(530,.08);
+  hint('<b>Solte</b> para fixar a altura')
  }else if(mode==='locked')launch();
  else if(mode==='defend'){
+  if(!defenseOpen())return;
   const x=(e.clientX-L)/G,y=(e.clientY-T)/GH;
   if(x<-.04||x>1.04||y<-.1||y>1.1){hint('<b>Toque dentro do gol</b> para pular','target');return}
-  gloveX=clamp(x,.035,.965);gloveY=clamp(y,.08,.93);
-  if(localGame()){
-   career.dive=[gloveX,gloveY];saveGame();handoff()
-  }else launch()
+  chooseDefense(clamp(x,.035,.965),clamp(y,.08,.93))
  }
 });
 field.addEventListener('pointerup',e=>{if(e.pointerId===pointer&&e.button===0)release()});
@@ -191,15 +228,18 @@ function advance(dt){
   heartbeat();beatAt=clock+(mode==='locked'?535:680)
  }
  if(mode==='place'&&elapsed>=placeTime)readyKick();
- if(mode==='aim')aimX=horizontalAim(clock);
- if(mode==='rise')updateHeldAim();
+ if(mode==='defend'&&!defenseOpen())return;
+ // Um único relógio mantém o vaivém contínuo. Soltar fixa apenas a altura.
+ if(mode==='aim'||mode==='rise'||mode==='locked')aimX=horizontalAim(clock);
+ if(mode==='rise')updateHeight();
  if(mode==='run'&&elapsed>=410){mode='fly';elapsed=0;if(!replaying)kickSound()}
  if(mode==='fly'&&elapsed>=435){
   if(replaying){mode='result';elapsed=0}
   else record()
  }
  if(mode==='result'&&elapsed>=(replaying?1130:1290)){
-  if(decisive&&!replaying)startReplay();
+  // A pressão é calculada antes da batida. Só o placar fechado autoriza o replay.
+  if(!replaying&&won(career.kicks)!==-1)startReplay();
   else endKick()
  }
 }
@@ -209,7 +249,8 @@ function frame(now){
  if(modal.open||document.hidden||mode==='handoff'){loopId=requestAnimationFrame(frame);return}
  advance(dt*(replaying?.4:1));
  if(screen!=='match')return;
- draw();loopId=requestAnimationFrame(frame)
+ if(mode!=='handoff')draw();
+ loopId=requestAnimationFrame(frame)
 }
 function line(x,y,u,v,color,width){
  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
@@ -331,7 +372,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null){
  let socks=attacking||!isGK?a:b;
  if(id===BRAZIL){shorts=c;socks='#ffffff'}
  if(isGK){a=attacking?'#ff8c11':'#22f4ec';b=attacking?'#ffeb42':'#0a92c1';style='g';socks=a;shorts=ink}
- let idle=Math.sin(clock*.005)*1.15*(1-move)+(rig?.gesture?.bob||0);
+ let idle=rig?.stationary?0:Math.sin(clock*.005)*1.15*(1-move)+(rig?.gesture?.bob||0);
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  const crouch=placing?.crouch||0;
  let hy=Math.round(4+idle*(1-crouch)+14*crouch),sy=hy-15+Math.round(4*crouch);
@@ -403,6 +444,11 @@ function keeperRig(angle,reach,fold,bend,low,lean){
 }
 function keeperPose(flight,ms){
  const size=GH*.75,unit=size/67;
+ if(stayCenter&&(mode==='run'||mode==='fly'||mode==='result')){
+  const rig=keeperRig(0,0,0,0,0,0);
+  rig.stationary=true;
+  return {x:C,y:B-rig.support*unit,size,rig,stretch:0,clearance:0}
+ }
  const idle=C+Math.sin(clock*.0033)*G*.022;
  if(!flight){
   const q=gesturePose();
@@ -540,6 +586,33 @@ function replayOverlay(){
 function target(x,y,col,r){
  oval(x,y,r,r,'#06143575');ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=col;ctx.stroke();oval(x,y,r*.25,r*.25,col)
 }
+// Cronômetro na faixa de grama entre a linha do gol e a pequena área.
+function drawDefenseTimer(){
+ const remaining=defenseLeft/1000;
+ const color=remaining<=2?'#ff6863':remaining<=3?'#ffcf32':'#59ffd6';
+ const scale=Math.min(1.65,W/320,H/510);
+ ctx.save();ctx.translate(C,B+.052*H);ctx.scale(scale,scale);
+ const rect=(x,y,w,h,fill)=>{ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)};
+ // Moldura de cantos escalonados, no mesmo estilo do placar.
+ rect(-76,-13,152,29,'#041026');rect(-79,-10,158,23,'#041026');
+ rect(-75,-11,150,23,'#3776c1');rect(-77,-9,154,19,'#3776c1');
+ rect(-74,-9,148,19,'#091f48');rect(-75,-8,150,17,'#091f48');
+ rect(-68,-4,13,10,color);rect(-66,-6,9,14,color);
+ rect(-66,-4,9,10,'#091f48');rect(-64,-9,5,2,color);
+ rect(-62,-3,2,5,color);rect(-60,0,3,2,color);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 19px Arquibancada,Barlow,sans-serif';
+ ctx.fillStyle='#fff';ctx.fillText(String(Math.ceil(remaining)),-43,1);
+ ctx.font='700 12px Arquibancada,Barlow,sans-serif';ctx.fillText('s',-31,3);
+ for(let i=0;i<6;i++){
+  const x=-20+i*15,fill=clamp(remaining-i);
+  rect(x,-5,12,11,'#030e29');
+  if(fill>0){
+   rect(x,-5,12*fill,11,color);
+   rect(x,-5,12*fill,2,'#ffffff8c');rect(x,4,12*fill,2,'#061d4566')
+  }
+ }
+ ctx.restore()
+}
 function aimGuide(){
  const x=L+G*aimX,y=T+GH*aimY;
  let good=aimX>.026&&aimX<.974&&aimY>.069;
@@ -614,7 +687,8 @@ function draw(){
  if(mode==='fly')line(x+(C-x)*.14,y+(spot-y)*.14,x,y,'#ffffff77',r*.93);
  football(x,y,r,flight*8+after*4+.23);
  weatherOverlay();
+ if(mode==='defend')drawDefenseTimer();
  if(['aim','rise','locked'].includes(mode))aimGuide();
  if(replaying)replayOverlay();
- if(!localGame()&&!attacking&&mode==='run'&&!replaying)target(L+gloveX*G,T+gloveY*GH,'#26ffdf',14);
+ if(!localGame()&&!attacking&&!stayCenter&&mode==='run'&&!replaying)target(L+gloveX*G,T+gloveY*GH,'#26ffdf',14);
 }

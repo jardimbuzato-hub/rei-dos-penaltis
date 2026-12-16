@@ -50,7 +50,7 @@ function dialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal();moda
 modal.addEventListener("close",mixStadium);
 function closeModal(){modal.close()}
 function help(){
- dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Segure o mouse ou o dedo para subir a seta. Solte para fixar a mira e toque de novo para chutar.</p><p><b>Defesa</b><br>Toque no gol onde quer pular. Em uma cobrança que pode decidir o jogo, o coração bate mais forte e a seta acelera.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Roleta de clubes</b><br>Vila Nova, Juventude, Novorizontino e Fortaleza já estão livres. Cada vitória no Clássico ou no Invencível vale um giro até completar a coleção. Todos os giros liberam um clube novo.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Vença 20 seguidas para liberar o Brasil, de raridade GOAT. Seu recorde anterior também conta.</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
+ dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Segure para subir a seta. Ao soltar, ela continua indo de um lado para o outro na mesma altura. Toque ou clique de novo para chutar.</p><p><b>Defesa</b><br>Você tem 6 segundos para tocar no ponto do gol onde quer pular. Se o tempo acabar, o goleiro fica parado no meio.</p><p><b>Decisão</b><br>Quando a cobrança pode decidir o jogo, o coração bate mais forte e a seta acelera. Só o último lance da partida tem replay.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Roleta de clubes</b><br>Vila Nova, Juventude, Novorizontino e Fortaleza já estão livres. Cada vitória no Clássico ou no Invencível vale um giro até completar a coleção. Todos os giros liberam um clube novo.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Vença 20 seguidas para liberar o Brasil, de raridade GOAT. Seu recorde anterior também conta.</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
 }
 function unlocked(){return Object.values(titles).some(n=>n>0)}
 function trophyRoom(){showProfile('gallery')}
@@ -172,6 +172,7 @@ function bracket(n=career.stage){
 function pauseGame(){
  if(screen!=='match'||modal.open)return;
  if(mode==='rise')release();
+ pauseDefense();
  dialog('<h2>Jogo pausado</h2><p>Seu progresso fica salvo neste navegador.</p>'+action('CONTINUAR','closeModal()')+alt('VOLTAR AO MENU','closeModal();menu()'))
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&screen==='match'){e.preventDefault();pauseGame()}});

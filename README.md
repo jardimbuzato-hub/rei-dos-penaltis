@@ -1,4 +1,4 @@
-# Rei dos Pênaltis • Brasil 2027 • v6.0
+# Rei dos Pênaltis • Brasil 2027 • v6.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
 
@@ -26,15 +26,17 @@ Os clubes ainda bloqueados dentro de uma mesma raridade têm chances iguais. Cad
 
 Os dois times ficam fora da roleta e podem ser escolhidos nos três modos depois de liberados. Ao usar um deles no Clássico, você enfrenta os 20 clubes da Série A. A conquista Rei do Brasileirão continua considerando apenas esses 20 clubes.
 
-O jogo mantém os títulos, as estatísticas e os jogos em andamento do mesmo navegador. Caso uma campanha anterior use um clube agora bloqueado, use **Continuar com** para terminá-la. Os giros contam a partir desta atualização.
+O jogo mantém os títulos, as estatísticas e os jogos em andamento do mesmo navegador. Caso uma campanha anterior use um clube agora bloqueado, use **Continuar com** para terminá-la. Os giros contam a partir da versão 6.0.
 
 ## Toque prolongado no celular
 
-O campo mantém o controle da mira quando você segura o dedo na tela. O jogo bloqueia a seleção de texto, o arraste de imagens e o menu de contexto durante a partida. Solte para travar a mira e toque outra vez para chutar.
+O campo mantém o controle da mira quando você segura o dedo na tela. O jogo bloqueia a seleção de texto, o arraste de imagens e o menu de contexto durante a partida. Solte para fixar só a altura. A seta continua indo de um lado para o outro até o próximo toque, que faz o chute.
 
-## Replay das cobranças decisivas
+## Replay do último lance
 
-A faixa **REPLAY** aparece no centro com uma bola em chamas à direita. Antes do chute, ela sobe para o espaço acima do gol e fica visível até o fim da câmera lenta. O placar volta na próxima cobrança. A velocidade do replay continua em 0,4×.
+O replay só começa quando a cobrança define uma vitória ou derrota, inclusive nas alternadas. Se ainda houver disputa, o jogo segue direto para a próxima batida.
+
+A faixa **REPLAY** aparece no centro com uma bola em chamas à direita. Antes do chute, ela sobe para o espaço acima do gol e fica visível até o fim da câmera lenta. A velocidade do replay continua em 0,4×.
 
 ## Provocações do goleiro
 
@@ -50,10 +52,10 @@ O canto indicado pode ser um blefe. A direção da defesa é independente da pro
 
 ## Controles
 
-1. Para cobrar, segure o botão esquerdo do mouse ou o dedo na tela. A seta sobe sem parar de se mover para os lados. Solte para travar a mira e clique ou toque de novo para chutar. Na zona vermelha, a bola pode sair, bater na trave e voltar ou desviar por dentro e entrar.
-2. Para defender, toque uma vez no ponto do gol onde quer pular. Em partidas individuais, o adversário já escolheu o chute.
+1. Para cobrar, segure o botão esquerdo do mouse ou o dedo na tela. A seta sobe sem parar de se mover para os lados. Solte para fixar a altura. A seta continua se movendo para os lados. Quando ela chegar à direção desejada, clique ou toque de novo para chutar. Na zona vermelha, a bola pode sair, bater na trave e voltar ou desviar por dentro e entrar.
+2. Para defender, toque no ponto do gol onde quer pular em até **6 segundos**. O cronômetro começa quando o gol fica disponível para o toque, depois de o cobrador posicionar a bola. A pausa congela o tempo. Se ele acabar, o goleiro permanece no meio, sem pular, e só defende se a bola atingir seu corpo ou suas luvas. No multiplayer local, a mesma regra vale para os dois jogadores. A tela de troca mantém a escolha em segredo.
 3. São cinco cobranças por time, com encerramento antecipado se o placar se tornar inalcançável. O empate leva às alternadas.
-4. Se o acerto ou o erro puder encerrar a partida, o cobrador coloca a bola na marca e a mira fica 14% mais rápida. O replay roda a 40% da velocidade original. Use **Pular replay** para seguir.
+4. Se o acerto ou o erro puder encerrar a partida, o cobrador coloca a bola na marca e a mira fica 14% mais rápida. Só o lance que encerra a partida tem replay, a 40% da velocidade original. Use **Pular replay** para seguir.
 5. Use a pausa ou Esc para sair. Cada modo tem seu próprio jogo salvo. Volte ao mesmo modo e escolha **Continuar** para retomar a partir da última cobrança registrada.
 
 A torcida usa as cores dos clubes. A iluminação, as bandeiras e os efeitos aumentam conforme a fase. O som começa na abertura ou no primeiro toque se o navegador exigir uma interação. Use o alto-falante para silenciar. O som volta a ficar habilitado ao recarregar.
@@ -103,7 +105,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 - `arena.js` desenha a torcida, o clima e a iluminação.
 - `carreira.js` registra as estatísticas e as conquistas.
 - `provocacoes.js` anima os gestos do goleiro e sincroniza o som das luvas.
-- `campo.js` controla a mira, a defesa, os personagens e a trajetória da bola.
+- `campo.js` controla a mira, o cronômetro da defesa, os personagens, a trajetória da bola e o replay.
 - `festa.js` desenha e anima os sete jogadores e a taça após a vitória na final.
 - `som.js` controla os volumes e os sons de torcida. `sons.js` contém os MP3 em Base64 para o jogo também funcionar offline.
 - `style.css` define a interface. A fonte Barlow Condensed acompanha a licença SIL Open Font License em `OFL.txt`.
