@@ -1,6 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v5.0
+# Rei dos Pênaltis • Brasil 2027 • v5.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Provocações do goleiro na versão 5.1
+
+O goleiro pode chamar o cobrador com a mão, apontar um canto, bater as luvas, dar dois pulinhos, abrir um sorriso de deboche com uma piscada ou fazer uma dancinha. Cada sequência sorteia os seis gestos sem repetir. Nos modos individuais, os dois goleiros têm sequências próprias. No multiplayer local, os dois jogadores compartilham a sequência.
+
+O canto indicado pode ser um blefe. A direção da defesa é independente da provocação. Você pode chutar a qualquer momento durante o gesto. O som das luvas acompanha o controle de áudio do jogo.
 
 ## Escolha como jogar
 
@@ -45,7 +51,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 ## Quando quiser usar o GitHub
 
 1. Confirme se está na sua conta do GitHub e escolha um repositório vazio.
-2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
+2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
 3. Para apenas guardar o código, pare aqui. Se quiser colocar o jogo na internet, confira a visibilidade desejada antes de ativar o Pages. O site pode ficar público mesmo quando o repositório é privado.
 4. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**. Selecione `main` e `/ (root)`. Salve em **Save**.
 5. Aguarde a conclusão da publicação. Abra o endereço indicado pelo GitHub Pages e teste uma partida.
@@ -59,6 +65,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 - `modos.js` contém a escolha de modo, o multiplayer e o Invencível.
 - `arena.js` desenha a torcida, o clima e a iluminação.
 - `carreira.js` registra as estatísticas e as conquistas.
+- `provocacoes.js` anima os gestos do goleiro e sincroniza o som das luvas.
 - `campo.js` controla a mira, a defesa, os personagens e a trajetória da bola.
 - `festa.js` desenha e anima os sete jogadores e a taça após a vitória na final.
 - `som.js` controla os volumes e os sons de torcida. `sons.js` contém os MP3 em Base64 para o jogo também funcionar offline.
