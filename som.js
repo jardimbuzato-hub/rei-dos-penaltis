@@ -10,8 +10,9 @@ function mixStadium(){
  if(!master)return;
  const match=screen==='match',silent=!sound||document.hidden||(match&&modal.open);
  volume(master,silent?0:.88,.012);
- volume(samba,match?.22:.54,.17);
- volume(canto,match?.34:.055,.18);
+ const hush=match&&tension;
+ volume(samba,hush?.025:match?.22:.54,hush?.24:.15);
+ volume(canto,hush?.016:match?(derby?.62:.34):.055,hush?.36:.22);
 }
 function playTrack(key,level,loop=false,at=ac.currentTime,rate=1){
  const src=ac.createBufferSource(),g=ac.createGain();
@@ -30,7 +31,7 @@ async function prepareTracks(){
   return [key,buffer]
  }));
  decoded=Object.fromEntries(tracks);
- const start=ac.currentTime+.04;
+ const start=ac.currentTime+.04;bandStart=start;
  samba=playTrack('samba',0,true,start);
  canto=playTrack('canto',0,true,start);
  mixStadium();
@@ -64,12 +65,13 @@ function stopReactions(){
  responseNodes=[]
 }
 function crowdReaction(outcome,ourShot){
- if(!sound||!decoded)return;
+ if(!sound||!decoded||!samba||!canto)return;
  stopReactions();
  const now=ac.currentTime;
  const positive=ourShot===(outcome==='goal');
  const kind=outcome==='goal'?'gol':outcome==='save'?'defesa':'erro';
  const speed=.96+Math.random()*.08;
+ const big=screen==='match'&&(derby||decisive);
  // A torcida do adversário soa mais distante.
  if(positive){
   playTrack(kind==='gol'?'gol':'defesa',kind==='gol'?.86:.74,false,now,speed);
@@ -78,9 +80,10 @@ function crowdReaction(outcome,ourShot){
   playTrack('erro',.77,false,now,speed);
   if(kind!=='erro')playTrack(kind,.25,false,now+.11,.95);
  }
+ if(big)playTrack(positive?'gol':'erro',.34,false,now+.14,.89);
  volume(samba,.075,.03);volume(canto,.045,.04);
- samba.gain.setTargetAtTime(.22,now+1.22,.33);
- canto.gain.setTargetAtTime(.34,now+1.35,.4);
+ samba.gain.setTargetAtTime(screen==='match'?.22:.54,now+1.22,.33);
+ canto.gain.setTargetAtTime(screen==='match'?(derby?.62:.34):.055,now+1.35,.4);
 }
 function toggleSound(){
  // Se o navegador aguardava um gesto, este clique inicia a música.
@@ -106,12 +109,34 @@ window.addEventListener('pageshow',()=>{if(ac)readyAudio()});
 // Batida dupla com ataque e queda curtos para destacar a decisão.
 function heartbeat(){
  if(!sound||!ac||ac.state!=='running'||document.hidden||modal.open)return;
- for(const [delay,level,hz] of [[0,.32,125],[.155,.21,104]]){
+ for(const [delay,level,hz] of [[0,.45,125],[.145,.31,104]]){
   const at=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
   o.type='sine';o.frequency.setValueAtTime(hz,at);
   o.frequency.exponentialRampToValueAtTime(49,at+.13);
   g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(level,at+.012);
   g.gain.exponentialRampToValueAtTime(.001,at+.18);
   o.connect(g);g.connect(master);o.start(at);o.stop(at+.2)
+ }
+}
+// A bateria de cada lado responde à outra a cada dois compassos do samba.
+// 1 é o contratempo, 2 é o surdo. A bateria dá lugar aos batimentos na decisão.
+const batuques={
+ VERDÃO:'20102011',TIMÃO:'20112001',MENGÃO:'21102010',FLU:'20012011',
+ IMORTAL:'21012001',COLORADO:'20112101',GALO:'21102001',RAPOSA:'20102110',
+ TRICOLOR:'21002101',GIGANTE:'20102101',PEIXE:'21102011'
+};
+let drumTick=-1,bandStart=0;
+function derbyDrums(){
+ if(!sound||!samba||ac?.state!=='running'||replaying||tension||document.hidden||modal.open)return;
+ if(mode==='entry'&&titleGame()&&!arrivalSound)return;
+ if(!['entry','aim','rise','locked','defend'].includes(mode))return;
+ const tick=Math.floor((ac.currentTime-bandStart)*112.5/30);
+ if(tick<0||drumTick===tick)return;
+ drumTick=tick;
+ const side=Math.floor(tick/8)%2,pattern=batuques[derby.chants[side]],beat=pattern?.[tick%8];
+ if(beat==='2'){
+  tone(side?82:74,.244,0,.152);tone(143,.066,0,.07)
+ }else if(beat==='1'){
+  tone(side?187:167,.09,0,.085);tone(405,.034,0,.029)
  }
 }

@@ -39,7 +39,7 @@ function toolbar(){
  const buttonBack=screen==='menu'?'leavePicker()':'menu()';
  const left=screen==='home'
   ?button('Meus títulos','cup','trophyRoom()','trophies',titleCount())
-   +button('Minha carreira','stats','showProfile()','bubble','<span>Minha carreira</span>')
+   +button('Minha carreira','stats','showProfile()','bubble','<span>Minha carreira</span><b class="levelChip">NV. '+careerRank().n+'</b>')
   :screen==='match'?button('Pausar','pause','pauseGame()'):button('Voltar','back',buttonBack);
  $('tools').innerHTML='<div>'+left+'</div><div>'+(screen==='match'?'':button('Como jogar','help','help()'))+button(audioPlaying()?'Desligar som':'Ligar som',audioPlaying()?'sound':'mute','toggleSound()','audioControl')+'</div>';
 }
@@ -50,7 +50,7 @@ function dialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal();moda
 modal.addEventListener("close",mixStadium);
 function closeModal(){modal.close()}
 function help(){
- dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Um clique ou toque rápido chuta direto na direção da seta. Para levantar a bola, segure. Ao soltar, a seta continua de um lado para o outro na altura escolhida. Toque ou clique de novo para chutar.</p><p><b>Defesa</b><br>Você tem 6 segundos para tocar no ponto do gol onde quer pular. Se o tempo acabar, o goleiro fica parado no meio.</p><p><b>Decisão</b><br>Quando a cobrança pode decidir o jogo, o coração bate mais forte e a seta acelera. Só o último lance da partida tem replay.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Roleta de clubes</b><br>Vila Nova, Juventude, Novorizontino e Fortaleza já estão livres. Só o título no Clássico vale um giro. Cada giro libera um clube novo até completar a coleção.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Vença 20 seguidas para liberar o Brasil, de raridade GOAT. Seu recorde anterior também conta.</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
+ dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Um clique ou toque rápido chuta direto na direção da seta. Para levantar a bola, segure. Ao soltar, a seta continua de um lado para o outro na altura escolhida. Toque ou clique de novo para chutar.</p><p><b>Defesa</b><br>Você tem 6 segundos para tocar no ponto do gol onde quer pular. Se o tempo acabar, o goleiro fica parado no meio.</p><p><b>Decisão</b><br>Quando a cobrança pode decidir o jogo, o coração bate mais forte e a seta acelera. Só o último lance da partida tem replay.</p><p><b>Leitura de jogo</b><br>A máquina observa seus últimos dez chutes e saltos na campanha. Varie os cantos para surpreender. Ela escolhe antes de você agir.</p><p><b>Rivalidades</b><br>Os clássicos têm apresentação e torcida próprias. No Invencível, jogue com o Grêmio para encontrar o Inter no sorteio.</p><p><b>Minha carreira</b><br>Confira seu nível, a pontuação e as dez faixas de carreira no balão do menu.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Roleta de clubes</b><br>Vila Nova, Juventude, Novorizontino e Fortaleza já estão livres. Só o título no Clássico vale um giro. Cada giro libera um clube novo até completar a coleção.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Vença 20 seguidas para liberar o Brasil, de raridade GOAT. Seu recorde anterior também conta.</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
 }
 function unlocked(){return Object.values(titles).some(n=>n>0)}
 function trophyRoom(){showProfile('gallery')}
@@ -63,7 +63,7 @@ const serieA26={FLA:82,PAL:75,CRU:72,FLU:63,BAH:60,CAP:58,SAN:56,RBB:53,VAS:53,C
 const serieB26={NOV:73,JUV:71,VIL:66,FOR:65};
 function strength(id){
  const tag=teams[id][1];
- if(id===SPECIAL)return 0;
+ if(id===SPECIAL||id===INTER)return 0;
  if(id===BRAZIL)return 1;
  // Faixa dos promovidos próxima à dos clubes que se mantiveram na Série A.
  const adjusted=serieA26[tag]??(46+(serieB26[tag]-65)*.5);
@@ -151,11 +151,11 @@ function roundReport(cup,lost=false){
  const buttons=lost?action('JOGAR DE NOVO','newCup()')+alt('ESCOLHER TIME',"selectMode('copa')"):action(next[stage],'drawRound()',false);
  const myResult=mine?fixtures([mine],player):'<div class="freepass">'+crest(player)+teams[player][0]+' avançou pelo sorteio</div>';
  const others=rest.length?'<h3>'+(mine?(stage===3?'Outra semifinal':'Outros resultados'):'Resultados da preliminar')+'</h3>'+fixtures(rest,player,true):'';
- show('report','<section class="box tour results"><div class="level">'+phaseNames[stage]+'</div><h1>'+heading+'</h1>'+myResult+others+note+'</section><div class="go">'+buttons+'</div>')
+ show('report','<section class="box tour results"><div class="level">'+phaseNames[stage]+'</div><h1>'+heading+'</h1>'+myResult+(mine?xpResult(cup):'')+others+note+'</section><div class="go">'+buttons+'</div>')
 }
 function matchup(a,b,center='VS'){
  const side=i=>'<div class="side">'+crest(i)+teams[i][0]+'</div>';
- return '<div class="versus">'+side(a)+'<b>'+center+'</b>'+side(b)+'</div>'
+ return gameLabel(a,b)+'<div class="versus">'+side(a)+'<b>'+center+'</b>'+side(b)+'</div>'
 }
 function bracket(n=career.stage){
  if(career.awaitDraw)return roundReport(career);
@@ -173,7 +173,7 @@ function pauseGame(){
  if(screen!=='match'||modal.open)return;
  if(mode==='rise')release();
  pauseDefense();
- dialog('<h2>Jogo pausado</h2><p>Seu progresso fica salvo neste navegador.</p>'+action('CONTINUAR','closeModal()')+alt('VOLTAR AO MENU','closeModal();menu()'))
+ dialog('<h2>Jogo pausado</h2><p>Seu progresso fica salvo neste navegador.</p>'+hapticToggle()+action('CONTINUAR','closeModal()')+alt('VOLTAR AO MENU','closeModal();menu()'))
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&screen==='match'){e.preventDefault();pauseGame()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='match'&&!modal.open)pauseGame()});
@@ -205,6 +205,7 @@ function finishMatch(){
   career=null
  }
  trackMatch(player,other,kicks,score,win,stage===4);
+ matchXP(cup);
  saveGame();
  fx(champ?[523,659,784,1047,784,1047,1319,1568]:win?[530,660,780,1060]:[370,285,200]);
  if(champ)return party(player,other,score,first);

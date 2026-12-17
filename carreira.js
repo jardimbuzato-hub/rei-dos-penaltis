@@ -68,7 +68,7 @@ function profileStats(){
  const fav=Object.keys(profile.clubs).sort((a,b)=>profile.clubs[b]-profile.clubs[a])[0];
  const club=fav==null?'Nenhuma partida concluída':crest(+fav)+teams[fav][0]+' • '+profile.clubs[fav];
  const tile=(value,label)=>`<div><b>${value}</b><span>${label}</span></div>`;
- return `<div class="numbers">
+ return rankPanel()+`<div class="numbers">
  ${tile(games,'Partidas')+tile(profile.win,'Vitórias')+tile(profile.loss,'Derrotas')}
  ${tile(pct(profile.goals,profile.shots),'Conversão')+tile(profile.goals+' / '+profile.shots,'Gols / chutes')+tile(profile.saves,'Defesas')}
  ${tile(profile.longest,'Melhor sequência')+tile(profile.bestRun,'Recorde Invencível')+tile(titleCount(),'Títulos')}
@@ -104,3 +104,56 @@ function showProfile(tab='stats',page=0){
  dialog(`<section class="profile"><h2>Minha carreira</h2><div class="tabs">${nav}</div>${area(page)}${alt('VOLTAR','closeModal()')}</section>`)
 }
 updateBadges(false);
+
+// O histórico já salvo é a fonte única de XP. Rever uma partida não dá pontos.
+const classesCarreira=[
+ [1,'Amador','#8beab7'],[6,'Várzea','#4deab5'],[11,'Jogador de base','#73d2ff'],
+ [21,'Promessa','#77b4ff'],[31,'Craque da bola','#dc9cff'],[41,'Ídolo','#ffabce'],
+ [51,'Lenda','#ff966b'],[66,'Fenômeno','#ffbd49'],[86,'Rei dos Pênaltis','#ffdc47'],[100,'Goat','#fff289']
+];
+const currentXP=()=>profile.win*70+profile.loss*30+profile.goals*5+profile.saves*10+titleCount()*150;
+// 100 XP para passar do primeiro nível. Cada degrau seguinte custa mais 4 XP.
+const neededXP=n=>(n-1)*(100+2*(n-2));
+function careerRank(xp=currentXP()){
+ let n=1;
+ while(n<100&&xp>=neededXP(n+1))n++;
+ let tier=0;
+ while(tier+1<classesCarreira.length&&n>=classesCarreira[tier+1][0])tier++;
+ const [,name,color]=classesCarreira[tier];
+ const progress=n===100?1:(xp-neededXP(n))/(neededXP(n+1)-neededXP(n));
+ return {n,name,color,progress,xp,tier}
+}
+function medal(n,color){
+ const stars=n>=86?3:n>=31?2:1;
+ const crown=n>=86?'<path d="M11 17L9 6L17 11L23 3L29 11L37 6L35 17Z" fill="#ffdf40" stroke="#071129" stroke-width="2"/>':'';
+ return `<svg aria-hidden="true" viewBox="0 0 46 54" class="rankMedal" shape-rendering="crispEdges">
+ <path d="M2 22H44V29H39V35H32L23 48L14 35H7V29H2Z" fill="${color}" stroke="#04102a" stroke-width="2"/>
+ <path d="M10 14H36V36L23 48L10 36Z" fill="#0c1b3f" stroke="${color}" stroke-width="3"/>
+ <path d="M14 18H32V34L23 42L14 34Z" fill="${color}" opacity=".25"/>${crown}
+ ${Array.from({length:stars},(_,j)=>star(23+8*(j-(stars-1)/2),27+(stars===3&&j!==1?4:0),stars===1?.87:.48,color)).join('')}</svg>`
+}
+function rankPanel(){
+ const r=careerRank();
+ const text=r.n===100?'Nível máximo':`${neededXP(r.n+1)-r.xp} XP para o nível ${r.n+1}`;
+ const ranges=classesCarreira.map(([n,name,c],i)=>{
+  const end=(classesCarreira[i+1]?.[0]??101)-1;
+  return `<li ${r.tier===i?'aria-current="step"':''}><i style="background:${c}"></i><b>${n}${n!==end?'–'+end:''}</b><span>${name}</span>${r.tier===i?'◀':''}</li>`
+ }).join('');
+ return `<section class="myRank" style="--spark:${r.color}"><div class="rankLine">${medal(r.n,r.color)}<div><small>NÍVEL ${r.n}</small><strong>${r.name}</strong></div><b>${r.xp.toLocaleString('pt-BR')} XP</b></div>
+ <div class="xpBar"><i style="width:${(100*r.progress).toFixed(2)}%"></i></div><div class="xpNext">${text}</div>
+ <details><summary>Ver níveis e pontuação</summary><p>Ganhe 30 XP por partida, mais 40 por vitória, 5 por gol, 10 por defesa e 150 por título. O histórico salvo também conta.</p><ol>${ranges}</ol></details></section>`
+}
+let lastXP='';
+function matchXP(cup){
+ const r=careerRank(),base=cup.xpStart??r.xp;
+ delete cup.xpStart;
+ cup.xpResult={xp:r.xp,base};
+ lastXP=xpResult(cup);
+ return lastXP
+}
+function xpResult(cup){
+ if(!cup.xpResult)return '';
+ const {xp,base}=cup.xpResult;
+ const r=careerRank(xp),advanced=careerRank(base).n<r.n;
+ return `<div class="xpGain" style="--spark:${r.color}"><b>+${Math.max(0,r.xp-base)} XP</b> ${advanced?'Subiu para o nível':'Nível'} ${r.n} • ${r.name}</div>`
+}

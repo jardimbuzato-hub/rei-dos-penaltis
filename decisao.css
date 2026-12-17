@@ -1,0 +1,46 @@
+/* Carreira e cenas de decisão */
+.levelChip,.rankLine,.xpGain,.myRank li b,.rivalName,#sceneSkip{
+ font:700 16px/1.15 var(--arcade);text-transform:uppercase;letter-spacing:0
+}
+.levelChip{background:#030f2e;color:#ffdc45;border:1px solid #477ec6;padding:.3em .45em;border-radius:5px;font-size:clamp(13px,2svh,18px)}
+.myRank{background:linear-gradient(130deg,#183c79,#091940 72%);border:2px solid #396fb5;text-align:left;border-radius:9px;padding:12px 14px;margin-bottom:14px;box-shadow:inset 0 3px #8edaff28}
+.rankLine{display:flex;align-items:center;gap:10px;font-size:clamp(14px,3.5vw,17px)}
+.rankLine b{margin-left:auto;color:#fcdb55;white-space:nowrap;font-size:.93em}
+.rankLine small{display:block;color:#deecff;font-size:.87em}
+.rankLine strong{display:block;margin-top:4px;color:var(--spark);font-size:1.28em;text-shadow:0 2px #020c32}
+.rankMedal{width:clamp(30px,10vw,48px);flex:none;filter:drop-shadow(0 3px 0 #061738)}
+.xpBar{height:13px;background:#020e29;box-shadow:0 1px 0 #4281b1;margin:10px 0 6px;padding:2px;position:relative}
+.xpBar i{display:block;height:100%;background:var(--spark);box-shadow:inset 0 2px #ffffff9a,inset 0 -2px #09226166}
+.xpBar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent calc(10% - 2px),#020e29 calc(10% - 2px),#020e29 10%)}
+.xpNext,.myRank details{font:600 14px/1.42 system-ui,sans-serif;color:#d9efff}
+.myRank summary{cursor:pointer;color:#87e2ff;padding:10px 0 2px;min-height:32px}
+.myRank details p{font:500 14px/1.4 system-ui,sans-serif;text-align:left;margin:7px 0}
+.myRank ol{margin:10px 0 0;padding:0}
+.myRank li{display:flex;align-items:center;gap:10px;padding:6px}
+.myRank li[aria-current]{background:#040f32;color:var(--spark)}
+.myRank li i{width:8px;height:8px}
+.myRank li b{width:54px;font-size:15px}
+.myRank li span{flex:1}
+.xpGain{display:flex;align-items:center;justify-content:center;gap:10px;width:fit-content;max-width:100%;margin:9px auto 3px;background:#061632eb;color:var(--spark);padding:6px 10px;font-size:clamp(14px,3.8vw,18px);border:1px solid #3e79b8;border-radius:6px}
+.podiumTitle .xpGain{margin:0}
+.xpGain b{color:#ffdd59;white-space:nowrap}
+.rivalName{font-size:clamp(16px,4.4vw,21px);text-align:center;margin:10px auto;color:#ffe156;text-shadow:0 2px #752012}
+.rivalName:before,.rivalName:after{content:"";display:inline-block;width:.48em;height:.48em;background:#ff9540;transform:rotate(45deg);margin:0 .65em .12em}
+#sceneSkip{pointer-events:auto;position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:16px;min-height:44px;padding-inline:15px}
+#sceneSkip[hidden],#board[hidden]{display:none}
+#haptics{margin:12px auto 8px;color:#78eccf}
+@media(max-width:420px){
+ .myRank{padding:10px 8px}
+ .rankLine{gap:6px}
+ .rankLine strong{font-size:1.12em}
+ .rankLine b{font-size:13px}
+ .xpGain{font-size:14px;gap:6px}
+ .home #tools .bubble span{display:none}
+ .rivalName:before,.rivalName:after{margin-inline:.32em}
+}
+@media(max-height:530px) and (orientation: landscape){
+ #sceneSkip{bottom:8px;min-height:36px}
+ .xpGain{font-size:14px;padding:4px 7px;margin:4px auto}
+ .podiumTitle .xpGain{position:absolute;left:2vw;top:30svh;width:17vw;flex-wrap:wrap;gap:4px;font-size:clamp(12px,1.6vw,16px)}
+ .rivalName{margin:3px auto}
+}

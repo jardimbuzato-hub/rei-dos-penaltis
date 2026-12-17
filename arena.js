@@ -7,10 +7,10 @@ function projectStadium(){
  horizon=B-H*.035;arenaWidth=Math.max(W,H*1.01)
 }
 function prepareArena(){
- level=career.stage;
+ level=derby?Math.max(career.stage,3):career.stage;
  const skies=['day','sunset','rain','night','gala'];
  climate=localGame()?['day','night','rain'][career.weather]:
-  gameType==='invencivel'&&career.wins>4?['gala','rain','day','night'][(career.wins-4)%4]:skies[level];
+  gameType==='invencivel'&&career.wins>4?['gala','rain','day','night'][(career.wins-4)%4]:skies[career.stage];
  if(gameType==='copa'&&level===1&&career.bye?.includes(career.player))climate='day';
  projectStadium();
  fans=[sectorColor(career.player),sectorColor(foe)];
@@ -117,7 +117,7 @@ function paintArena(){
   ctx.drawImage(panorama,0,0,1672,672,C-arenaWidth/2,0,arenaWidth,horizon+1);
   ctx.drawImage(panorama,0,672,1672,269,C-arenaWidth/2,horizon,arenaWidth,H-horizon)
  }else{ctx.fillStyle='#163566';ctx.fillRect(0,0,W,B);ctx.fillStyle='#157e38';ctx.fillRect(0,B,W,H-B)}
- const flashCount=6+level*12;
+ const flashCount=6+level*12+(derby||mode==='entry'?42:0);
  for(let i=0;i<flashCount;i++){
   const a=.5+.5*Math.sin(t*4+i*2.83);
   if(a<.973)continue;
@@ -135,6 +135,7 @@ function paintArena(){
   flyFlag(x,y,size,s,t+j*4)
  }
  if(level>=3)terraceShow(t);
+ if(derby||mode==='entry'||mode==='scene'&&titleGame())standParty(t);
  if(level===4){
   for(let i=0;i<84;i++){
    const x=(i*173+Math.cos(i*17+2*t)*16+W)%W,y=(i*91+t*(29+i%30))%horizon;

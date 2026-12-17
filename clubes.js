@@ -21,9 +21,10 @@ const teams=[
  ['Vila Nova','VIL','e01535','ffffff','ab1834','s'],
  ['Vitória','VIT','181623','ec1330','ffffff','h'],
  ['Fragmentado FC','FFC','0a2860','ffce17','ffffff','v'],
- ['Brasil','BRA','ffe12f','008449','1254bc','s']
+ ['Brasil','BRA','ffe12f','008449','1254bc','s'],
+ ['Internacional','INT','ce132c','ffffff','ffda6c','s']
 ];
-const SPECIAL=20, BRAZIL=21;
+const SPECIAL=20, BRAZIL=21, INTER=22;
 const starPath='M0 -10L2.6 -3.5L9.6 -3L4.1 1.5L6 8L0 4.3L-6 8L-4.1 1.5L-9.6 -3L-2.6 -3.5Z';
 const star=(x,y,z,col='#ffd231')=>'<path transform="translate('+x+' '+y+') scale('+z+')" fill="'+col+'" d="'+starPath+'"/>';
 const badgeShapes=[
@@ -39,7 +40,7 @@ function crest(i){
  if(+i===SPECIAL)return lionBadge();
  if(+i===BRAZIL)return brazilBadge();
  let [name,tag,...colors]=teams[i], [a,b,c]=colors.map(k=>'#'+k);
- const uid1='badge'+uid++, shape=badgeShapes[[1,0,2,3,2,2,0,3,4,2,2,0,1,2,5,0,4,3,3,0][i]];
+ const uid1='badge'+uid++, shape=i===INTER?badgeShapes[2]:badgeShapes[[1,0,2,3,2,2,0,3,4,2,2,0,1,2,5,0,4,3,3,0][i]];
  const rect=(x,y,w,h,col)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+col+'"/>';
  const disk=(x,y,r,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
  const txt=(s,y,size,col)=>'<text x="50" y="'+y+'" fill="'+col+'" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="bold" font-size="'+size+'">'+s+'</text>';
@@ -65,6 +66,7 @@ function crest(i){
  case 15:design=lines(b,false,8)+rect(0,0,100,45,a)+txt(tag,39,32,b);break;
  case 17:design='<path fill="white" d="M0 75L75 0H100V21L20 100H0Z"/><path fill="'+c+'" d="M37 24H63L59 41L76 37V63L59 59L63 76H37L41 59L24 63V37L41 41Z"/>';break;
  case 18:design=txt('V',75,72,b)+star(50,22,.72,b);break;
+ case INTER:design=disk(50,50,41,b)+disk(50,50,37,a)+txt('INT',62,35,b)+star(50,26,.7,b);break;
  case 19:design=lines(b,true,10)+rect(0,0,100,34,a)+txt(tag,34,29,c);break;
  }
  return '<svg class="badge" aria-hidden="true" viewBox="-3 -3 106 106"><defs><clipPath id="'+uid1+'"><path d="'+shape+'"/></clipPath></defs><path d="'+shape+'" fill="'+a+'" stroke="#06122c" stroke-width="10"/><path d="'+shape+'" fill="'+a+'" stroke="white" stroke-width="6"/><g clip-path="url(#'+uid1+')">'+design+'<path d="M0 0H100V23L0 73Z" fill="#fff" opacity=".10"/><path d="'+shape+'" fill="none" stroke="'+(a==='#ffffff'?b:a)+'" stroke-width="6"/></g></svg>';

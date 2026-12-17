@@ -7,7 +7,7 @@ function party(team,other=null,score=null,first=false){
  const strip=replay?'★  '+titles[team]+' '+(titles[team]===1?'TÍTULO':'TÍTULOS')+'  ★':teams[team][1]+'  '+score.join(' × ')+'  '+teams[other][1];
  let reward=first?'<div class="unlock">'+lionBadge()+'<div><small>TIME ESPECIAL LIBERADO</small>Fragmentado FC</div></div>':'';
  const next=replay?'':first?action('JOGAR COM O FRAGMENTADO','specialCup()'):action('JOGAR DE NOVO','newCup()');
- show('party','<canvas id="fires" aria-hidden="true"></canvas><div class="podiumTitle"><h2>É CAMPEÃO!</h2><div class="winner">'+crest(team)+'<span>'+teams[team][0]+'</span><b>'+strip+'</b></div></div><canvas id="celebration" width="306" height="132" role="img" aria-label="Jogadores do '+teams[team][0]+' sorrindo e pulando enquanto o capitão ergue a taça"></canvas><section class="partyFooter">'+reward+(!replay?earnedSpin():'')+'<div class="partyButtons">'+next+alt(replay?'VOLTAR AO MENU':'ESCOLHER TIME',replay?'menu()':"selectMode('copa')")+'</div></section>');
+ show('party','<canvas id="fires" aria-hidden="true"></canvas><div class="podiumTitle"><h2>É CAMPEÃO!</h2><div class="winner">'+crest(team)+'<span>'+teams[team][0]+'</span><b>'+strip+'</b></div>'+(!replay?lastXP:'')+'</div><canvas id="celebration" width="306" height="132" role="img" aria-label="Jogadores do '+teams[team][0]+' sorrindo e pulando enquanto o capitão ergue a taça"></canvas><section class="partyFooter">'+reward+(!replay?earnedSpin():'')+'<div class="partyButtons">'+next+alt(replay?'VOLTAR AO MENU':'ESCOLHER TIME',replay?'menu()':"selectMode('copa')")+'</div></section>');
  const canvas=$('celebration'),g=canvas.getContext('2d'),start=performance.now();
  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const colors=['#fff4a0','#ffcc19','#fff','#'+teams[team][2],'#'+teams[team][3]];
@@ -127,7 +127,7 @@ function goldCup(g,x,y,skin,phase){
  g.beginPath();g.moveTo(-13,-32);g.lineTo(-11,-21);g.quadraticCurveTo(-8,-13,0,-13);g.quadraticCurveTo(8,-13,11,-21);g.lineTo(13,-32);g.closePath();g.strokeStyle=edges;g.lineWidth=3;g.stroke();g.fillStyle=grad;g.fill();
  rect(-15,-35,30,5,edges);rect(-14,-34,28,3,gold);rect(-13,-34,24,1,'#ffffc2');
  g.beginPath();for(let i=0;i<10;i++){let theta=i*Math.PI/5,r=i%2?2.4:5.5;g.lineTo(r*Math.sin(theta),-23-r*Math.cos(theta))}g.fillStyle='#b36b07';g.fill();
- for(let s of [-1,1]){
+ if(skin)for(let s of [-1,1]){
   rect(s*10-4,-8,8,9,ink);rect(s*10-3,-7,6,6,skin);rect(s*10-2,-6,4,1,'#ffcf9a')
  }
  let k=Math.round(2+2*Math.sin(phase));rect(-10,-32-k,1,1+2*k,'white');rect(-10-k,-32,1+2*k,1,'white');g.restore()

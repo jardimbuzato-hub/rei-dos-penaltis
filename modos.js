@@ -145,7 +145,9 @@ function startRun(){
 function nextRival(){
  const run=career;
  if(!run.pool.length){
-  run.pool=shuffle(teams.slice(0,SPECIAL).map((_,i)=>i).filter(i=>i!==run.player));
+  const pool=baseClubs.filter(i=>i!==run.player);
+  if(tagOf(run.player)==='GRE')pool.push(INTER);
+  run.pool=shuffle(pool);
   if(run.pool.at(-1)===run.other)run.pool.reverse()
  }
  run.other=run.pool.pop();run.stage=Math.min(run.wins,4);
@@ -168,12 +170,12 @@ function finishQuickGame(cup,win,score){
   // O próximo adversário só será escolhido após a disputa.
   cup.kicks=null;cup.pending=true
  }else career=null;
- trackMatch(player,other,kicks,score,win,false);saveGame();
+ trackMatch(player,other,kicks,score,win,false);matchXP(cup);saveGame();
  fx(local||win?[530,660,780,1060]:[370,285,200]);
  const heading=local?'Jogador '+(win?1:2)+' venceu!':win?'Segue invencível!':'Fim da sequência';
  const detail=local?'':`<div class="runFacts">${winsText(cup.wins)} • ${cup.wins>best?'Novo recorde!':'Recorde '+profile.bestRun}</div>${goatProgress(cup.wins)}`;
  const next=local?action('REVANCHE',`newDuel(${player},${other})`):
   win?action('PRÓXIMO RIVAL','nextRival()'):action('TENTAR DE NOVO','startRun()');
- show('quick',`<section class="box tour quickBox"><div class="level">${modes[gameType][0]}</div><h1>${heading}</h1>${matchup(player,other,score.join(' × '))}${detail}</section>`+next+alt('VOLTAR AO MENU','menu()'))
+ show('quick',`<section class="box tour quickBox"><div class="level">${modes[gameType][0]}</div><h1>${heading}</h1>${matchup(player,other,score.join(' × '))}${lastXP}${detail}</section>`+next+alt('VOLTAR AO MENU','menu()'))
  if(!local&&win&&cup.wins===20&&best<20){prizeId=BRAZIL;revealPrize()}
 }

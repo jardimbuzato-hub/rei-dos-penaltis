@@ -1,6 +1,50 @@
-# Rei dos Pênaltis • Brasil 2027 • v6.1.2
+# Rei dos Pênaltis • Brasil 2027 • v7.0
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Sob pressão • Atualização 7.0
+
+No **Clássico** e no **Invencível**, o adversário lembra até dez chutes e dez escolhas de defesa da campanha. As decisões mais recentes pesam mais. Se você insistir no mesmo canto e na mesma altura, o goleiro aumenta a chance de cobrir a região. Se você mergulhar sempre do mesmo lado, os cobradores tentam o lado oposto com mais frequência. A máquina define a jogada antes de abrir os controles. A memória acompanha as fases, recomeça em uma nova campanha e fica desativada no multiplayer local.
+
+Quando a cobrança pode decidir o jogo, a câmera se aproxima do cobrador enquanto ele posiciona a bola. A música e a torcida diminuem, os batimentos aceleram e a mira ganha velocidade. Há um pulso de vibração no chute em aparelhos compatíveis. A opção de desligar fica na pausa. O jogo respeita a preferência de movimento reduzido do dispositivo.
+
+Na final da copa, os times caminham em duas filas pelo corredor, com a taça entre eles. Ao chegar ao gramado, as torcidas recebem os jogadores com bandeirões, sinalizadores e papel picado. Toque em **Pular** para ir direto à partida.
+
+O jogador respira antes do chute, beija o escudo quando marca e põe as mãos na cabeça quando erra. O goleiro tenta alcançar o rebote na trave e comemora as defesas depois de cair. O último gol do campeão rende um abraço coletivo. O choro só começa depois do placar definitivo e do replay, que pode ser pulado. O vice cai de joelhos. A derrota no Invencível também encerra a sequência com uma reação do eliminado.
+
+### Rivalidades
+
+Quando os rivais se encontram, a partida tem apresentação própria, mais barulho, bandeiras com apelidos, ritmos de bateria dos dois lados e uma provocação extra. O goleiro põe a mão no ouvido para pedir mais barulho à torcida.
+
+| Clássico | Times |
+| --- | --- |
+| Derby Paulista | Palmeiras e Corinthians |
+| Fla-Flu | Flamengo e Fluminense |
+| Gre-Nal | Grêmio e Internacional |
+| Clássico Mineiro | Atlético-MG e Cruzeiro |
+| Majestoso | São Paulo e Corinthians |
+| Clássico dos Milhões | Flamengo e Vasco |
+| Clássico da Saudade | Santos e Palmeiras |
+
+O Internacional participa como convidado entre os adversários do Grêmio no Invencível. Ele tem força neutra e fica fora da roleta e da coleção de 20 clubes.
+
+### Níveis de carreira
+
+Abra **Minha carreira → Resumo → Ver níveis e pontuação** para conferir as faixas. Os resultados já salvos no mesmo endereço e navegador valem para o nível inicial. Cada partida concluída rende 30 XP, com mais 40 pela vitória, 5 por gol marcado, 10 por defesa e 150 por título. O primeiro avanço custa 100 XP. Cada avanço seguinte custa mais 4 XP. O nível de carreira é independente dos desbloqueios da roleta e do desafio da Seleção.
+
+| Nível | Faixa |
+| --- | --- |
+| 1–5 | Amador |
+| 6–10 | Várzea |
+| 11–20 | Jogador de base |
+| 21–30 | Promessa |
+| 31–40 | Craque da bola |
+| 41–50 | Ídolo |
+| 51–65 | Lenda |
+| 66–85 | Fenômeno |
+| 86–99 | Rei dos Pênaltis |
+| 100 | Goat |
+
 
 ## Roleta de clubes
 
@@ -26,7 +70,7 @@ Os clubes ainda bloqueados dentro de uma mesma raridade têm chances iguais. Cad
 
 Os dois times ficam fora da roleta e podem ser escolhidos nos três modos depois de liberados. Ao usar um deles no Clássico, você enfrenta os 20 clubes da Série A. A conquista Rei do Brasileirão continua considerando apenas esses 20 clubes.
 
-O jogo mantém os títulos, as estatísticas e os jogos em andamento do mesmo navegador. Caso uma campanha anterior use um clube agora bloqueado, use **Continuar com** para terminá-la. Na versão 6.1.2, os clubes já liberados continuam disponíveis. Dos giros antigos que sobraram, vale um por título do Clássico, descontados os clubes já sorteados. O saldo mínimo é zero. Cada novo título dá direito a um giro enquanto ainda houver clubes para liberar.
+O jogo mantém os títulos, as estatísticas e os jogos em andamento do mesmo navegador. Caso uma campanha anterior use um clube agora bloqueado, use **Continuar com** para terminá-la. Os clubes já liberados continuam disponíveis. Dos giros antigos que sobraram, vale um por título do Clássico, descontados os clubes já sorteados. O saldo mínimo é zero. Cada novo título dá direito a um giro enquanto ainda houver clubes para liberar.
 
 ## Chute direto e mira no celular
 
@@ -88,7 +132,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 ## Quando quiser usar o GitHub
 
 1. Confirme se está na sua conta do GitHub e escolha um repositório vazio.
-2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
+2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
 3. Para apenas guardar o código, pare aqui. Se quiser colocar o jogo na internet, confira a visibilidade desejada antes de ativar o Pages. O site pode ficar público mesmo quando o repositório é privado.
 4. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**. Selecione `main` e `/ (root)`. Salve em **Save**.
 5. Aguarde a conclusão da publicação. Abra o endereço indicado pelo GitHub Pages e teste uma partida.
@@ -97,13 +141,17 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 
 ## Onde editar
 
+- `pressao.js` controla as rivalidades, a memória do adversário e a pressão nas cobranças decisivas.
+- `entrada.js` desenha o túnel de acesso, as bandeiras e a recepção no campo.
+- `reacoes.js` anima as jogadas e os desfechos da partida.
+- `decisao.css` ajusta os controles das cenas e os indicadores de carreira.
 - `colecao.js` contém as raridades, a tabela da CBF, as chances, a animação e as recompensas.
 - `arcade.css` e a fonte original `arquibancada.woff` dão o visual em pixels à interface.
 - `clubes.js` contém os times, as paletas, os uniformes e os escudos.
 - `jogo.js` controla menus, sorteio, placar, sons e progresso.
 - `modos.js` contém a escolha de modo, o multiplayer e o Invencível.
 - `arena.js` desenha a torcida, o clima e a iluminação.
-- `carreira.js` registra as estatísticas e as conquistas.
+- `carreira.js` registra as estatísticas, as conquistas e os níveis por XP.
 - `provocacoes.js` anima os gestos do goleiro e sincroniza o som das luvas.
 - `campo.js` controla a mira, o cronômetro da defesa, os personagens, a trajetória da bola e o replay.
 - `festa.js` desenha e anima os sete jogadores e a taça após a vitória na final.

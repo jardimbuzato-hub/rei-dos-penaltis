@@ -20,14 +20,20 @@ let decisive=false, replaying=false, woodwork=false, strikeClock=0, beatAt=0;
 const placeTime=1530;
 function startMatch(){
  if(!career||career.awaitDraw||career.pending)return;
- foe=rival();career.kicks??=[[],[]];saveGame();
- if(won(career.kicks)!==-1){finishMatch();return}
+ foe=rival();career.kicks??=[[],[]];career.xpStart??=currentXP();saveGame();
+ derby=rivalry(career.player,foe);tension=false;replaying=false;press=null;gesture=null;
+ clock=elapsed=0;decisive=false;attacking=true;jersey=0;
  show('match',`<header class="scoreboard" id="board"></header>
  <div class="instructions box" role="status" id="hint"></div>
  <div id="handoff" hidden></div>
+ <button id="sceneSkip" class="alt" onclick="skipScene()" hidden>PULAR</button>
  <button id="skip" class="alt" onclick="skipReplay()" hidden>PULAR REPLAY</button>`);
  clearMatchSelection();
- layout();prepareArena();turn();cancelAnimationFrame(loopId);last=performance.now();loopId=requestAnimationFrame(frame)
+ layout();prepareArena();cancelAnimationFrame(loopId);
+ if(won(career.kicks)!==-1)endKick();
+ else if(needsEntrance())openScene('entry');
+ else turn();
+ if(screen==='match'){last=performance.now();loopId=requestAnimationFrame(frame)}
 }
 function board(){
  if(replaying){
@@ -60,20 +66,15 @@ function turn(){
  attacking=career.kicks[0].length===career.kicks[1].length;
  jersey=career.kicks[attacking?0:1].length;hover=null;press=null;clock=0;elapsed=0;phase=Math.random()>.5?0:Math.PI;
  decisive=matchPoint(career.kicks);replaying=false;woodwork=false;beatAt=0;result=null;
- $('skip').hidden=true;$('handoff').hidden=true;
+ $('skip').hidden=true;$('handoff').hidden=true;$('board').hidden=false;
+ setTension(decisive);
  aimX=.5;aimY=.88;
  board();tone(975,.12,.01,.04);
  if(localGame()&&career.dive){
   // Duplas salvas anteriormente guardavam apenas as duas coordenadas.
   [gloveX,gloveY,stayCenter=false]=career.dive;return handoff()
  }
- if(!localGame()&&!attacking){
-  // A máquina escolhe antes do salto do jogador.
-  let x=.07+.86*Math.random(),y=.11+.79*Math.random();
-  if(Math.random()<.13-.016*career.stage-.022*strength(foe))x=x<.5?-.04:1.04;
-  else if(Math.random()<.04)x=x<.5?.016:.984;
-  aiTarget=[x,y]
- }
+ if(!localGame())planTurn();
  if(decisive){
   mode='place';field.style.cursor='default';hint('<b>Vale a partida!</b>','cup')
  }else readyKick()
@@ -183,16 +184,16 @@ function resolveShot(){
 function launch(){
  if(attacking||localGame()){
   shotX=aimX;shotY=aimY;
-  if(!localGame()){gloveX=.13+Math.random()*.74;gloveY=.25+Math.random()*.52}
  }else [shotX,shotY]=aiTarget;
  resolveShot();strikeClock=clock;
+ if(decisive)pulse();
  mode='run';elapsed=0;$('hint').style.visibility='hidden';field.style.cursor='default'
 }
 function record(){
  const goal=result==='goal',good=localGame()?goal:goal===attacking;
  const msg=woodwork?'TRAVE E GOL!':{goal:attacking||localGame()?'GOOOOL!':'GOL DELES!',out:'PRA FORA!',post:'NA TRAVE!',save:!attacking||localGame()?'DEFESAÇA!':'PEGOU!'}[result];
  career.kicks[attacking?0:1].push(goal);delete career.dive;
- trackKick(attacking,result);saveGame();board();
+ rememberChoice();trackKick(attacking,result);saveGame();board();setTension(false);
  hint(msg,null);$('hint').style.color=good?'#6aff97':'#ffcb4a';
  if(woodwork||result==='post'){tone(1440,.36,0,.15);tone(930,.31,.025,.12)}
  crowdReaction(result,localGame()?goal:attacking);mode='result';elapsed=0
@@ -204,8 +205,10 @@ function startReplay(){
 }
 function endKick(){
  replaying=false;$('skip').hidden=true;
- if(won(career.kicks)!==-1){finishMatch();return}
- turn()
+ const winner=won(career.kicks);
+ if(winner<0)return turn();
+ if(titleGame()||winner===1&&!localGame())openScene('scene');
+ else finishMatch()
 }
 function skipReplay(){
  if(replaying&&!modal.open&&screen==='match')endKick()
@@ -251,9 +254,11 @@ field.addEventListener('pointermove',e=>{if(!localGame()&&mode==='defend'&&e.poi
 field.addEventListener('pointerleave',()=>hover=null);
 function advance(dt){
  clock+=dt;elapsed+=dt;
+ if(derby)derbyDrums();
+ if(mode==='entry'||mode==='scene'){advanceScene();return}
  if(['aim','rise','locked','defend'].includes(mode))gloveAudio(dt);
  if(decisive&&!replaying&&clock>=beatAt&&['place','defend','aim','rise','locked'].includes(mode)){
-  heartbeat();beatAt=clock+(mode==='locked'?535:680)
+  pressureBeat()
  }
  if(mode==='place'&&elapsed>=placeTime)readyKick();
  if(mode==='defend'&&!defenseOpen())return;
@@ -271,7 +276,7 @@ function advance(dt){
   if(replaying){mode='result';elapsed=0}
   else record()
  }
- if(mode==='result'&&elapsed>=(replaying?1130:1290)){
+ if(mode==='result'&&elapsed>=(replaying?1030:result==='save'||woodwork?1780:1450)){
   // A pressão é calculada antes da batida. Só o placar fechado autoriza o replay.
   if(!replaying&&won(career.kicks)!==-1)startReplay();
   else endKick()
@@ -394,10 +399,10 @@ function head(front,y,skin,hair,style,q=null){
  if(style===2){px(-8,-15,16,3,'#332322');px(-6,-17,12,4,'#302229');px(-3,-18,6,2,'#312127')}
  p.restore()
 }
-function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null){
- const id=isGK?(attacking?foe:career.player):(attacking?career.player:foe);
+function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null){
+ const id=act?.team??(isGK?(attacking?foe:career.player):(attacking?career.player:foe));
  let [name,abbr,a,b,c,style]=teams[id];a='#'+a;b='#'+b;c='#'+c;
- let styleID=(id+jersey)%4;
+ let styleID=(id+(act?.slot??jersey))%4;
  let skin=['#ec925a','#a95836','#75402d','#f3ad7d'][styleID],hair=['#372036','#20182d','#20182d','#d9963e'][styleID];
  let shorts=a==='#ffffff'?b:b==='#ffffff'?b:'#131932';
  if(id===15)shorts='#ffffff';
@@ -405,18 +410,19 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null){
  if(special)shorts='#081c47';
  let socks=attacking||!isGK?a:b;
  if(id===BRAZIL){shorts=c;socks='#ffffff'}
- if(isGK){a=attacking?'#ff8c11':'#22f4ec';b=attacking?'#ffeb42':'#0a92c1';style='g';socks=a;shorts=ink}
- let idle=rig?.stationary?0:Math.sin(clock*.005)*1.15*(1-move)+(rig?.gesture?.bob||0);
+ if(isGK||act?.goalie){a=attacking?'#ff8c11':'#22f4ec';b=attacking?'#ffeb42':'#0a92c1';style='g';socks=a;shorts=ink}
+ let idle=act||rig?.stationary?0:Math.sin(clock*.005)*1.15*(1-move)+(rig?.gesture?.bob||0);
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  const crouch=placing?.crouch||0;
  let hy=Math.round(4+idle*(1-crouch)+14*crouch),sy=hy-15+Math.round(4*crouch);
+ if(act){hy=4+Math.round(act.hip||0);sy=hy-15-Math.round(act.chest||0)}
  let stride=Math.sin(move*7)*Math.sin(move*3.14159);
  for(let s of [-1,1]){
-  const leg=rig?.parts[s===-1?0:1];
-  const kneeX=isGK?leg.kx:s*(6+stride*2+crouch*5)+follow*3;
-  const kneeY=isGK?leg.ky:hy+12-Math.max(0,s*stride)*6-(s===1?follow*9+crouch*11:crouch*3);
-  const footX=isGK?leg.fx:s*(8-stride*2+crouch*4)+follow*(s===1?11:0);
-  const footY=isGK?leg.fy:29-Math.max(0,stride*s)*12-(s===1?follow*19:0);
+  const leg=(rig?.parts??act?.legs)?.[s===-1?0:1];
+  const kneeX=leg?leg.kx:s*(6+stride*2+crouch*5)+follow*3;
+  const kneeY=leg?leg.ky:hy+12-Math.max(0,s*stride)*6-(s===1?follow*9+crouch*11:crouch*3);
+  const footX=leg?leg.fx:s*(8-stride*2+crouch*4)+follow*(s===1?11:0);
+  const footY=leg?leg.fy:29-Math.max(0,stride*s)*12-(s===1?follow*19:0);
   limb(s*4,hy,kneeX,kneeY,6,skin);limb(kneeX,kneeY,footX,footY,5,socks);
   px(kneeX-3,kneeY,6,2,isGK?ink:b);if(special)px(kneeX-3,kneeY+4,6,1,b);px(kneeX-2,kneeY+2,5,1,'#fff7');
   poly([footX-3,footY-2,footX+3,footY-2,footX+3+s*3,footY+1,footX+3+s*3,footY+3,footX-3+s*2,footY+3,footX-3,footY+2],ink,2);
@@ -425,11 +431,11 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null){
  }
  px(-8,hy-2,16,7,shorts);px(-8,hy,16,2,'#06072944');
  for(let s of [-1,1]){
-  const arm=rig?.parts[s===-1?0:1];
-  const ax=s*8,ay=sy+2,elbowX=isGK?arm.ex:s*(13+follow*3);
-  const elbowY=isGK?arm.ey:ay+9-stride*s*3-follow*6;
-  const wristX=isGK?arm.wx:placing&&s===1?placing.x:s*(12+stride*s*2+follow*11);
-  const wristY=isGK?arm.wy:placing&&s===1?placing.y:elbowY+7-follow*6;
+  const arm=(rig?.parts??act?.arms)?.[s===-1?0:1];
+  const ax=s*8,ay=sy+2,elbowX=arm?arm.ex:s*(13+follow*3);
+  const elbowY=arm?arm.ey:ay+9-stride*s*3-follow*6;
+  const wristX=arm?arm.wx:placing&&s===1?placing.x:s*(12+stride*s*2+follow*11);
+  const wristY=arm?arm.wy:placing&&s===1?placing.y:elbowY+7-follow*6;
   limb(ax,ay,elbowX,elbowY,6,a);
   limb(elbowX,elbowY,wristX,wristY,4.5,isGK?a:skin);
   if(isGK){
@@ -449,10 +455,12 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null){
   px(-9,hy+1,1,6,b);px(8,hy+1,1,6,b);
   for(let s of [-1,1])px(s*7-2,sy-1,4,1,'white')
  }
- const n=isGK?'1':String((special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]);
- kitNumber(n,hy-2,id,isGK);
- head(isGK,sy-4+crouch*5,skin,hair,styleID,rig?.gesture);
+ const n=act?.number??(isGK?'1':String((special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]));
+ kitNumber(n,hy-2,id,isGK||act?.goalie);
+ const neck=sy-4+crouch*5+Math.round(act?.nod||0);
+ head(isGK||act?.front,neck,skin,hair,styleID,rig?.gesture);
  if(isGK)keeperDetails(rig,a);
+ if(act||rig?.cheer)detailsPlayer(act??{face:'joy'},skin,neck,sy,a,b);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size/67,size/67);ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-56,-56);ctx.restore()
 }
 // Posições das articulações no espaço do sprite (67 unidades de altura).
@@ -530,7 +538,9 @@ function keeperPose(flight,ms){
  return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch,clearance}
 }
 function goalie(flight){
- const {x,y,size,rig,stretch,clearance}=keeperPose(flight,mode==='result'?elapsed:0);
+ const pose=keeperPose(flight,mode==='result'?elapsed:0);
+ if(mode==='result')keeperReaction(pose,elapsed);
+ const {x,y,size,rig,stretch,clearance}=pose;
  const spread=Math.abs(Math.sin(rig.angle)),lift=clamp(clearance/45);
  oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
  athlete(true,x,y,size,rig.angle,stretch,0,rig)
@@ -681,6 +691,14 @@ function placeBall(){
  if(!release)oval(bx,by-R*.85,unit*2.6,unit*1.8,'#ffbd8f')
 }
 function draw(){
+ if(mode==='entry')return drawEntrance();
+ if(mode==='scene')return drawDecision();
+ ctx.save();
+ const z=cameraMove();
+ if(z){ctx.translate(C,spot);ctx.scale(1+z,1+z);ctx.translate(-C,-spot)}
+ drawField();ctx.restore();vignette()
+}
+function drawField(){
  stadium();net();
  let moving=mode==='run'||mode==='fly'||mode==='result',flight=mode==='result'?1:mode==='fly'?clamp(elapsed/435):0;
  let approach=mode==='run'?clamp(elapsed/410):moving?1:0;
@@ -693,8 +711,13 @@ function draw(){
  }
  let h=Math.min(H*.272,G*.408),sX=C-mix(G*.235,h*.214,approach),sY=spot+R*1.75-approach*R*.7;
  let swing=clamp(flight*5)*(1-clamp((flight-.3)*1.7));
- oval(sX,sY,h*.285,h*.042,'#06222b6b');
- athlete(false,sX,sY-h*.47-h*.035*Math.abs(Math.sin(approach*Math.PI*2)),h*.95,-.075+Math.sin(approach*6)*.04-swing*.17,approach,swing);
+ const reacting=mode==='result'&&elapsed>=185;
+ if(reacting)shotReaction(sX,sY,h*.95);
+ else{
+  oval(sX,sY,h*.285,h*.042,'#06222b6b');
+  const breath=!moving?deepBreath():mode==='run'&&approach<.4?{chest:2*Math.sin(approach*Math.PI/.4),nod:-1}:null;
+  athlete(false,sX,sY-h*.47-h*.035*Math.abs(Math.sin(approach*Math.PI*2)),h*.95,-.075+Math.sin(approach*6)*.04-swing*.17,approach,swing,null,null,breath)
+ }
  let x=C,y=spot,r=R,ground=spot+R;
  if(moving){
   x=mix(C,L+shotX*G,flight);ground=mix(ground,B,flight);

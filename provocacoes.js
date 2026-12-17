@@ -13,7 +13,8 @@ function chooseGesture(){
    [bag[0],bag[last]]=[bag[last],bag[0]]
   }
  }
- const kind=bag.pop();
+ // Nos clássicos, a provocação de pedir mais barulho abre a disputa.
+ const kind=derby&&(jersey===0||jersey%3===2)?'ouvido':bag.pop();
  lastGestures[key]=kind;
  // Direção cênica independente da escolha da defesa, inclusive no jogo em dupla.
  gesture={kind,dir:Math.random()<.5?-1:1,start:clock}
@@ -47,11 +48,14 @@ function gesturePose(){
  const {kind,dir,start}=gesture;
  const run=mode==='run';
  const t=(run?strikeClock:clock)-start;
- const duration={chamar:1570,apontar:1510,luvas:1270,pulinhos:1180,sorriso:1530,danca:1900}[kind];
+ const duration={chamar:1570,apontar:1510,luvas:1270,pulinhos:1180,sorriso:1530,danca:1900,ouvido:1840}[kind];
  const fade=easeKeeper(t/185)*easeKeeper((duration-t)/260)*(run?1-easeKeeper(elapsed/240):1);
  if(fade<=0)return null;
  const pose={kind,dir,t,fade,shift:0,lift:0,bend:0,tilt:0,grin:0,bob:0,flash:0};
- if(kind==='chamar'){
+ if(kind==='ouvido'){
+  pose.beat=Math.sin(t*.012);
+  pose.shift=dir*4;pose.tilt=dir*.24;pose.bend=.33;pose.grin=1;pose.bob=pose.beat*1.3
+ }else if(kind==='chamar'){
   pose.curl=(1-Math.cos((t-170)*Math.PI*2/460))*.5;
   pose.bend=.15*pose.curl;pose.tilt=-dir*.085;pose.shift=dir*1.1
  }else if(kind==='apontar'){
@@ -92,7 +96,10 @@ function animateGesture(rig,q){
   }
   // Os pés de apoio ficam sobre a linha mesmo quando o tronco balança.
   a.fx-=q.shift;a.kx-=q.shift*.45;
-  if(kind==='chamar'){
+  if(kind==='ouvido'){
+   if(lead){arm(22,-11,14,-20);a.front=true}
+   else arm(19,-8,24,-15-6*q.beat)
+  }else if(kind==='chamar'){
    if(lead){
     arm(18,-7,22-6*q.curl,-17-5*q.curl);
     if(fade>.56)a.curl=q.curl
@@ -147,6 +154,11 @@ function keeperDetails(rig,gloveColor){
   for(const s of [-1,1]){
    px(s*8-1,-16,2,3,yellow);px(s*10-1,-18,2,2,'#fff');
    px(s*7-1,-2,2,3,yellow);px(s*9-1,1,2,2,'#fff')
+  }
+ }else if(q.kind==='ouvido'){
+  for(let j=0;j<3;j++){
+   const x=q.dir*(23+j*3),y=-23+j*6;
+   px(x,y,4,2,yellow);px(x+q.dir*4,y-1,2,2,'#fff')
   }
  }else if(q.kind==='sorriso'&&q.t>=450&&q.t<1090){
   const x=q.dir*15,y=-24;

@@ -26,7 +26,7 @@ const albums=starters.map(tag=>baseClubs.find(i=>tagOf(i)===tag)).concat(
  ...tiers.map(key=>baseClubs.filter(i=>tier(i)===key).sort((a,b)=>rankOf(b)-rankOf(a))));
 const teamOrder=[...albums,SPECIAL,BRAZIL];
 function playable(i){
- if(!Number.isInteger(i)||!teams[i])return false;
+ if(!Number.isInteger(i)||!teams[i]||i===INTER)return false;
  if(i===SPECIAL)return unlocked();
  if(i===BRAZIL)return profile.bestRun>=20;
  return tier(i)==='starter'||profile.draws.includes(i)
