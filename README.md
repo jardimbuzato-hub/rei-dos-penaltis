@@ -1,6 +1,17 @@
-# Rei dos Pênaltis • Brasil 2027 • v7.1
+# Rei dos Pênaltis • Brasil 2027 • v7.2
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Goleiros • Atualização 7.2
+
+Os goleiros dos dois times ganharam dez reações depois das cobranças. O movimento começa quando o goleiro já recuperou o equilíbrio.
+
+- **Defesa** — pula com o punho erguido, bate duas vezes no peito, faz sinal de “aqui não” com o dedo, mostra os músculos ou aplaude a torcida acima da cabeça.
+- **Gol sofrido** — põe as mãos na cabeça, se ajoelha e dá um soco no gramado, abre os braços indignado, cobre o rosto com as luvas ou se vira para olhar a bola na rede.
+
+O jogo intercala cobranças com e sem gestos especiais. Cada grupo de cinco segue uma ordem embaralhada e só recomeça depois que todos os gestos do grupo aparecerem. O último gesto de uma sequência nunca abre a próxima. O replay da cobrança que decide a partida reproduz a mesma reação. O choro continua reservado para a eliminação confirmada.
+
+Bolas para fora e chutes que voltam na trave não acionam os dez gestos do goleiro. Se a bola bater na trave e entrar, vale a reação de gol sofrido.
 
 ## Comemorações e reações • Atualização 7.1
 
@@ -140,7 +151,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 ## Quando quiser usar o GitHub
 
 1. Confirme se está na sua conta do GitHub e escolha um repositório vazio.
-2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
+2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `goleiro.js`, `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
 3. Para apenas guardar o código, pare aqui. Se quiser colocar o jogo na internet, confira a visibilidade desejada antes de ativar o Pages. O site pode ficar público mesmo quando o repositório é privado.
 4. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**. Selecione `main` e `/ (root)`. Salve em **Save**.
 5. Aguarde a conclusão da publicação. Abra o endereço indicado pelo GitHub Pages e teste uma partida.
@@ -152,7 +163,8 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 - `title.svg` contém o logo em pixel art, a coroa e as letras baseadas na grade da fonte Arquibancada. A faixa da temporada fica em `modos.js` e `arcade.css`.
 - `pressao.js` controla as rivalidades, a memória do adversário e a pressão nas cobranças decisivas.
 - `entrada.js` desenha o túnel de acesso, as bandeiras e a recepção no campo.
-- `cobrador.js` controla o sorteio e os movimentos do jogador depois da cobrança.
+- `cobrador.js` sorteia as reações e anima o cobrador.
+- `goleiro.js` anima o goleiro depois de uma defesa ou de um gol sofrido.
 - `reacoes.js` anima as jogadas e os desfechos da partida.
 - `decisao.css` ajusta os controles das cenas e os indicadores de carreira.
 - `colecao.js` contém as raridades, a tabela da CBF, as chances, a animação e as recompensas.

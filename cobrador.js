@@ -3,37 +3,48 @@ const repertorio={
  gol:['pulo','bracos','torcida','marra','ouvido','aviao','deslize','samba','soco','coracao'],
  erro:['cabeca','rosto','cintura','incredulo','grama','curvado']
 };
-let reacao=null;
+// A cobrança tem uma única decisão de mostrar ou pular os gestos.
+// As quatro filas são independentes e ficam salvas junto com a sequência.
+let reacao=null,reacaoGoleiro=null;
 const inicioDoGesto=185;
+const tempoDoGestoGoleiro=850;
 function tempoDeResultado(){
+ // Dá ao goleiro a mesma janela de reação depois de saltos altos ou baixos.
+ if(reacaoGoleiro)return reacaoGoleiro.inicio+tempoDoGestoGoleiro;
  if(replaying)return 1030;
- // Nos lances diretos, o goleiro ainda completa a queda e fica de pé.
  if(!reacao)return 1180;
  return result==='save'||woodwork?1780:1450
 }
-
-function sortearReacao(gol){
- if(reducedMotion)return null;
- // Contador positivo para gestos seguidos, negativo para lances sem gesto.
+function proximoGesto(memoria,tipo,opcoes){
+ const fila=memoria[tipo]??={restantes:[],ultimo:null};
+ if(!fila.restantes.length){
+  const lista=shuffle(opcoes.slice());
+  if(lista[0]===fila.ultimo)[lista[0],lista[1]]=[lista[1],lista[0]];
+  fila.restantes=lista
+ }
+ return fila.ultimo=fila.restantes.shift()
+}
+function sortearReacoes(resultado){
+ if(reducedMotion)return [null,null];
  const memoria=get('reacoes71',{serie:0});
- const n=memoria.serie;
+ const n=memoria.serie,gol=resultado==='goal';
  const animar=n<=-2||(n<2&&Math.random()<(gol ? .55 : .40));
  memoria.serie=animar?Math.max(n,0)+1:Math.min(n,0)-1;
- let gesto=null;
+ let cobrador=null,goleiro=null;
  if(animar){
   const tipo=gol?'gol':'erro';
-  const fila=memoria[tipo]??={restantes:[],ultimo:null};
-  if(!fila.restantes.length){
-   const lista=shuffle(repertorio[tipo].slice());
-   // A última da rodada anterior também não pode abrir a próxima.
-   if(lista[0]===fila.ultimo)[lista[0],lista[1]]=[lista[1],lista[0]];
-   fila.restantes=lista
+  cobrador=proximoGesto(memoria,tipo,repertorio[tipo]);
+  const opcoes=repertorioGoleiro[resultado];
+  if(opcoes){
+   const nome=proximoGesto(memoria,resultado,opcoes);
+   const inicio=Math.max(780,keeperPose(1,0).recuperadoEm,woodwork?960:0);
+   goleiro={nome,inicio}
   }
-  gesto=fila.ultimo=fila.restantes.shift()
  }
  put('reacoes71',memoria);
- return gesto
+ return [cobrador,goleiro]
 }
+
 
 // Coordenadas locais dos jogadores. O gesto parte do fim da passada de chute.
 // Todos os tempos vêm do lance gravado, inclusive no replay a 0,4×.

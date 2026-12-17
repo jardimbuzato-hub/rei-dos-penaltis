@@ -50,7 +50,7 @@ function detailsPlayer(act,skin,y,sy){
   px(arm.wx-3,arm.wy-3,6,6,ink);px(arm.wx-2,arm.wy-2,4,4,skin);
   px(arm.wx-2,arm.wy-2,3,1,'#ffd7a578')
  }
- detalhesDoGesto(act,skin);
+ if(act.arms)detalhesDoGesto(act,skin);
  if(act.kitGloves)for(const arm of act.arms)paintGlove(arm)
 }
 function figure(x,ground,h,act,angle=0,jump=0){
@@ -75,7 +75,11 @@ function walkingPlayer(team,slot,phase,front=false,run=false){
   })}
 }
 function keeperReaction(pose,ms){
- if(stayCenter&&result!=='save')return;
+ if(reacaoGoleiro&&ms>=reacaoGoleiro.inicio){
+  animarGoleiro(pose,reacaoGoleiro.nome,(ms-reacaoGoleiro.inicio)/tempoDoGestoGoleiro);
+  return
+ }
+ if(stayCenter)return;
  const {rig,size}=pose;
  const unit=size/67;
  if(woodwork||result==='post'){
@@ -90,17 +94,6 @@ function keeperReaction(pose,ms){
   hand.ex=mix(hand.ex,ex*.68,lunge);hand.ey=mix(hand.ey,ey*.68-3,lunge);
   hand.wx=mix(hand.wx,ex,lunge);hand.wy=mix(hand.wy,ey,lunge);
   pose.x+=lateral*unit*6*lunge;
- }else if(reacao&&result==='save'&&ms>985){
-  const t=ms-985,q=easeKeeper(t/250),kick=clamp((t-175)/405);
-  const air=4*kick*(1-kick);
-  rig.cheer=q>.4;
-  for(const [j,a] of rig.parts.entries()){
-   const s=j===0?-1:1,h=Math.sin(2*Math.PI*t/455+s)*3;
-   a.ex=mix(a.ex,s*17,q);a.ey=mix(a.ey,-17+h,q);
-   a.wx=mix(a.wx,s*17,q);a.wy=mix(a.wy,-30+h,q);
-   a.fx+=s*air*2;a.fy-=air*4
-  }
-  pose.y-=air*unit*6;pose.clearance+=air*6
  }
 }
 

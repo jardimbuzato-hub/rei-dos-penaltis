@@ -61,7 +61,7 @@ function hint(label,ico='mouse'){
  h.innerHTML=(ico?icon(ico):'')+'<span>'+label+'</span>';h.style.visibility='';h.style.color='';h.hidden=false
 }
 function turn(){
- gesture=null;reacao=null;
+ gesture=null;reacao=null;reacaoGoleiro=null;
  stayCenter=false;defenseLeft=0;defenseUntil=null;
  attacking=career.kicks[0].length===career.kicks[1].length;
  jersey=career.kicks[attacking?0:1].length;hover=null;press=null;clock=0;elapsed=0;phase=Math.random()>.5?0:Math.PI;
@@ -193,7 +193,7 @@ function record(){
  const goal=result==='goal',good=localGame()?goal:goal===attacking;
  const msg=woodwork?'TRAVE E GOL!':{goal:attacking||localGame()?'GOOOOL!':'GOL DELES!',out:'PRA FORA!',post:'NA TRAVE!',save:!attacking||localGame()?'DEFESAÇA!':'PEGOU!'}[result];
  career.kicks[attacking?0:1].push(goal);delete career.dive;
- reacao=sortearReacao(goal);
+ [reacao,reacaoGoleiro]=sortearReacoes(result);
  rememberChoice();trackKick(attacking,result);saveGame();board();setTension(false);
  hint(msg,null);$('hint').style.color=good?'#6aff97':'#ffcb4a';
  if(woodwork||result==='post'){tone(1440,.36,0,.15);tone(930,.31,.025,.12)}
@@ -449,7 +449,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null)
  if(style==='h'||style==='b'){px(-9,sy+3,18,4,b);px(-8,sy+(style==='h'?11:7),16,4,style==='b'?c:b)}
  if(style==='v'){for(let k=-1;k<=1;k++){px(k*7-2,sy,4,16,b);if(c==='#ffffff'&&!special)px(k*7+2,sy,1,15,c)}}
  if(style==='d')poly([-8,sy,-4,sy-1,9,hy-3,8,hy+1,5,hy+1,-9,sy+4],b);
- if(isGK){px(-8,sy+3,16,3,b);px(-7,sy+7,14,2,b);px(4,sy+2,3,4,'#'+teams[id][2])}
+ if(isGK&&!act?.costas){px(-8,sy+3,16,3,b);px(-7,sy+7,14,2,b);px(4,sy+2,3,4,'#'+teams[id][2])}
  px(-8,hy-2,16,3,'#01173b47');px(6,sy+1,2,13,'#02154647');px(-8,sy+1,2,12,'#ffffff42');
  px(-4,sy-2,8,3,special?'white':b);
  if(special){
@@ -460,11 +460,14 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null)
  kitNumber(n,hy-2,id,isGK||act?.goalie);
  const neck=sy-4+crouch*5+Math.round(act?.nod||0);
  if(act?.cabeca){p.save();p.translate(Math.round(act.cabeca),0)}
- head(isGK||act?.front,neck,skin,hair,styleID,rig?.gesture??act?.look);
+ head(isGK ? !act?.costas : act?.front,neck,skin,hair,styleID,rig?.gesture??act?.look);
  if(act?.cabeca)p.restore();
- if(isGK)keeperDetails(rig,a);
- if(act||rig?.cheer)detailsPlayer(act??{face:'joy'},skin,neck,sy);
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size/67,size/67);ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-56,-56);ctx.restore()
+ if(act)detailsPlayer(act,skin,neck,sy);
+ if(isGK){
+  if(rig.reacao)detalhesGoleiro(rig,a);
+  else keeperDetails(rig,a)
+ }
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale((act?.largura??1)*size/67,size/67);ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-56,-56);ctx.restore()
 }
 // Posições das articulações no espaço do sprite (67 unidades de altura).
 // A projeção da chuteira, do joelho ou do braço mais baixo define o apoio.
@@ -492,7 +495,7 @@ function keeperPose(flight,ms){
  if(stayCenter&&(mode==='run'||mode==='fly'||mode==='result')){
   const rig=keeperRig(0,0,0,0,0,0);
   rig.stationary=true;
-  return {x:C,y:B-rig.support*unit,size,rig,stretch:0,clearance:0}
+  return {x:C,y:B-rig.support*unit,size,rig,stretch:0,clearance:0,recuperadoEm:0}
  }
  const idle=C+Math.sin(clock*.0033)*G*.022;
  if(!flight){
@@ -523,7 +526,8 @@ function keeperPose(flight,ms){
  const duration=clamp(140+4.9*drop,120,435);
  const fall=clamp(ms/duration),landed=Math.max(0,ms-duration);
  const slide=clamp(ms/(duration+185));
- const recover=easeKeeper((landed-160)/515);
+ const noChao=160,levantar=515;
+ const recover=easeKeeper((landed-noChao)/levantar);
  const impact=Math.sin(Math.PI*clamp(landed/180));
  const bend=clamp(low*flight*(1-fall)+impact*.54+Math.sin(Math.PI*recover)*.83);
  const turn=mix(rotation*easeKeeper(flight),dir*side*Math.PI/2,fall);
@@ -538,7 +542,7 @@ function keeperPose(flight,ms){
   elevation=contact-(contact-end)*fall*fall;
  }
  const clearance=fall===1?0:Math.max(0,elevation-rig.support);
- return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch,clearance}
+ return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch,clearance,recuperadoEm:duration+noChao+levantar}
 }
 function goalie(flight){
  const pose=keeperPose(flight,mode==='result'?elapsed:0);
@@ -546,7 +550,7 @@ function goalie(flight){
  const {x,y,size,rig,stretch,clearance}=pose;
  const spread=Math.abs(Math.sin(rig.angle)),lift=clamp(clearance/45);
  oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
- athlete(true,x,y,size,rig.angle,stretch,0,rig)
+ athlete(true,x,y,size,rig.angle,stretch,0,rig,null,rig.reacao)
 }
 function football(x,y,r,spin){
  ctx.save();ctx.translate(x,y);ctx.rotate(spin);ctx.scale(r,r);
