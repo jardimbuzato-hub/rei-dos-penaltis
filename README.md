@@ -1,6 +1,14 @@
-# Rei dos Pênaltis • Brasil 2027 • v7.0.1
+# Rei dos Pênaltis • Brasil 2027 • v7.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Comemorações e reações • Atualização 7.1
+
+O cobrador pode pular de alegria, erguer os braços, chamar a torcida, cruzar os braços com marra, pôr a mão na orelha de frente para o goleiro, fazer um aviãozinho, deslizar de joelhos, dançar samba, dar um soco no ar ou formar um coração com as mãos. Essas dez opções substituem o beijo no escudo.
+
+Após uma defesa, uma bola para fora ou uma batida na trave que não entra, o jogador pode levar as mãos à cabeça, cobrir o rosto, balançar a cabeça com as mãos na cintura, abrir os braços sem acreditar, chutar a grama ou se curvar com as mãos nos joelhos.
+
+Em cerca de metade das cobranças, a disputa segue direto depois do resultado. No máximo duas cobranças seguidas recebem gestos especiais. As comemorações e os gestos de frustração seguem duas listas embaralhadas. Cada lista se esgota antes de recomeçar, e o último gesto de uma rodada nunca abre a seguinte. A ordem fica salva neste navegador quando o armazenamento está disponível. O replay reproduz a escolha original. Com a preferência de movimento reduzido ativa, o jogo pula esses gestos.
 
 ## Sob pressão • Atualização 7.0
 
@@ -10,7 +18,7 @@ Quando a cobrança pode decidir o jogo, a câmera se aproxima do cobrador enquan
 
 Na final da copa, os times caminham em duas filas pelo corredor, com a taça entre eles. Ao chegar ao gramado, as torcidas recebem os jogadores com bandeirões, sinalizadores e papel picado. Toque em **Pular** para ir direto à partida.
 
-O jogador respira antes do chute, beija o escudo quando marca e põe as mãos na cabeça quando erra. O goleiro tenta alcançar o rebote na trave e comemora as defesas depois de cair. O último gol do campeão rende um abraço coletivo. O choro só começa depois do placar definitivo e do replay, que pode ser pulado. O vice cai de joelhos. A derrota no Invencível também encerra a sequência com uma reação do eliminado.
+O jogador respira antes do chute. O goleiro tenta alcançar o rebote na trave e pode comemorar a defesa depois de voltar ao chão. O último gol do campeão rende um abraço coletivo. O choro só começa depois do placar definitivo e do replay, que pode ser pulado. O vice cai de joelhos. A derrota no Invencível também encerra a sequência com uma reação do eliminado.
 
 ### Rivalidades
 
@@ -132,7 +140,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 ## Quando quiser usar o GitHub
 
 1. Confirme se está na sua conta do GitHub e escolha um repositório vazio.
-2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
+2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
 3. Para apenas guardar o código, pare aqui. Se quiser colocar o jogo na internet, confira a visibilidade desejada antes de ativar o Pages. O site pode ficar público mesmo quando o repositório é privado.
 4. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**. Selecione `main` e `/ (root)`. Salve em **Save**.
 5. Aguarde a conclusão da publicação. Abra o endereço indicado pelo GitHub Pages e teste uma partida.
@@ -144,6 +152,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 - `title.svg` contém o logo em pixel art, a coroa e as letras baseadas na grade da fonte Arquibancada. A faixa da temporada fica em `modos.js` e `arcade.css`.
 - `pressao.js` controla as rivalidades, a memória do adversário e a pressão nas cobranças decisivas.
 - `entrada.js` desenha o túnel de acesso, as bandeiras e a recepção no campo.
+- `cobrador.js` controla o sorteio e os movimentos do jogador depois da cobrança.
 - `reacoes.js` anima as jogadas e os desfechos da partida.
 - `decisao.css` ajusta os controles das cenas e os indicadores de carreira.
 - `colecao.js` contém as raridades, a tabela da CBF, as chances, a animação e as recompensas.

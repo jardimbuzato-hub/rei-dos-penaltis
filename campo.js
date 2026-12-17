@@ -61,7 +61,7 @@ function hint(label,ico='mouse'){
  h.innerHTML=(ico?icon(ico):'')+'<span>'+label+'</span>';h.style.visibility='';h.style.color='';h.hidden=false
 }
 function turn(){
- gesture=null;
+ gesture=null;reacao=null;
  stayCenter=false;defenseLeft=0;defenseUntil=null;
  attacking=career.kicks[0].length===career.kicks[1].length;
  jersey=career.kicks[attacking?0:1].length;hover=null;press=null;clock=0;elapsed=0;phase=Math.random()>.5?0:Math.PI;
@@ -193,6 +193,7 @@ function record(){
  const goal=result==='goal',good=localGame()?goal:goal===attacking;
  const msg=woodwork?'TRAVE E GOL!':{goal:attacking||localGame()?'GOOOOL!':'GOL DELES!',out:'PRA FORA!',post:'NA TRAVE!',save:!attacking||localGame()?'DEFESAÇA!':'PEGOU!'}[result];
  career.kicks[attacking?0:1].push(goal);delete career.dive;
+ reacao=sortearReacao(goal);
  rememberChoice();trackKick(attacking,result);saveGame();board();setTension(false);
  hint(msg,null);$('hint').style.color=good?'#6aff97':'#ffcb4a';
  if(woodwork||result==='post'){tone(1440,.36,0,.15);tone(930,.31,.025,.12)}
@@ -276,7 +277,7 @@ function advance(dt){
   if(replaying){mode='result';elapsed=0}
   else record()
  }
- if(mode==='result'&&elapsed>=(replaying?1030:result==='save'||woodwork?1780:1450)){
+ if(mode==='result'&&elapsed>=tempoDeResultado()){
   // A pressão é calculada antes da batida. Só o placar fechado autoriza o replay.
   if(!replaying&&won(career.kicks)!==-1)startReplay();
   else endKick()
@@ -458,9 +459,11 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null)
  const n=act?.number??(isGK?'1':String((special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]));
  kitNumber(n,hy-2,id,isGK||act?.goalie);
  const neck=sy-4+crouch*5+Math.round(act?.nod||0);
- head(isGK||act?.front,neck,skin,hair,styleID,rig?.gesture);
+ if(act?.cabeca){p.save();p.translate(Math.round(act.cabeca),0)}
+ head(isGK||act?.front,neck,skin,hair,styleID,rig?.gesture??act?.look);
+ if(act?.cabeca)p.restore();
  if(isGK)keeperDetails(rig,a);
- if(act||rig?.cheer)detailsPlayer(act??{face:'joy'},skin,neck,sy,a,b);
+ if(act||rig?.cheer)detailsPlayer(act??{face:'joy'},skin,neck,sy);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size/67,size/67);ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-56,-56);ctx.restore()
 }
 // Posições das articulações no espaço do sprite (67 unidades de altura).
@@ -711,9 +714,8 @@ function drawField(){
  }
  let h=Math.min(H*.272,G*.408),sX=C-mix(G*.235,h*.214,approach),sY=spot+R*1.75-approach*R*.7;
  let swing=clamp(flight*5)*(1-clamp((flight-.3)*1.7));
- const reacting=mode==='result'&&elapsed>=185;
- if(reacting)shotReaction(sX,sY,h*.95);
- else{
+ const reacting=mode==='result'&&reacao&&elapsed>=inicioDoGesto;
+ if(!reacting){
   oval(sX,sY,h*.285,h*.042,'#06222b6b');
   const breath=!moving?deepBreath():mode==='run'&&approach<.4?{chest:2*Math.sin(approach*Math.PI/.4),nod:-1}:null;
   athlete(false,sX,sY-h*.47-h*.035*Math.abs(Math.sin(approach*Math.PI*2)),h*.95,-.075+Math.sin(approach*6)*.04-swing*.17,approach,swing,null,null,breath)
@@ -743,6 +745,8 @@ function drawField(){
  oval(x,ground,r*.93,r*.21,'#031e3659');
  if(mode==='fly')line(x+(C-x)*.14,y+(spot-y)*.14,x,y,'#ffffff77',r*.93);
  football(x,y,r,flight*8+after*4+.23);
+ // O rebote fica atrás do cobrador, inclusive em celulares deitados.
+ if(reacting)shotReaction(sX,sY,h*.95);
  weatherOverlay();
  if(mode==='defend')drawDefenseTimer();
  if(['aim','rise','locked'].includes(mode))aimGuide();

@@ -7,7 +7,7 @@ function deepBreath(){
  const h=reducedMotion?0:inhale*(decisive?3:2.1);
  return {chest:h,nod:-h*.47,arms:bothSides(s=>armPose(s,13+h,-1-h,12+h*.7,6-h))}
 }
-function detailsPlayer(act,skin,y,sy,a,b){
+function detailsPlayer(act,skin,y,sy){
  const {face}=act;
  if(act.captain){px(-15,sy+4,7,3,'#ffcf27');px(-15,sy+4,7,1,'#ffffb2')}
  if(face==='joy'){
@@ -16,9 +16,17 @@ function detailsPlayer(act,skin,y,sy,a,b){
    px(5*s-1,y-5,2,1,'#ed6148')
   }
   px(-4,y-3,8,3,ink);px(-3,y-2,6,4,ink);px(-3,y-3,6,1,'#fff');px(-2,y,4,1,'#ee5b63')
- }else if(face==='kiss'){
-  px(-3,y-3,7,3,skin);px(2,y-2,3,2,ink);
-  for(let s of [-1,1]){px(4*s-2,y-8,4,4,skin);px(4*s-2,y-6,4,1,ink)}
+ }else if(face==='frustrado'||face==='susto'){
+  const x=Math.round(act.cabeca||0);
+  px(x-3,y-2,6,3,skin);
+  if(face==='susto'){
+   px(x-2,y-3,4,4,ink);px(x-1,y-1,2,1,'#ed7257')
+  }else{
+   for(const s of [-1,1]){
+    px(x+4*s-2,y-8,4,4,skin);px(x+4*s-2,y-6,4,1,ink)
+   }
+   px(x-3,y-2,6,1,ink);px(x-4,y-1,2,1,ink);px(x+2,y-1,2,1,ink)
+  }
  }else if(face==='cry'){
   for(const s of [-1,1]){
    px(s*4-3,y-9,6,6,skin);
@@ -42,13 +50,7 @@ function detailsPlayer(act,skin,y,sy,a,b){
   px(arm.wx-3,arm.wy-3,6,6,ink);px(arm.wx-2,arm.wy-2,4,4,skin);
   px(arm.wx-2,arm.wy-2,3,1,'#ffd7a578')
  }
- if(act.badge){
-  // O cobrador ergue o escudo até a boca.
-  const y0=Math.round(sy+4-act.badge*5);
-  poly([-3,sy+6,2,y0-3,7,y0-2,11,sy+7],a,1.5);
-  px(2,y0-3,6,6,ink);px(3,y0-2,4,4,b);px(4,y0-1,2,3,a);
-  px(3,y0-3,3,1,'#fff8ac')
- }
+ detalhesDoGesto(act,skin);
  if(act.kitGloves)for(const arm of act.arms)paintGlove(arm)
 }
 function figure(x,ground,h,act,angle=0,jump=0){
@@ -72,17 +74,6 @@ function walkingPlayer(team,slot,phase,front=false,run=false){
    return {kx:s*(5.5+strideSide),ky:16-4*lift*speed,fx:s*(6-strideSide*2),fy:29-10*lift*speed}
   })}
 }
-function shotReaction(x,ground,h){
- const t=elapsed-185,goal=result==='goal';
- const lift=easeKeeper(t/390);
- const bob=Math.sin(t*.012);
- const status=goal?{front:t>132,turn:Math.max(.45,Math.abs(Math.cos(Math.PI*clamp(t/270)))),
-  chest:lift,face:t>530?'kiss':t>140?'joy':'',badge:easeKeeper((t-280)/340),nod:lift*6,
-  arms:bothSides(s=>s===1?armPose(s,14,-2-lift*2,12-5*lift,6-14*lift,true):
-    armPose(s,14,-2-lift*3,12-11*lift,6-12*lift,true))}:
-  {hip:lift*2,nod:lift*3,arms:bothSides(s=>armPose(s,14+lift*6,-1-16*lift,12-5*lift,6-32*lift,true))};
- figure(x+(goal?lift*h*.09:0),ground,h,status,goal?.03*bob:-.035*lift)
-}
 function keeperReaction(pose,ms){
  if(stayCenter&&result!=='save')return;
  const {rig,size}=pose;
@@ -99,7 +90,7 @@ function keeperReaction(pose,ms){
   hand.ex=mix(hand.ex,ex*.68,lunge);hand.ey=mix(hand.ey,ey*.68-3,lunge);
   hand.wx=mix(hand.wx,ex,lunge);hand.wy=mix(hand.wy,ey,lunge);
   pose.x+=lateral*unit*6*lunge;
- }else if(result==='save'&&ms>985){
+ }else if(reacao&&result==='save'&&ms>985){
   const t=ms-985,q=easeKeeper(t/250),kick=clamp((t-175)/405);
   const air=4*kick*(1-kick);
   rig.cheer=q>.4;
