@@ -5,7 +5,10 @@ function needsEntrance(){
  return (titleGame()||derby)&&!career.dive&&!career.kicks.some(row=>row.length)&&career.intro!==openingId()
 }
 function openScene(which){
- if(which==='scene'&&won(career.kicks)===-1)return;
+ if(which==='scene'){
+  if(won(career.kicks)===-1||replaying)return;
+  if(titleGame())abrirFinal()
+ }
  arrivalSound=false;mode=which;elapsed=clock=0;replaying=false;setTension(false);
  $('board').hidden=true;$('hint').hidden=true;$('skip').hidden=true;
  const button=$('sceneSkip');
@@ -40,6 +43,7 @@ function skipScene(){
 const walkTime=3800;
 function advanceScene(){
  const ending=mode==='scene';
+ if(ending&&titleGame())return avancarFinal();
  const duration=ending?2850:titleGame()?walkTime+2100:2660;
  if(!ending&&titleGame()&&clock>=walkTime&&!arrivalSound){
   arrivalSound=true;entranceRoar()

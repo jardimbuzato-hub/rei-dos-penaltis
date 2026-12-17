@@ -11,11 +11,13 @@ function detailsPlayer(act,skin,y,sy){
  const {face}=act;
  if(act.captain){px(-15,sy+4,7,3,'#ffcf27');px(-15,sy+4,7,1,'#ffffb2')}
  if(face==='joy'){
+  p.save();p.translate(Math.round(act.cabeca||0),0);
   for(let s of [-1,1]){
    px(4*s-2,y-8,4,4,skin);px(4*s-2,y-7,4,2,ink);px(4*s-1,y-8,2,2,ink);
    px(5*s-1,y-5,2,1,'#ed6148')
   }
   px(-4,y-3,8,3,ink);px(-3,y-2,6,4,ink);px(-3,y-3,6,1,'#fff');px(-2,y,4,1,'#ee5b63')
+  p.restore()
  }else if(face==='frustrado'||face==='susto'){
   const x=Math.round(act.cabeca||0);
   px(x-3,y-2,6,3,skin);
@@ -24,6 +26,9 @@ function detailsPlayer(act,skin,y,sy){
   }else{
    for(const s of [-1,1]){
     px(x+4*s-2,y-8,4,4,skin);px(x+4*s-2,y-6,4,1,ink)
+   }
+   if(act.baixo){
+    px(x-7,y-11,14,5,'#25122f50');px(x-7,y-11,14,2,ink)
    }
    px(x-3,y-2,6,1,ink);px(x-4,y-1,2,1,ink);px(x+2,y-1,2,1,ink)
   }
@@ -46,12 +51,22 @@ function detailsPlayer(act,skin,y,sy){
  }
  if(act.arms)for(const arm of act.arms){
   if(!arm.front)continue;
+  if(act.kitGloves){
+   limb(arm.ex,arm.ey,arm.wx,arm.wy,4.6,act.team===career.player?'#22f4ec':'#ff8c11');
+   continue
+  }
   limb(arm.ex,arm.ey,arm.wx,arm.wy,4.6,skin);
   px(arm.wx-3,arm.wy-3,6,6,ink);px(arm.wx-2,arm.wy-2,4,4,skin);
   px(arm.wx-2,arm.wy-2,3,1,'#ffd7a578')
  }
  if(act.arms)detalhesDoGesto(act,skin);
- if(act.kitGloves)for(const arm of act.arms)paintGlove(arm)
+ if(act.kitGloves)for(const arm of act.arms){
+  if(arm.indice){
+   px(arm.wx-2,arm.wy-14,5,14,ink);px(arm.wx-1,arm.wy-13,3,13,'#fff');
+   px(arm.wx,arm.wy-9,2,1,'#7bbee9')
+  }
+  paintGlove(arm)
+ }
 }
 function figure(x,ground,h,act,angle=0,jump=0){
  const scale=h/67;
@@ -97,44 +112,6 @@ function keeperReaction(pose,ms){
  }
 }
 
-// Na final o herói é o último jogador do time campeão a marcar.
-// Se o lance final foi uma defesa, o goleiro chega junto e também celebra.
-function embrace(winner,team,t,x,floor,h){
- const scores=career.kicks[winner];
- const index=Math.max(0,scores.lastIndexOf(true));
- const n=(team===SPECIAL?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[index%11];
- const at=easeKeeper((t-.12)/1.53);
- const groupJump=Math.max(0,Math.sin(Math.max(0,t-1.64)*7))*h*.052*at;
- const hero={team,slot:index,number:n,front:true,face:'joy',captain:true,
-  arms:bothSides(s=>armPose(s,16,-16+at*5,21+at*5,-30+at*19))};
- function colleague(side,j){
-  const a=easeKeeper((t-.11*j)/1.46),beat=t*16+side+j*2;
-  const shift=(1-a)*(W*.58+h*.32)+h*(.298+j*.254)*a;
-  const dx=side*shift;
-  const runner=walkingPlayer(team,j*2+(side<0?2:3),beat,true,true);
-  if(runner.number===n)runner.number=4;
-  if(j===1&&side===1&&result==='save'){runner.number=1;runner.kitGloves=true;runner.goalie=true}
-  runner.face='joy';
-  for(let l=0;l<2;l++){
-   const s=l?1:-1,outward=s===side;
-   const arm=runner.arms[l],pose=outward&&j===1?armPose(s,16,-18,21,-29+3*Math.sin(beat*.48)):armPose(s,16,-14,24,-12,true);
-   for(const key of ['ex','ey','wx','wy'])arm[key]=mix(arm[key],pose[key],a);
-   if(a>.8)arm.front=!outward
-  }
-  if(a>.79)runner.legs=null;
-  figure(x+dx,floor-(j?.11:.025)*h,h*(j?.846:.962),runner,-side*(.18-.055*a),groupJump*(1+j*.12))
- }
- for(const j of [1,0])for(const s of [-1,1])colleague(s,j);
- figure(x,floor,h,hero,Math.sin(t*6)*.046,groupJump);
- if(at>.92){
-  // Mãos dos companheiros sobre os ombros do autor do gol.
-  for(const s of [-1,1]){
-   const px=x+s*h*.137,py=floor-h*.66-groupJump;
-   line(px+s*h*.055,py+h*.018,px,py,'#07142d',h*.096);
-   line(px+s*h*.053,py+h*.018,px,py,s===1?'#f4a66d':'#9f5d3c',h*.067)
-  }
- }
-}
 function eliminated(team,t,x,y,h,final){
  const down=final?easeKeeper((t-.1)/.64):0;
  const sob=easeKeeper((t-.52)/.47);
@@ -151,27 +128,18 @@ function eliminated(team,t,x,y,h,final){
 function drawDecision(){
  const winner=won(career.kicks);
  if(winner===-1)return;
- const final=titleGame(),t=reducedMotion?2.2:elapsed/1000;
- const wonCup=final&&winner===0;
+ if(titleGame())return desenharFinal(career.decisao);
+ const t=reducedMotion?2.2:elapsed/1000;
  const score=career.kicks.map(row=>row.filter(Boolean).length);
  paintArena();
  line(0,horizon+.08*H,W,horizon+.08*H,'#fffddbbb',H*.005);
- const mainSize=Math.min(W*.6,H*.377);
- const focus=wonCup?C:C+Math.min(W*.15,H*.19);
- if(wonCup){
-  embrace(0,career.player,t,C,H*.839,mainSize);
-  confetti(t,118)
- }else{
-  if(final)embrace(1,foe,t,C-Math.min(W*.24,H*.36),horizon+H*.132,Math.min(W*.182,H*.16));
-  const shade=ctx.createLinearGradient(0,0,0,H);
-  shade.addColorStop(0,'#04092699');shade.addColorStop(.65,'#0615324c');shade.addColorStop(1,'#040926a6');
-  box(0,0,W,H,shade);
-  eliminated(career.player,t,final?focus:C,H*.84,Math.min(W*.71,H*.403),final)
- }
+ const shade=ctx.createLinearGradient(0,0,0,H);
+ shade.addColorStop(0,'#04092699');shade.addColorStop(.65,'#0615324c');shade.addColorStop(1,'#040926a6');
+ box(0,0,W,H,shade);
+ eliminated(career.player,t,C,H*.84,Math.min(W*.71,H*.403),false);
  const h=Math.min(H*.088,W*.095);
- const tag=wonCup?'É CAMPEÃO!':final?'VICE-CAMPEÃO':gameType==='copa'?'ELIMINADO':'FIM DA SEQUÊNCIA';
- textPixel(final?'GRANDE FINAL':gameType==='invencivel'?'INVENCÍVEL':phaseNames[career.stage],C,H*.094,h*.48,'#fff',.63*W);
- textPixel(tag,C,H*.094+h*.92,h,wonCup?'#ffe343':'#ffd8ba',W*.94);
+ textPixel(gameType==='invencivel'?'INVENCÍVEL':phaseNames[career.stage],C,H*.094,h*.48,'#fff',.63*W);
+ textPixel(gameType==='copa'?'ELIMINADO':'FIM DA SEQUÊNCIA',C,H*.094+h*.92,h,'#ffd8ba',W*.94);
  const w=Math.min(W*.72,H*.83),sy=H*.094+h*1.98;
  box(C-w*.5,sy-h*.42,w,h*.85,'#06152aeb');
  textPixel(tagOf(career.player)+'  '+score.join(' × ')+'  '+tagOf(foe),C,sy,h*.55,'#fff',w*.92,false)

@@ -1,6 +1,19 @@
-# Rei dos Pênaltis • Brasil 2027 • v7.2
+# Rei dos Pênaltis • Brasil 2027 • v7.3
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## A decisão da taça • Atualização 7.3
+
+Só a final do modo Clássico recebe as novas cenas. O jogo espera o placar ficar matematicamente decidido e a transmissão do último lance terminar. Você pode pular o replay e ainda assistir à sequência da final.
+
+- **Gol do título** — o cobrador corre para a lateral. A imagem escurece e volta com os 11 jogadores, incluindo o goleiro, pulando em roda. Em seguida, o capitão levanta a taça.
+- **Defesa do título** — o goleiro dispara com o dedo apontado para o céu. Os dez companheiros se juntam, jogam o goleiro para cima duas vezes e o recebem de volta antes da entrega da taça.
+- **Gol sofrido** — o goleiro permanece no gramado. Depois, de costas e ao lado dos colegas, acompanha os rivais levantarem a taça.
+- **Cobrança perdida** — o cobrador baixa a cabeça. Os companheiros se aproximam enquanto o campeão comemora ao fundo.
+
+O choro, a cabeça baixa e a mão no rosto se alternam nas derrotas. Se o rival mandar para fora ou acertar a trave sem marcar, o capitão inicia a festa coletiva. Uma bola que bate na trave e entra conta como gol.
+
+**Continuar** leva ao resultado e às recompensas. Com a preferência por movimento reduzido, o jogo exibe uma imagem estática da cerimônia. O desfecho fica salvo com a campanha se a aba for fechada antes do fim da cena.
 
 ## Goleiros • Atualização 7.2
 
@@ -29,7 +42,7 @@ Quando a cobrança pode decidir o jogo, a câmera se aproxima do cobrador enquan
 
 Na final da copa, os times caminham em duas filas pelo corredor, com a taça entre eles. Ao chegar ao gramado, as torcidas recebem os jogadores com bandeirões, sinalizadores e papel picado. Toque em **Pular** para ir direto à partida.
 
-O jogador respira antes do chute. O goleiro tenta alcançar o rebote na trave e pode comemorar a defesa depois de voltar ao chão. O último gol do campeão rende um abraço coletivo. O choro só começa depois do placar definitivo e do replay, que pode ser pulado. O vice cai de joelhos. A derrota no Invencível também encerra a sequência com uma reação do eliminado.
+O jogador respira antes do chute. O goleiro tenta alcançar o rebote na trave e pode comemorar a defesa depois de voltar ao chão. O lance que decide a taça define a sequência da final. O choro só começa depois do placar definitivo e do replay, que pode ser pulado. A derrota no Invencível também encerra a sequência com uma reação do eliminado.
 
 ### Rivalidades
 
@@ -151,7 +164,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 ## Quando quiser usar o GitHub
 
 1. Confirme se está na sua conta do GitHub e escolha um repositório vazio.
-2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `goleiro.js`, `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
+2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `final.js`, `goleiro.js`, `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
 3. Para apenas guardar o código, pare aqui. Se quiser colocar o jogo na internet, confira a visibilidade desejada antes de ativar o Pages. O site pode ficar público mesmo quando o repositório é privado.
 4. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**. Selecione `main` e `/ (root)`. Salve em **Save**.
 5. Aguarde a conclusão da publicação. Abra o endereço indicado pelo GitHub Pages e teste uma partida.
@@ -162,6 +175,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 
 - `title.svg` contém o logo em pixel art, a coroa e as letras baseadas na grade da fonte Arquibancada. A faixa da temporada fica em `modos.js` e `arcade.css`.
 - `pressao.js` controla as rivalidades, a memória do adversário e a pressão nas cobranças decisivas.
+- `final.js` identifica o lance decisivo, encena a vitória ou a derrota e sincroniza as transições com a festa.
 - `entrada.js` desenha o túnel de acesso, as bandeiras e a recepção no campo.
 - `cobrador.js` sorteia as reações e anima o cobrador.
 - `goleiro.js` anima o goleiro depois de uma defesa ou de um gol sofrido.

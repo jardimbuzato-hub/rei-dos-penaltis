@@ -193,7 +193,11 @@ function record(){
  const goal=result==='goal',good=localGame()?goal:goal===attacking;
  const msg=woodwork?'TRAVE E GOL!':{goal:attacking||localGame()?'GOOOOL!':'GOL DELES!',out:'PRA FORA!',post:'NA TRAVE!',save:!attacking||localGame()?'DEFESAÇA!':'PEGOU!'}[result];
  career.kicks[attacking?0:1].push(goal);delete career.dive;
- [reacao,reacaoGoleiro]=sortearReacoes(result);
+ // A decisão substitui as reações comuns apenas no lance que fechou a final.
+ if(titleGame()&&won(career.kicks)!==-1){
+  registrarFinal(result);
+  reacao=reacaoGoleiro=null
+ }else [reacao,reacaoGoleiro]=sortearReacoes(result);
  rememberChoice();trackKick(attacking,result);saveGame();board();setTension(false);
  hint(msg,null);$('hint').style.color=good?'#6aff97':'#ffcb4a';
  if(woodwork||result==='post'){tone(1440,.36,0,.15);tone(930,.31,.025,.12)}
@@ -411,7 +415,10 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null)
  if(special)shorts='#081c47';
  let socks=attacking||!isGK?a:b;
  if(id===BRAZIL){shorts=c;socks='#ffffff'}
- if(isGK||act?.goalie){a=attacking?'#ff8c11':'#22f4ec';b=attacking?'#ffeb42':'#0a92c1';style='g';socks=a;shorts=ink}
+ if(isGK||act?.goalie){
+  const rivalGK=act?.goalie?id!==career.player:attacking;
+  a=rivalGK?'#ff8c11':'#22f4ec';b=rivalGK?'#ffeb42':'#0a92c1';style='g';socks=a;shorts=ink
+ }
  let idle=act||rig?.stationary?0:Math.sin(clock*.005)*1.15*(1-move)+(rig?.gesture?.bob||0);
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  const crouch=placing?.crouch||0;
@@ -438,10 +445,10 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null)
   const wristX=arm?arm.wx:placing&&s===1?placing.x:s*(12+stride*s*2+follow*11);
   const wristY=arm?arm.wy:placing&&s===1?placing.y:elbowY+7-follow*6;
   limb(ax,ay,elbowX,elbowY,6,a);
-  limb(elbowX,elbowY,wristX,wristY,4.5,isGK?a:skin);
+  limb(elbowX,elbowY,wristX,wristY,4.5,isGK||act?.kitGloves?a:skin);
   if(isGK){
    if(!arm.front)paintGlove(arm)
-  }else{
+  }else if(!act?.kitGloves){
    px(wristX-2,wristY-4,5,2,'white');px(wristX-2,wristY-1,5,3,skin);px(elbowX-3,elbowY-3,6,2,special?'white':b)
   }
  }
@@ -449,7 +456,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null)
  if(style==='h'||style==='b'){px(-9,sy+3,18,4,b);px(-8,sy+(style==='h'?11:7),16,4,style==='b'?c:b)}
  if(style==='v'){for(let k=-1;k<=1;k++){px(k*7-2,sy,4,16,b);if(c==='#ffffff'&&!special)px(k*7+2,sy,1,15,c)}}
  if(style==='d')poly([-8,sy,-4,sy-1,9,hy-3,8,hy+1,5,hy+1,-9,sy+4],b);
- if(isGK&&!act?.costas){px(-8,sy+3,16,3,b);px(-7,sy+7,14,2,b);px(4,sy+2,3,4,'#'+teams[id][2])}
+ if((isGK||act?.goalie)&&!act?.costas){px(-8,sy+3,16,3,b);px(-7,sy+7,14,2,b);px(4,sy+2,3,4,'#'+teams[id][2])}
  px(-8,hy-2,16,3,'#01173b47');px(6,sy+1,2,13,'#02154647');px(-8,sy+1,2,12,'#ffffff42');
  px(-4,sy-2,8,3,special?'white':b);
  if(special){
@@ -527,7 +534,9 @@ function keeperPose(flight,ms){
  const fall=clamp(ms/duration),landed=Math.max(0,ms-duration);
  const slide=clamp(ms/(duration+185));
  const noChao=160,levantar=515;
- const recover=easeKeeper((landed-noChao)/levantar);
+ // Se sofreu o gol do título, o goleiro completa a queda e permanece no chão.
+ const ficaCaido=mode==='result'&&career.decisao?.tipo==='sofrido';
+ const recover=ficaCaido?0:easeKeeper((landed-noChao)/levantar);
  const impact=Math.sin(Math.PI*clamp(landed/180));
  const bend=clamp(low*flight*(1-fall)+impact*.54+Math.sin(Math.PI*recover)*.83);
  const turn=mix(rotation*easeKeeper(flight),dir*side*Math.PI/2,fall);
@@ -546,7 +555,10 @@ function keeperPose(flight,ms){
 }
 function goalie(flight){
  const pose=keeperPose(flight,mode==='result'?elapsed:0);
- if(mode==='result')keeperReaction(pose,elapsed);
+ if(mode==='result'){
+  keeperReaction(pose,elapsed);
+  if(career.decisao?.tipo==='sofrido')cederOsJoelhos(pose,elapsed)
+ }
  const {x,y,size,rig,stretch,clearance}=pose;
  const spread=Math.abs(Math.sin(rig.angle)),lift=clamp(clearance/45);
  oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
@@ -703,7 +715,10 @@ function draw(){
  ctx.save();
  const z=cameraMove();
  if(z){ctx.translate(C,spot);ctx.scale(1+z,1+z);ctx.translate(-C,-spot)}
- drawField();ctx.restore();vignette()
+ drawField();ctx.restore();vignette();
+ if(replaying&&mode==='result'&&career.decisao&&!reducedMotion){
+  escurecerFinal(1-(tempoDeResultado()-elapsed)/140)
+ }
 }
 function drawField(){
  stadium();net();
