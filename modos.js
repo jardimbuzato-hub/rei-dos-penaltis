@@ -9,8 +9,8 @@ const modes={
 };
 const conditions=['Dia','Noite','Chuva'];
 const brand=()=>{
- const s='<svg viewBox="-10 -10 20 20">'+star(0,0,.97)+'</svg>';
- return '<div class="brand"><img src="title.svg" alt="Rei dos Pênaltis"><div class="ribbon">'+s+' BRASILEIRÃO <span>2027</span> '+s+'</div></div>'
+ const s='<svg aria-hidden="true" viewBox="0 0 11 11" shape-rendering="crispEdges"><path fill="#ffce1a" d="M5 0H6V2H7V4H11V5H10V6H9V7H8V9H9V11H8V10H6V9H5V10H3V11H2V9H3V7H2V6H1V5H0V4H4V2H5Z"/><path fill="#fff7ad" d="M4 4H6V5H4Z"/></svg>';
+ return '<div class="brand"><img src="title.svg?v=7.0.1" width="326" height="74" alt="Rei dos Pênaltis"><div class="ribbon">'+s+' BRASILEIRÃO <span>2027</span> '+s+'</div></div>'
 };
 // Ilustrações do menu em pixels inteiros.
 function modeArt(key){

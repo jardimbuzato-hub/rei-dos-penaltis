@@ -1,38 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 195">
-<defs>
- <linearGradient id="f" x2="0" y2="1"><stop stop-color="white"/><stop offset=".52" stop-color="white"/><stop offset=".53" stop-color="#d7f6ff"/><stop offset="1" stop-color="#87c3ff"/></linearGradient>
- <linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff886"/><stop offset=".43" stop-color="#ffdf2b"/><stop offset=".44" stop-color="#ffc608"/><stop offset="1" stop-color="#ff9400"/></linearGradient>
- <path id="R" fill-rule="evenodd" d="M0 100V0H61L75 14V54L62 67L78 100H48L34 70H27V100ZM27 22V48H47V22Z"/>
- <path id="E" d="M0 0H66V23H27V38H60V60H27V77H66V100H0Z"/>
- <path id="I" d="M0 0H27V100H0Z"/>
- <path id="D" fill-rule="evenodd" d="M0 0H58L75 16V84L58 100H0ZM27 22V78H47V22Z"/>
- <path id="O" fill-rule="evenodd" d="M0 15L15 0H60L75 15V85L60 100H15L0 85ZM28 22V78H47V22Z"/>
- <path id="S" d="M0 14L14 0H60L74 14V32H47V22H27V36L62 43L74 55V86L60 100H14L0 86V67H27V78H47V63L12 56L0 44Z"/>
- <path id="P" fill-rule="evenodd" d="M0 100V0H60L74 14V57L60 71H28V100ZM28 22V49H47V22Z"/>
- <path id="N" d="M0 0H28L52 48V0H77V100H49L25 51V100H0Z"/>
- <path id="A" fill-rule="evenodd" d="M0 100L21 0H63L84 100H55L52 83H31L28 100ZM35 62H48L42 22Z"/>
- <path id="L" d="M0 0H28V77H61V100H0Z"/>
- <path id="T" d="M0 0H77V23H52V100H25V23H0Z"/>
- <g id="first"><use href="#R"/><use href="#E" x="82"/><use href="#I" x="156"/>
- <g transform="translate(197 22) scale(.53 .56)"><use href="#D"/><use href="#O" x="84"/><use href="#S" x="168"/></g>
- <path d="M197 4H325L324 12H197ZM197 89H324V97H197Z"/></g>
- <g id="last" transform="translate(345 0)">
- <use href="#P"/><use href="#E" x="81"/><path d="M85 -7L102 -25H128L144 -7H121L115 -13L108 -7Z"/>
- <use href="#N" x="155"/><use href="#A" x="236"/><use href="#L" x="324"/><use href="#T" x="370"/><use href="#I" x="454"/><use href="#S" x="489"/></g>
- <g id="all"><use href="#first"/><use href="#last"/></g>
-</defs>
-<g transform="translate(36 64) scale(.922 1.04) skewX(-11)" stroke-linejoin="round">
- <use href="#all" stroke="#061332" stroke-width="23" y="12"/>
- <use href="#all" stroke="#071535" stroke-width="23"/>
- <use href="#all" stroke="#1560b3" stroke-width="16" y="7"/>
- <use href="#all" stroke="#081943" stroke-width="12"/>
- <use href="#first" fill="#3175ce" y="5"/><use href="#last" fill="#d55309" y="5"/>
- <use href="#first" fill="url(#f)"/><use href="#last" fill="url(#g)"/>
-</g>
-<g transform="translate(10 21) rotate(-14 45 24)" stroke-linejoin="round">
-<path d="M0 0L25 16L42 -9L59 16L87 0L75 48H11Z" fill="url(#g)" stroke="#091941" stroke-width="8"/>
-<path fill="#fc8d00" d="M7 10L29 24L41 32L13 32ZM80 10L71 32H45L57 24Z"/>
-<path stroke="#0b1841" stroke-width="4" d="M10 35H76"/>
-<path fill="white" d="M31 20L42 0L47 7Z"/><path fill="#159dff" stroke="#0b1841" stroke-width="3" d="M43 11L51 20L43 29L35 20Z"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 326 74" shape-rendering="crispEdges" role="img" aria-labelledby="nome">
+  <title id="nome">Rei dos Pênaltis</title>
+  <defs>
+    <!-- Grade 5 × 7 da Arquibancada. Os traços de 6 × 7 se encontram em degraus. -->
+    <path id="R" fill-rule="evenodd" d="M0 0H18V5H22V17H18V22H14V25H18V30H22V37H16V32H12V27H8V22H6V37H0Z M6 7V15H16V7Z"/>
+    <path id="E" d="M0 0H22V7H6V15H18V22H6V30H22V37H0Z"/>
+    <path id="I" d="M0 0H14V7H10V30H14V37H0V30H4V7H0Z"/>
+    <path id="D" fill-rule="evenodd" d="M0 0H18V5H22V32H18V37H0Z M6 7V30H16V7Z"/>
+    <path id="O" fill-rule="evenodd" d="M4 0H18V5H22V32H18V37H4V32H0V5H4Z M6 7V30H16V7Z"/>
+    <path id="S" d="M4 0H22V7H6V15H18V20H22V32H18V37H0V30H16V22H4V17H0V5H4Z"/>
+    <path id="P" fill-rule="evenodd" d="M0 0H18V5H22V17H18V22H6V37H0Z M6 7V15H16V7Z"/>
+    <path id="N" d="M0 0H6V5H10V15H14V20H16V0H22V37H16V32H12V22H8V17H6V37H0Z"/>
+    <path id="A" fill-rule="evenodd" d="M4 0H18V5H22V37H16V22H6V37H0V5H4Z M6 7V15H16V7Z"/>
+    <path id="L" d="M0 0H6V30H22V37H0Z"/>
+    <path id="T" d="M0 0H22V7H14V37H8V7H0Z"/>
+    <path id="acento" d="M7 -11H15V-8H19V-4H13V-6H9V-4H3V-8H7Z"/>
+    <g id="rei">
+      <use xlink:href="#R"/><use xlink:href="#E" x="26"/><use xlink:href="#I" x="52"/>
+    </g>
+    <g id="dos" transform="translate(72 8) scale(.56 .57)">
+      <use xlink:href="#D"/><use xlink:href="#O" x="26"/><use xlink:href="#S" x="52"/>
+    </g>
+    <path id="faixas" d="M72 0H113V4H72Z M72 33H113V37H72Z"/>
+    <g id="penaltis">
+      <use xlink:href="#P" x="119"/><use xlink:href="#E" x="145"/>
+      <use xlink:href="#acento" x="145"/><use xlink:href="#N" x="171"/>
+      <use xlink:href="#A" x="197"/><use xlink:href="#L" x="223"/>
+      <use xlink:href="#T" x="243"/><use xlink:href="#I" x="269"/><use xlink:href="#S" x="287"/>
+    </g>
+    <g id="branco">
+      <use xlink:href="#rei"/><use xlink:href="#dos"/><use xlink:href="#faixas"/>
+    </g>
+    <linearGradient id="gelo" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".47" stop-color="#fff"/>
+      <stop offset=".47" stop-color="#c9f7ff"/><stop offset=".72" stop-color="#c9f7ff"/>
+      <stop offset=".72" stop-color="#94deff"/><stop offset=".94" stop-color="#94deff"/>
+      <stop offset=".94" stop-color="#59b9ff"/>
+    </linearGradient>
+    <linearGradient id="ouro" x2="0" y2="37" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff9a8"/><stop offset=".067" stop-color="#fff9a8"/>
+      <stop offset=".067" stop-color="#ffea46"/><stop offset=".44" stop-color="#ffea46"/>
+      <stop offset=".44" stop-color="#ffcd12"/><stop offset=".77" stop-color="#ffcd12"/>
+      <stop offset=".77" stop-color="#ffb10a"/><stop offset=".94" stop-color="#ffb10a"/>
+      <stop offset=".94" stop-color="#ff8b08"/>
+    </linearGradient>
+  </defs>
+  <!-- Camadas de contorno e relevo alinhadas à grade. -->
+  <g transform="translate(9 28)">
+    <path fill="#040e2b" d="M-4 -4H144V-11H148V-15H164V-11H168V-4H313V40H309V45H265V38H261V45H141V30H129V45H-4Z"/>
+    <path fill="#164783" d="M-2 -2H146V-9H150V-13H162V-9H166V-2H311V38H307V43H267V36H259V43H211V39H205V43H143V28H127V43H-2Z"/>
+    <path fill="#227fd6" d="M-2 38H127V41H-2Z M127 23H143V26H127Z M143 38H205V41H143Z M211 38H259V41H211Z M267 38H307V41H267Z M307 33H311V36H307Z"/>
+    <path fill="#061637" d="M-2 -2H146V-9H150V-13H162V-9H166V-2H311V33H307V39H267V32H259V39H211V35H205V39H143V24H127V39H-2Z"/>
+    <path fill="#113163" d="M21 -2H143V-1H21Z M167 -2H311V-1H167Z"/>
+    <use xlink:href="#branco" y="2" fill="#3175cb"/>
+    <use xlink:href="#penaltis" y="2" fill="#c14a13"/>
+    <use xlink:href="#branco" fill="url(#gelo)"/>
+    <use xlink:href="#penaltis" fill="url(#ouro)"/>
+    <use xlink:href="#acento" x="145" fill="#ffdc24"/>
+    <path fill="#fffbaf" d="M152 -11H160V-9H152Z"/>
+  </g>
+  <!-- Coroa centrada no R, com uma gema azul. -->
+  <g transform="translate(2 2)">
+    <path fill="#04102e" d="M14 0H22V4H25V8H27V3H36V14H34V20H32V26H4V20H2V14H0V3H9V8H11V4H14Z"/>
+    <path fill="#ffbc05" d="M16 2H20V6H23V10H29V5H34V12H32V18H30V24H6V18H4V12H2V5H7V10H13V6H16Z"/>
+    <path fill="#ffea32" d="M16 2H20V6H23V10H29V5H34V9H32V13H27V15H9V13H4V9H2V5H7V10H13V6H16Z"/>
+    <path fill="#fffdd0" d="M16 2H20V5H16Z M2 5H7V8H2Z M29 5H34V8H29Z M13 7H16V10H13Z"/>
+    <path fill="#e67509" d="M4 12H7V15H12V17H6V18H4Z M32 12H29V15H24V17H30V18H32Z M6 22H30V24H6Z"/>
+    <path fill="#131735" d="M6 17H30V19H6Z M16 7H20V9H23V15H20V17H16V15H13V9H16Z"/>
+    <path fill="#0095ff" d="M17 9H19V11H21V14H19V16H17V14H15V11H17Z"/>
+    <path fill="#8dfdff" d="M17 9H19V11H17V13H15V11H17Z"/>
+    <path fill="#fff176" d="M6 19H30V21H6Z"/>
+  </g>
 </svg>

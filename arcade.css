@@ -17,7 +17,11 @@ dialog h2{font-size:clamp(23px,6vw,30px)}
 .modeCopy span{text-wrap:balance}
 .modeCopy{line-height:1.1}
 .playMode{padding-inline:6px}
-.ribbon{font-size:clamp(15px,2.1svh,23px)}
+.home .brand img{height:auto;filter:drop-shadow(0 4px 0 #10063970)}
+.home .ribbon{
+ transform:none;border-radius:0;margin-top:-.1em;font-size:clamp(15px,2.1svh,23px);
+ clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px))
+}
 .home .wheelEntry{margin-top:5px}
 #ui.home .playMode.invencivel .modeCopy>span{max-width:100%}
 .ticket{width:2.05em;flex:none;filter:drop-shadow(0 2px #050b29)}
@@ -173,7 +177,7 @@ dialog:has(.wheel),dialog:has(.oddsPanel){width:min(94vw,770px);max-width:96vw;p
  #ui.home{padding:65px 0 25px;gap:clamp(12px,2.25svh,22px)}
  .home .brand{width:min(90vw,48svh)}
  .home h1{font-size:clamp(18px,2.9svh,26px)}
- .ribbon{font-size:clamp(14px,2svh,19px)}
+ .home .ribbon{font-size:clamp(14px,2svh,19px)}
  .playModes{width:min(93vw,58svh,510px);gap:clamp(12px,1.8svh,22px)}
  .playMode{min-height:clamp(96px,15svh,158px);padding:7px 4px 9px}
  .playMode canvas{width:36%;max-height:13svh;object-fit:contain}
@@ -242,9 +246,9 @@ dialog:has(.wheel),dialog:has(.oddsPanel){width:min(94vw,770px);max-width:96vw;p
 }
 @media(max-height:610px) and (orientation:landscape){
  #ui.home{padding:7px 0 15px;gap:2svh}
- .home .brand{width:min(55svh,38vw)}
+ .home .brand{width:min(64svh,36vw)}
  .home h1{font-size:5.25svh}
- .ribbon{font-size:14px}
+ .home .ribbon{font-size:14px;gap:6px}
  .playMode canvas{width:min(23svh,70%)}
  .modeCopy{font-size:clamp(13px,1.85vw,16px);gap:2px}
  .modeCopy strong{font-size:min(2.6vw,5.1svh)}
@@ -321,4 +325,12 @@ dialog:has(.wheel),dialog:has(.oddsPanel){width:min(94vw,770px);max-width:96vw;p
  .teams .tileText strong{font-size:clamp(12px,1.7vw,15px)}
  .partyFooter{flex-wrap:wrap}
  .partyFooter .prizeEntry{min-width:110px}
+}
+/* Espaço para a coroa entre os controles e o título em celulares deitados. */
+@media(max-width:680px) and (orientation:landscape){
+ .home #tools>div{gap:5px}
+ .home .icon.trophies{min-width:48px;font-size:16px;padding-inline:5px;gap:4px}
+ .home .icon.trophies svg{width:18px;height:18px}
+ .home .bubble{padding-inline:4px;gap:4px}
+ .home .levelChip{font-size:12px;padding:.25em .32em}
 }

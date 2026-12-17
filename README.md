@@ -1,4 +1,4 @@
-# Rei dos Pênaltis • Brasil 2027 • v7.0
+# Rei dos Pênaltis • Brasil 2027 • v7.0.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
 
@@ -141,6 +141,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 
 ## Onde editar
 
+- `title.svg` contém o logo em pixel art, a coroa e as letras baseadas na grade da fonte Arquibancada. A faixa da temporada fica em `modos.js` e `arcade.css`.
 - `pressao.js` controla as rivalidades, a memória do adversário e a pressão nas cobranças decisivas.
 - `entrada.js` desenha o túnel de acesso, as bandeiras e a recepção no campo.
 - `reacoes.js` anima as jogadas e os desfechos da partida.
