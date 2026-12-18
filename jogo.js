@@ -26,6 +26,10 @@ function put(key,data){
  sessionData.set(key,data);
  try{localStorage.setItem('rdp27-'+key,JSON.stringify(data))}catch{}
 }
+// Verificar antes de carreira.js inicializar o perfil da primeira visita.
+const primeiraVisita=['tutorial','perfil','clube','titulos','copa','dupla','invencivel']
+ .every(k=>get(k,null)===null);
+let aula=null;
 let career=get('copa',null),titles=get('titulos',{}),selected=career?.player??get('clube',18),sound=true,screen='';
 function tone(f=530,t=.08,delay=0,v=.05){
  if(!ac||!sound)return;
@@ -46,12 +50,10 @@ function toolbar(){
 function show(name,html){
  screen=name;mixStadium();field.hidden=name!=='match';document.body.className=name;ui.className=name;ui.innerHTML=html;toolbar();window.scrollTo(0,0);
 }
-function dialog(html){modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;mixStadium()}
+function dialog(html){fecharGuia();modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;mixStadium()}
 modal.addEventListener("close",mixStadium);
 function closeModal(){modal.close()}
-function help(){
- dialog('<h2>Como jogar</h2><p><b>Cobrança</b><br>Um clique ou toque rápido chuta direto na direção da seta. Para levantar a bola, segure. Ao soltar, a seta continua de um lado para o outro na altura escolhida. Toque ou clique de novo para chutar.</p><p><b>Defesa</b><br>Você tem 6 segundos para tocar no ponto do gol onde quer pular. Se o tempo acabar, o goleiro fica parado no meio.</p><p><b>Decisão</b><br>Quando a cobrança pode decidir o jogo, o coração bate mais forte e a seta acelera. Só o último lance da partida tem replay.</p><p><b>Leitura de jogo</b><br>A máquina observa seus últimos dez chutes e saltos na campanha. Varie os cantos para surpreender. Ela escolhe antes de você agir.</p><p><b>Rivalidades</b><br>Os clássicos têm apresentação e torcida próprias. No Invencível, jogue com o Grêmio para encontrar o Inter no sorteio.</p><p><b>Minha carreira</b><br>Confira seu nível, a pontuação e as dez faixas de carreira no balão do menu.</p><p><b>Clássico</b><br>Vença o mata-mata para liberar o Fragmentado FC. Os classificados voltam ao sorteio a cada fase.</p><p><b>Roleta de clubes</b><br>Vila Nova, Juventude, Novorizontino e Fortaleza já estão livres. Só o título no Clássico vale um giro. Cada giro libera um clube novo até completar a coleção.</p><p><b>Multiplayer local</b><br>Quem defende escolhe o canto em segredo. Depois, passa o aparelho a quem vai cobrar. O Jogador 1 fica com as estatísticas.</p><p><b>Invencível</b><br>Enfrente um adversário de cada vez até perder. Vença 20 seguidas para liberar o Brasil, de raridade GOAT. Seu recorde anterior também conta.</p><p>Cada time tem cinco cobranças. Se empatar, a disputa segue em pares até o desempate.</p>'+action('ENTENDI','closeModal()',false));
-}
+function help(){abrirGuia()}
 function unlocked(){return Object.values(titles).some(n=>n>0)}
 function trophyRoom(){showProfile('gallery')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let n=Math.floor(Math.random()*(i+1));[a[i],a[n]]=[a[n],a[i]]}return a}
@@ -171,6 +173,7 @@ function bracket(n=career.stage){
 }
 function pauseGame(){
  if(screen!=='match'||modal.open)return;
+ if(aula)return pausarAula();
  if(mode==='rise')release();
  pauseDefense();
  dialog('<h2>Jogo pausado</h2><p>Seu progresso fica salvo neste navegador.</p>'+hapticToggle()+action('CONTINUAR','closeModal()')+alt('VOLTAR AO MENU','closeModal();menu()'))
@@ -187,6 +190,7 @@ function won(k){
  return -1
 }
 function finishMatch(){
+ if(aula)return aposJogadaAula();
  if(!career?.kicks||career.awaitDraw||won(career.kicks)<0)return;
  const cup=career,{player,stage,kicks}=cup,other=rival(),score=kicks.map(k=>k.filter(Boolean).length);
  const first=!unlocked(),win=won(kicks)===0;

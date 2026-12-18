@@ -1,6 +1,19 @@
-# Rei dos Pênaltis • Brasil 2027 • v7.3
+# Rei dos Pênaltis • Brasil 2027 • v7.4
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Tutorial e uniformes • Atualização 7.4
+
+O tutorial abre sozinho uma vez por navegador, em um perfil novo. Quem já tem progresso vai direto ao menu. Para treinar a qualquer momento, abra **? → Jogar tutorial**. Use **Pular tutorial** inclusive durante uma cobrança ou no menu de pausa. O treino não dá XP, títulos ou giros e preserva as campanhas salvas.
+
+- **Chute rasteiro** — acompanhe a seta e dê um toque ou clique rápido quando ela passar por um canto.
+- **Chute alto** — segure para elevar a mira. Solte na altura desejada. A seta continua para os lados. Toque de novo para chutar.
+- **Defesa** — toque dentro do gol no ponto do salto. Sem escolha em seis segundos, o goleiro fica no meio.
+- **Placar** — verde indica gol e vermelho indica erro. Cada time tem até cinco cobranças. A disputa acaba quando o adversário não consegue mais empatar. Se houver empate após cinco, vence quem terminar um par de cobranças à frente.
+
+A luva animada e os alvos acompanham as duas primeiras rodadas. Depois, os cantos deixam de ser indicados. A guia **Como jogar** traz as abas Cobrador e Goleiro. Selecione uma instrução para rever aquele movimento. A demonstração pode ser pausada e começa parada se o aparelho pedir movimento reduzido.
+
+Quando o atleta vira de frente, um escudo nas cores do clube aparece no peito. A numeração fica nas costas. A regra também vale para os goleiros e para a entrega da taça.
 
 ## A decisão da taça • Atualização 7.3
 
@@ -164,7 +177,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 ## Quando quiser usar o GitHub
 
 1. Confirme se está na sua conta do GitHub e escolha um repositório vazio.
-2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `final.js`, `goleiro.js`, `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
+2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `tutorial.js`, `guia.js`, `tutorial.css`, `final.js`, `goleiro.js`, `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
 3. Para apenas guardar o código, pare aqui. Se quiser colocar o jogo na internet, confira a visibilidade desejada antes de ativar o Pages. O site pode ficar público mesmo quando o repositório é privado.
 4. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**. Selecione `main` e `/ (root)`. Salve em **Save**.
 5. Aguarde a conclusão da publicação. Abra o endereço indicado pelo GitHub Pages e teste uma partida.
@@ -175,6 +188,8 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 
 - `title.svg` contém o logo em pixel art, a coroa e as letras baseadas na grade da fonte Arquibancada. A faixa da temporada fica em `modos.js` e `arcade.css`.
 - `pressao.js` controla as rivalidades, a memória do adversário e a pressão nas cobranças decisivas.
+- `tutorial.js` conduz o treino com um placar temporário.
+- `guia.js` desenha os exemplos dos controles e `tutorial.css` organiza os botões em cada tela.
 - `final.js` identifica o lance decisivo, encena a vitória ou a derrota e sincroniza as transições com a festa.
 - `entrada.js` desenha o túnel de acesso, as bandeiras e a recepção no campo.
 - `cobrador.js` sorteia as reações e anima o cobrador.

@@ -9,10 +9,15 @@ const defenseLimit=6000;
 let defenseLeft=0,defenseUntil=null,stayCenter=false;
 function layout(){
  W=innerWidth;H=innerHeight;C=W/2;// Uma grade para a bola, a trave, a mira e os personagens. O toque continua em pixels CSS.
- pixel=clamp(540/Math.min(W,H*1.35),.52,1);
+ pixel=clamp((aula?815:540)/Math.min(W,H*1.35),.52,1);
  field.width=Math.round(W*pixel);field.height=Math.round(H*pixel);ctx.setTransform(field.width/W,0,0,field.height/H,0,0);ctx.imageSmoothingEnabled=false;
  G=Math.min(W*(W<H?.9:.77),H*1.065);GH=G*.345;L=C-G/2;B=Math.max(.49*H,.572*H-(H-G)*.16);T=B-GH;
  if(T<Math.min(150,H*.223)){T=Math.min(150,H*.223);B=T+GH}
+ // Preserve o espaço de leitura acima da trave em tablets e janelas quase quadradas.
+ if(aula&&H>=415&&W/H<1.33){
+  const livre=Math.min(.635*H-GH,topoPlacarAula()+104);
+  if(T<livre){T=livre;B=T+GH}
+ }
  spot=.804*H;R=Math.min(H*.032,Math.max(15,G*.035));
 }
 window.addEventListener('resize',()=>{if(screen==='match'){layout();projectStadium()}});
@@ -27,15 +32,16 @@ function startMatch(){
  <div class="instructions box" role="status" id="hint"></div>
  <div id="handoff" hidden></div>
  <button id="sceneSkip" class="alt" onclick="skipScene()" hidden>PULAR</button>
- <button id="skip" class="alt" onclick="skipReplay()" hidden>PULAR REPLAY</button>`);
+ <button id="skip" class="alt" onclick="skipReplay()" hidden>PULAR REPLAY</button>${aula?controlesAula():''}`);
  clearMatchSelection();
  layout();prepareArena();cancelAnimationFrame(loopId);
  if(won(career.kicks)!==-1)endKick();
- else if(needsEntrance())openScene('entry');
+ else if(!aula&&needsEntrance())openScene('entry');
  else turn();
  if(screen==='match'){last=performance.now();loopId=requestAnimationFrame(frame)}
 }
 function board(){
+ if(aula){$('board').hidden=true;return}
  if(replaying){
   $('board').innerHTML='<span role="status" style="position:absolute;clip-path:inset(50%)">REPLAY • 0,4×</span>';
   return
@@ -57,6 +63,7 @@ function matchPoint(kicks){
  return [true,false].some(goal=>won(kicks.map((list,i)=>i===n?list.concat(goal):list))!==-1)
 }
 function hint(label,ico='mouse'){
+ if(aula){$('hint').hidden=true;return}
  const h=$('hint');h.className='instructions box'+(!ico?' result':'');
  h.innerHTML=(ico?icon(ico):'')+'<span>'+label+'</span>';h.style.visibility='';h.style.color='';h.hidden=false
 }
@@ -74,13 +81,14 @@ function turn(){
   // Duplas salvas anteriormente guardavam apenas as duas coordenadas.
   [gloveX,gloveY,stayCenter=false]=career.dive;return handoff()
  }
+ if(aula)return prepararJogadaAula();
  if(!localGame())planTurn();
  if(decisive){
   mode='place';field.style.cursor='default';hint('<b>Vale a partida!</b>','cup')
  }else readyKick()
 }
 function readyKick(){
- if(!localGame())chooseGesture();
+ if(!localGame()&&!aula)chooseGesture();
  const shooter=localGame()?false:attacking;
  mode=shooter?'aim':'defend';elapsed=0;field.style.cursor=shooter?'pointer':'crosshair';
  if(shooter)return aimHint();
@@ -151,6 +159,7 @@ function cancelAim(){
 function release(e){
  if(mode!=='rise')return;
  const held=inputTime(e)-press.start;
+ if(aula&&e&&!gestoDaAula(held))return cancelAim();
  if(held<=tapLimit){
   // A pausa pode interromper o gesto, mas nunca deve disparar um chute.
   if(!e)return cancelAim();
@@ -190,6 +199,7 @@ function launch(){
  mode='run';elapsed=0;$('hint').style.visibility='hidden';field.style.cursor='default'
 }
 function record(){
+ if(aula)return registrarAula();
  const goal=result==='goal',good=localGame()?goal:goal===attacking;
  const msg=woodwork?'TRAVE E GOL!':{goal:attacking||localGame()?'GOOOOL!':'GOL DELES!',out:'PRA FORA!',post:'NA TRAVE!',save:!attacking||localGame()?'DEFESAÇA!':'PEGOU!'}[result];
  career.kicks[attacking?0:1].push(goal);delete career.dive;
@@ -243,7 +253,7 @@ field.addEventListener('pointerdown',e=>{
  else if(mode==='defend'){
   if(!defenseOpen())return;
   const x=(e.clientX-L)/G,y=(e.clientY-T)/GH;
-  if(x<-.04||x>1.04||y<-.1||y>1.1){hint('<b>Toque dentro do gol</b> para pular','target');return}
+  if(x<-.04||x>1.04||y<-.1||y>1.1){if(aula)avisoAula('DENTRO DO GOL');hint('<b>Toque dentro do gol</b> para pular','target');return}
   chooseDefense(clamp(x,.035,.965),clamp(y,.08,.93))
  }
 });
@@ -281,6 +291,7 @@ function advance(dt){
   if(replaying){mode='result';elapsed=0}
   else record()
  }
+ if(aula&&mode==='result'){if(elapsed>=1540)aposJogadaAula();return}
  if(mode==='result'&&elapsed>=tempoDeResultado()){
   // A pressão é calculada antes da batida. Só o placar fechado autoriza o replay.
   if(!replaying&&won(career.kicks)!==-1)startReplay();
@@ -296,10 +307,10 @@ function frame(now){
  if(mode!=='handoff')draw();
  loopId=requestAnimationFrame(frame)
 }
-function line(x,y,u,v,color,width){
- ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+function line(x,y,u,v,color,width,g=ctx){
+ g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
 }
-function oval(x,y,a,b,color){ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function oval(x,y,a,b,color,g=ctx){g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fillStyle=color;g.fill()}
 function stadium(){
  paintArena();
  line(0,B,W,B,'#efffdde0',Math.max(2,H*.004));
@@ -340,6 +351,24 @@ const sprite=document.createElement('canvas');sprite.width=sprite.height=112;
 const p=sprite.getContext('2d');
 const ink='#0a1431';
 function px(x,y,w,h,c){p.fillStyle=c;p.fillRect(Math.round(x),Math.round(y),w,h)}
+// Emblema de 5 pixels no lado esquerdo de quem veste a camisa.
+// Usa a paleta do clube mesmo no uniforme alternativo do goleiro.
+function escudoNoPeito(id,top){
+ const [,,primaria,secundaria,terceira]=teams[id];
+ const redondo=[2,4,5,9,10,13,INTER].includes(id);
+ const a='#'+primaria,b='#'+secundaria;
+ if(redondo){
+  px(3,top,3,5,ink);px(2,top+1,5,3,ink);
+  px(3,top+1,3,3,a==='#ffffff'?b:a);
+  px(3,top+1,3,1,'#fff');px(4,top+2,1,1,'#fff')
+ }else{
+  px(2,top,5,4,ink);px(3,top+4,3,1,ink);px(4,top+5,1,1,ink);
+  px(3,top+1,3,1,id===SPECIAL?b:'#fff');
+  px(3,top+2,3,2,a);px(4,top+4,1,1,b);
+  px(4,top+2,1,2,b);
+  if(id===8||id===16||id===BRAZIL||id===7)px(5,top+2,1,2,'#'+terceira)
+ }
+}
 // Números desenhados no próprio sprite para se manterem nítidos durante o salto.
 const kitDigits=[
  [7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],
@@ -404,7 +433,7 @@ function head(front,y,skin,hair,style,q=null){
  if(style===2){px(-8,-15,16,3,'#332322');px(-6,-17,12,4,'#302229');px(-3,-18,6,2,'#312127')}
  p.restore()
 }
-function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null){
+function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,destino=ctx){
  const id=act?.team??(isGK?(attacking?foe:career.player):(attacking?career.player:foe));
  let [name,abbr,a,b,c,style]=teams[id];a='#'+a;b='#'+b;c='#'+c;
  let styleID=(id+(act?.slot??jersey))%4;
@@ -416,7 +445,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null)
  let socks=attacking||!isGK?a:b;
  if(id===BRAZIL){shorts=c;socks='#ffffff'}
  if(isGK||act?.goalie){
-  const rivalGK=act?.goalie?id!==career.player:attacking;
+  const rivalGK=act?.rivalGK??(act?.goalie?id!==career.player:attacking);
   a=rivalGK?'#ff8c11':'#22f4ec';b=rivalGK?'#ffeb42':'#0a92c1';style='g';socks=a;shorts=ink
  }
  let idle=act||rig?.stationary?0:Math.sin(clock*.005)*1.15*(1-move)+(rig?.gesture?.bob||0);
@@ -456,25 +485,29 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null)
  if(style==='h'||style==='b'){px(-9,sy+3,18,4,b);px(-8,sy+(style==='h'?11:7),16,4,style==='b'?c:b)}
  if(style==='v'){for(let k=-1;k<=1;k++){px(k*7-2,sy,4,16,b);if(c==='#ffffff'&&!special)px(k*7+2,sy,1,15,c)}}
  if(style==='d')poly([-8,sy,-4,sy-1,9,hy-3,8,hy+1,5,hy+1,-9,sy+4],b);
- if((isGK||act?.goalie)&&!act?.costas){px(-8,sy+3,16,3,b);px(-7,sy+7,14,2,b);px(4,sy+2,3,4,'#'+teams[id][2])}
+ const frente=isGK?!act?.costas:!!act?.front;
+ if((isGK||act?.goalie)&&frente){px(-8,sy+3,16,3,b);px(-7,sy+7,14,2,b)}
  px(-8,hy-2,16,3,'#01173b47');px(6,sy+1,2,13,'#02154647');px(-8,sy+1,2,12,'#ffffff42');
  px(-4,sy-2,8,3,special?'white':b);
  if(special){
   px(-9,hy+1,1,6,b);px(8,hy+1,1,6,b);
   for(let s of [-1,1])px(s*7-2,sy-1,4,1,'white')
  }
- const n=act?.number??(isGK?'1':String((special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]));
- kitNumber(n,hy-2,id,isGK||act?.goalie);
+ if(frente)escudoNoPeito(id,sy+3);
+ else{
+  const n=act?.number??(isGK?1:(special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]);
+  kitNumber(n,hy-2,id,isGK||act?.goalie)
+ }
  const neck=sy-4+crouch*5+Math.round(act?.nod||0);
  if(act?.cabeca){p.save();p.translate(Math.round(act.cabeca),0)}
- head(isGK ? !act?.costas : act?.front,neck,skin,hair,styleID,rig?.gesture??act?.look);
+ head(frente,neck,skin,hair,styleID,rig?.gesture??act?.look);
  if(act?.cabeca)p.restore();
  if(act)detailsPlayer(act,skin,neck,sy);
  if(isGK){
   if(rig.reacao)detalhesGoleiro(rig,a);
   else keeperDetails(rig,a)
  }
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale((act?.largura??1)*size/67,size/67);ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-56,-56);ctx.restore()
+ destino.save();destino.translate(x,y);destino.rotate(angle);destino.scale((act?.largura??1)*size/67,size/67);destino.imageSmoothingEnabled=false;destino.drawImage(sprite,-56,-56);destino.restore()
 }
 // Posições das articulações no espaço do sprite (67 unidades de altura).
 // A projeção da chuteira, do joelho ou do braço mais baixo define o apoio.
@@ -516,6 +549,10 @@ function keeperPose(flight,ms){
  }
  const tx=result==='save'?mix(gloveX,shotX,.92):gloveX;
  const ty=result==='save'?mix(gloveY,shotY,.92):gloveY;
+ return mergulho(flight,ms,tx,ty,C,B,G,GH,idle,mode==='result'&&career.decisao?.tipo==='sofrido')
+}
+function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false){
+ const size=GH*.75,unit=size/67;
  const dx=tx-.5,dir=Math.sign(dx),side=easeKeeper((Math.abs(dx)-.025)/.15);
  const low=(1-side)*easeKeeper((ty-.49)/.35);
  const reach=mix(easeKeeper((.66-ty)/.30),1,side);
@@ -535,7 +572,6 @@ function keeperPose(flight,ms){
  const slide=clamp(ms/(duration+185));
  const noChao=160,levantar=515;
  // Se sofreu o gol do título, o goleiro completa a queda e permanece no chão.
- const ficaCaido=mode==='result'&&career.decisao?.tipo==='sofrido';
  const recover=ficaCaido?0:easeKeeper((landed-noChao)/levantar);
  const impact=Math.sin(Math.PI*clamp(landed/180));
  const bend=clamp(low*flight*(1-fall)+impact*.54+Math.sin(Math.PI*recover)*.83);
@@ -564,15 +600,15 @@ function goalie(flight){
  oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
  athlete(true,x,y,size,rig.angle,stretch,0,rig,null,rig.reacao)
 }
-function football(x,y,r,spin){
- ctx.save();ctx.translate(x,y);ctx.rotate(spin);ctx.scale(r,r);
- oval(0,0,1,1,'#fff');ctx.clip();ctx.strokeStyle=ink;ctx.lineWidth=.09;ctx.stroke();
+function football(x,y,r,spin,g=ctx){
+ g.save();g.translate(x,y);g.rotate(spin);g.scale(r,r);
+ oval(0,0,1,1,'#fff',g);g.clip();g.strokeStyle=ink;g.lineWidth=.09;g.stroke();
  for(let i=0;i<5;i++){
-  ctx.rotate(2*Math.PI/5);line(0,-.35,0,-.78,ink,.045);
-  ctx.beginPath();ctx.moveTo(-.32,-1);ctx.lineTo(-.24,-.81);ctx.lineTo(0,-.71);ctx.lineTo(.24,-.81);ctx.lineTo(.32,-1);ctx.fillStyle=ink;ctx.fill()
+  g.rotate(2*Math.PI/5);line(0,-.35,0,-.78,ink,.045,g);
+  g.beginPath();g.moveTo(-.32,-1);g.lineTo(-.24,-.81);g.lineTo(0,-.71);g.lineTo(.24,-.81);g.lineTo(.32,-1);g.fillStyle=ink;g.fill()
  }
- ctx.beginPath();for(let i=0;i<5;i++)ctx.lineTo(Math.sin(i*1.257)*.394,-Math.cos(i*1.257)*.394);ctx.fill();
- let shade=ctx.createRadialGradient(-.33,-.45,.16,-.18,-.35,1.3);shade.addColorStop(0,'#ffffff33');shade.addColorStop(.55,'#a6d0ff00');shade.addColorStop(1,'#1021539c');oval(0,0,1,1,shade);ctx.restore()
+ g.beginPath();for(let i=0;i<5;i++)g.lineTo(Math.sin(i*1.257)*.394,-Math.cos(i*1.257)*.394);g.fill();
+ let shade=g.createRadialGradient(-.33,-.45,.16,-.18,-.35,1.3);shade.addColorStop(0,'#ffffff33');shade.addColorStop(.55,'#a6d0ff00');shade.addColorStop(1,'#1021539c');oval(0,0,1,1,shade,g);g.restore()
 }
 // Vinheta do replay: letras do título, bola do jogo e chamas animadas.
 // A coordenada (0,0) é o centro da palavra. Os elementos laterais não deslocam o texto.
@@ -646,8 +682,8 @@ function replayOverlay(){
  drawReplayMark(reducedMotion?0:ms/400);
  ctx.restore()
 }
-function target(x,y,col,r){
- oval(x,y,r,r,'#06143575');ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=col;ctx.stroke();oval(x,y,r*.25,r*.25,col)
+function target(x,y,col,r,g=ctx){
+ oval(x,y,r,r,'#06143575',g);g.strokeStyle=ink;g.lineWidth=6;g.stroke();g.lineWidth=3;g.strokeStyle=col;g.stroke();oval(x,y,r*.25,r*.25,col,g)
 }
 // Cronômetro na faixa de grama entre a linha do gol e a pequena área.
 function drawDefenseTimer(){
@@ -680,15 +716,17 @@ function aimGuide(){
  const x=L+G*aimX,y=T+GH*aimY;
  let good=aimX>.026&&aimX<.974&&aimY>.069;
  let color=good?(mode==='locked'?'#40ff98':'#ffe228'):'#ff5b47';
- let r=clamp(G*.018,9,17);
+ desenharSeta(ctx,C,spot,R,x,y,clamp(G*.018,9,17),color,clock)
+}
+function desenharSeta(ctx,C,spot,R,x,y,r,color,clock){
  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(x-C,spot-y));
  let dist=Math.hypot(x-C,spot-y)-R*1.22;
  for(let i=r*4.5+(clock*.04)%(r*1.4);i<dist;i+=r*1.4){
- oval(0,i,r*.24,r*.24,'#041632c0');oval(0,i,r*.155,r*.155,'#fffce9')
+ oval(0,i,r*.24,r*.24,'#041632c0',ctx);oval(0,i,r*.155,r*.155,'#fffce9',ctx)
  }
  ctx.beginPath();ctx.moveTo(0,.55*r);ctx.lineTo(1.24*r,2.5*r);ctx.lineTo(.54*r,2.26*r);ctx.lineTo(.54*r,3.98*r);ctx.lineTo(-.54*r,3.98*r);ctx.lineTo(-.54*r,2.26*r);ctx.lineTo(-1.24*r,2.5*r);ctx.closePath();
  ctx.lineJoin='round';ctx.strokeStyle='#07132a';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff8ad';ctx.lineWidth=1.7;ctx.stroke();ctx.restore();
- target(x,y,color,r*.72)
+ target(x,y,color,r*.72,ctx)
 }
 function placeBall(){
  const t=elapsed/placeTime;
@@ -716,6 +754,7 @@ function draw(){
  const z=cameraMove();
  if(z){ctx.translate(C,spot);ctx.scale(1+z,1+z);ctx.translate(-C,-spot)}
  drawField();ctx.restore();vignette();
+ if(aula)desenharAula();
  if(replaying&&mode==='result'&&career.decisao&&!reducedMotion){
   escurecerFinal(1-(tempoDeResultado()-elapsed)/140)
  }

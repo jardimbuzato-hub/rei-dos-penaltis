@@ -1,7 +1,7 @@
 // Seleção de modo, clubes, revezamento local e sequência de adversários.
 let gameType='copa', firstClub=null, weatherChoice=0;
 const localGame=()=>gameType==='dupla';
-const saveGame=()=>put(gameType,career);
+const saveGame=()=>{if(!aula)put(gameType,career)};
 const modes={
  copa:['Clássico','Mata-mata até a taça'],
  dupla:['Multiplayer local','Duas pessoas no mesmo aparelho'],
@@ -51,6 +51,7 @@ function modeArt(key){
  glint(16,26,'#fff9a2');glint(107,42,'#fff9a2')
 }
 function menu(){
+ if(aula)return sairDaAula();
  cancelAnimationFrame(loopId);
  const cards=Object.entries(modes).map(([key,[name,sub]])=>{
   const save=get(key,null);

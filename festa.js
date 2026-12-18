@@ -68,7 +68,6 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK){
   special=false;a=rivalGK?'#ff8c11':'#22f4ec';b=rivalGK?'#ffeb42':'#0a92c1';
   style='g';shorts=ink
  }
- const n=cap?(special?7:10):[4,1,11,0,9,6,2][which];
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  for(let s of [-1,1]){
   let foot=s*(8+Math.round(jump*.6)),fy=29-Math.round((s===Math.sign(index)?jump*.7:0));
@@ -100,9 +99,7 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK){
  px(-8,2,16,2,'#01163855');px(6,-10,2,13,'#02154945');
  px(-4,-13,8,3,special?'#fff':b);
  if(keeper)px(-9,-9,18,3,b);
- kitNumber(n,2,id,keeper);
- if(id===BRAZIL&&!keeper){px(4,-11,4,4,b);px(5,-10,2,2,c)}
- if(special){px(4,-10,4,5,b);px(5,-9,2,3,a);px(5,-12,2,1,b)}
+ escudoNoPeito(id,-9);
  head(true,-16,skin,hair,which%4);
  // Olhos sorrindo, bochechas e boca aberta.
  for(let s of [-1,1]){
