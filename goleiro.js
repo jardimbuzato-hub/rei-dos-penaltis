@@ -128,10 +128,10 @@ function animarGoleiro(pose,nome,t){
    break
   }
   case 'rede':{
-   // Dá meia-volta, segue a bola com a cabeça e abaixa os ombros.
+   // Acompanha o canto com a cabeça, mantendo o peito voltado ao cobrador.
    const direcao=(L+shotX*G)<pose.x?-1:1;
-   const giro=arco(0,.46),ombros=curva(.42,.86);
-   gesto.largura=1-.61*giro;gesto.costas=t>=.23;
+   const ombros=curva(.42,.86);
+   if(t>.14)gesto.face='frustrado';
    gesto.cabeca=direcao*(3*entra-ombros);
    gesto.nod=4*ombros;gesto.chest=-2.5*ombros;
    passo=direcao*5*curva(0,.51);

@@ -1,6 +1,10 @@
-# Rei dos Pênaltis • Brasil 2027 • v8.0.2
+# Rei dos Pênaltis • Brasil 2027 • v8.0.3
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Goleiro de frente • 8.0.3
+
+O goleiro mantém o rosto e o escudo voltados ao cobrador na reação ao gol sofrido, na recuperação após o mergulho e no replay.
 
 ## Visual arcade • 8.0.2
 

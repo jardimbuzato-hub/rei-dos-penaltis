@@ -201,7 +201,6 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
    }
   }
   rig=misturarPose(misturarPose(rig,deJoelhos,levanta),guarda,finaliza);
-  rig.costas=!encaixe&&giro>.72;
   rig.largura=1-.25*giro
  }
  const progresso=t*(1.46-.46*t);
