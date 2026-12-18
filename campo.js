@@ -53,7 +53,7 @@ function board(){
  }
  const stage=localGame()?'J1 × J2':gameType==='invencivel'?'Invencível • '+(career.wins+1):stages[career.stage];
  const penalty=jersey>=5?'Alternadas':(jersey+1)+'ª cobrança';
- const badge=decisive?'<em class="pressure"><span>♥</span> DECISÃO</em>':'';
+ const badge=plano.pressao&&!decisive&&!result?'<em class="pressure"><span>♥</span> PRESSÃO</em>':decisive?'<em class="pressure"><span>♥</span> DECISÃO</em>':'';
  $('board').innerHTML=`<div class="score box">${crest(career.player)}${stats(0,career.player)}<strong>${k[0].filter(Boolean).length} × ${k[1].filter(Boolean).length}</strong>${stats(1,foe)}${crest(foe)}</div>
  <div class="count">${badge}${stage} • ${penalty}</div>`
 }
@@ -68,6 +68,7 @@ function hint(label,ico='mouse'){
  h.innerHTML=(ico?icon(ico):'')+'<span>'+label+'</span>';h.style.visibility='';h.style.color='';h.hidden=false
 }
 function turn(){
+ plano={tipo:'normal'};lance=null;
  gesture=null;reacao=null;reacaoGoleiro=null;
  stayCenter=false;defenseLeft=0;defenseUntil=null;
  attacking=career.kicks[0].length===career.kicks[1].length;
@@ -142,7 +143,7 @@ function aimHint(){
  hint(player+'<b>Toque</b> para chutar ou <b>segure</b> para mirar')
 }
 function horizontalAim(ms){
- return .5+.545*Math.sin(ms*(decisive?1.14:1)/(515-22*career.stage)+phase)
+ return .5+.545*Math.sin(ms*(1+(decisive?.14:0)+(plano.pressao?(decisive?.06:.08):0))/(515-22*career.stage)+phase)
 }
 // Use o instante do evento mesmo se um quadro demorado atrasar seu processamento.
 function inputTime(e){
@@ -178,6 +179,10 @@ function hitsStandingKeeper(){
  return touches(0,-34,10,7)||touches(9,-9,16,1)||touches(14,-1,22,7)||
   touches(3,6,11,18)||touches(7,18,16,33)
 }
+function distanciaDefesa(cpu){
+ const alcance=cpu?(1+.048*strength(foe))*(1-(plano.tempo||0)*.5):1;
+ return Math.hypot((shotX-gloveX)/(cpu?.183:.215),(shotY-gloveY)/(cpu?.42:.495))/alcance
+}
 function resolveShot(){
  const edge=Math.min(shotX,1-shotX);
  const outside=edge<-.026||shotY<-.069;
@@ -185,8 +190,7 @@ function resolveShot(){
  // Contato na face interna da trave desvia a bola para dentro.
  const inside=edge>.008&&shotY>.022;
  const cpu=attacking&&!localGame();
- const reach=cpu?1+.048*strength(foe):1;
- const save=stayCenter?hitsStandingKeeper():Math.hypot((shotX-gloveX)/(cpu?.183:.215),(shotY-gloveY)/(cpu?.42:.495))<=reach;
+ const save=stayCenter?hitsStandingKeeper():distanciaDefesa(cpu)<=1;
  result=outside?'out':post&&!inside?'post':save?'save':'goal';
  woodwork=post&&result==='goal'
 }
@@ -195,7 +199,8 @@ function launch(){
   shotX=aimX;shotY=aimY;
  }else [shotX,shotY]=aiTarget;
  resolveShot();strikeClock=clock;
- if(decisive)pulse();
+ lance=prepararLance();
+ if(decisive||plano.pressao)pulse();
  mode='run';elapsed=0;$('hint').style.visibility='hidden';field.style.cursor='default'
 }
 function record(){
@@ -209,7 +214,7 @@ function record(){
   reacao=reacaoGoleiro=null
  }else [reacao,reacaoGoleiro]=sortearReacoes(result);
  rememberChoice();trackKick(attacking,result);saveGame();board();setTension(false);
- hint(msg,null);$('hint').style.color=good?'#6aff97':'#ffcb4a';
+ hint(lance?.mensagem||msg,null);$('hint').style.color=good?'#6aff97':'#ffcb4a';
  if(woodwork||result==='post'){tone(1440,.36,0,.15);tone(930,.31,.025,.12)}
  crowdReaction(result,localGame()?goal:attacking);mode='result';elapsed=0
 }
@@ -272,7 +277,7 @@ function advance(dt){
  if(derby)derbyDrums();
  if(mode==='entry'||mode==='scene'){advanceScene();return}
  if(['aim','rise','locked','defend'].includes(mode))gloveAudio(dt);
- if(decisive&&!replaying&&clock>=beatAt&&['place','defend','aim','rise','locked'].includes(mode)){
+ if((decisive||plano.pressao)&&!replaying&&clock>=beatAt&&['place','defend','aim','rise','locked'].includes(mode)){
   pressureBeat()
  }
  if(mode==='place'&&elapsed>=placeTime)readyKick();
@@ -287,9 +292,12 @@ function advance(dt){
   }
  }
  if(mode==='run'&&elapsed>=410){mode='fly';elapsed=0;if(!replaying)kickSound()}
- if(mode==='fly'&&elapsed>=435){
+ if(mode==='fly'&&elapsed>=(lance?.duracao||435)){
   if(replaying){mode='result';elapsed=0}
   else record()
+ }
+ if(mode==='result'&&lance?.tipo==='trave'&&!replaying&&elapsed>=180&&elapsed-dt<180){
+  tone(1440,.33,0,.13);tone(930,.28,.025,.12)
  }
  if(aula&&mode==='result'){if(elapsed>=1540)aposJogadaAula();return}
  if(mode==='result'&&elapsed>=tempoDeResultado()){
@@ -398,7 +406,7 @@ function limb(x,y,u,v,w,c){
  p.beginPath();p.moveTo(x+ax,y);p.lineTo(u+ax,v);p.lineWidth=d;p.strokeStyle=color;p.stroke()
  }
 }
-function head(front,y,skin,hair,style,q=null){
+function head(front,y,skin,hair,style,q=null,visual=null){
  p.save();p.translate(0,Math.round(y));
  if(q){
   p.rotate(q.tilt);
@@ -424,6 +432,8 @@ function head(front,y,skin,hair,style,q=null){
    p.restore()
   }else px(-2,-2,4,1,ink)
  }
+ if(visual)visualGoleiro(visual,front,q);
+ else{
  poly([-8,-6,-9,-11,-8,-16,-5,-16,-6,-19,-1,-18,4,-20,4,-18,8,-17,9,-12,8,-6,6,-6,5,-12,1,-11,-4,-12,-6,-10,-6,-6],hair,2.6);
  if(!front){
  px(-7,-12,14,9,hair);px(-5,-4,10,3,hair);px(-7,-6,14,2,'#090c3060');
@@ -431,6 +441,7 @@ function head(front,y,skin,hair,style,q=null){
  }
  px(-6,-15,8,2,'#ffffff36');px(-5,-17,4,2,'#ffffff2a');
  if(style===2){px(-8,-15,16,3,'#332322');px(-6,-17,12,4,'#302229');px(-3,-18,6,2,'#312127')}
+ }
  p.restore()
 }
 function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,destino=ctx){
@@ -440,15 +451,15 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
  let skin=['#ec925a','#a95836','#75402d','#f3ad7d'][styleID],hair=['#372036','#20182d','#20182d','#d9963e'][styleID];
  let shorts=a==='#ffffff'?b:b==='#ffffff'?b:'#131932';
  if(id===15)shorts='#ffffff';
- const special=id===SPECIAL&&!isGK;
+ const kit=isGK||act?.goalie?kitGoleiro(id,act?.oponente):null;
+ const special=id===SPECIAL&&!kit;
  if(special)shorts='#081c47';
  let socks=attacking||!isGK?a:b;
  if(id===BRAZIL){shorts=c;socks='#ffffff'}
- if(isGK||act?.goalie){
-  const rivalGK=act?.rivalGK??(act?.goalie?id!==career.player:attacking);
-  a=rivalGK?'#ff8c11':'#22f4ec';b=rivalGK?'#ffeb42':'#0a92c1';style='g';socks=a;shorts=ink
+ if(kit){
+  ({a,b,skin,hair}=kit);style='g';socks=a;shorts=ink
  }
- let idle=act||rig?.stationary?0:Math.sin(clock*.005)*1.15*(1-move)+(rig?.gesture?.bob||0);
+ const idle=rig?rig.gesture?.bob||0:act?0:Math.sin(clock*.005)*1.15*(1-move);
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  const crouch=placing?.crouch||0;
  let hy=Math.round(4+idle*(1-crouch)+14*crouch),sy=hy-15+Math.round(4*crouch);
@@ -485,8 +496,8 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
  if(style==='h'||style==='b'){px(-9,sy+3,18,4,b);px(-8,sy+(style==='h'?11:7),16,4,style==='b'?c:b)}
  if(style==='v'){for(let k=-1;k<=1;k++){px(k*7-2,sy,4,16,b);if(c==='#ffffff'&&!special)px(k*7+2,sy,1,15,c)}}
  if(style==='d')poly([-8,sy,-4,sy-1,9,hy-3,8,hy+1,5,hy+1,-9,sy+4],b);
- const frente=isGK?!act?.costas:!!act?.front;
- if((isGK||act?.goalie)&&frente){px(-8,sy+3,16,3,b);px(-7,sy+7,14,2,b)}
+ const frente=isGK?!(act?.costas||rig?.costas):!!act?.front;
+ if(kit&&frente)desenhoCamisa(kit,sy);
  px(-8,hy-2,16,3,'#01173b47');px(6,sy+1,2,13,'#02154647');px(-8,sy+1,2,12,'#ffffff42');
  px(-4,sy-2,8,3,special?'white':b);
  if(special){
@@ -500,14 +511,14 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
  }
  const neck=sy-4+crouch*5+Math.round(act?.nod||0);
  if(act?.cabeca){p.save();p.translate(Math.round(act.cabeca),0)}
- head(frente,neck,skin,hair,styleID,rig?.gesture??act?.look);
+ head(frente,neck,skin,hair,styleID,rig?.gesture??act?.look??rig?.expressao,kit);
  if(act?.cabeca)p.restore();
  if(act)detailsPlayer(act,skin,neck,sy);
  if(isGK){
   if(rig.reacao)detalhesGoleiro(rig,a);
   else keeperDetails(rig,a)
  }
- destino.save();destino.translate(x,y);destino.rotate(angle);destino.scale((act?.largura??1)*size/67,size/67);destino.imageSmoothingEnabled=false;destino.drawImage(sprite,-56,-56);destino.restore()
+ destino.save();destino.translate(x,y);destino.rotate(angle);destino.scale((act?.largura??rig?.largura??1)*size/67,size/67);destino.imageSmoothingEnabled=false;destino.drawImage(sprite,-56,-56);destino.restore()
 }
 // Posições das articulações no espaço do sprite (67 unidades de altura).
 // A projeção da chuteira, do joelho ou do braço mais baixo define o apoio.
@@ -530,65 +541,6 @@ function keeperRig(angle,reach,fold,bend,low,lean){
  });
  return {angle,support,parts}
 }
-function keeperPose(flight,ms){
- const size=GH*.75,unit=size/67;
- if(stayCenter&&(mode==='run'||mode==='fly'||mode==='result')){
-  const rig=keeperRig(0,0,0,0,0,0);
-  rig.stationary=true;
-  return {x:C,y:B-rig.support*unit,size,rig,stretch:0,clearance:0,recuperadoEm:0}
- }
- const idle=C+Math.sin(clock*.0033)*G*.022;
- if(!flight){
-  const q=gesturePose();
-  const bend=(mode==='run'?Math.sin(Math.PI*clamp(elapsed/410))*.42:0)+(q?.bend||0);
-  const rig=keeperRig(0,0,0,bend,0,0);
-  if(q)animateGesture(rig,q);
-  const clearance=q?.lift||0;
-  const x=mix(idle,C,q?.fade||0)+(q?.shift||0)*unit;
-  return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch:0,clearance}
- }
- const tx=result==='save'?mix(gloveX,shotX,.92):gloveX;
- const ty=result==='save'?mix(gloveY,shotY,.92):gloveY;
- return mergulho(flight,ms,tx,ty,C,B,G,GH,idle,mode==='result'&&career.decisao?.tipo==='sofrido')
-}
-function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false){
- const size=GH*.75,unit=size/67;
- const dx=tx-.5,dir=Math.sign(dx),side=easeKeeper((Math.abs(dx)-.025)/.15);
- const low=(1-side)*easeKeeper((ty-.49)/.35);
- const reach=mix(easeKeeper((.66-ty)/.30),1,side);
- const rotation=dir*side*(1.08+ty*.49);
- const hit=keeperRig(rotation,reach,side*.78,low,low,0);
- const hands=(hit.parts[0].wy+hit.parts[1].wy)/2;
- const contact=Math.max(hit.support,(1-ty)*GH/unit+hands*Math.cos(rotation));
- const extend=Math.min(Math.abs(dx)*G*.83,Math.abs(hands*Math.sin(rotation))*unit);
- const targetX=C+dx*G-dir*extend;
- const lateral=flight*(1.38-.38*flight);
- let x=mix(idle,targetX,lateral);
- const apex=side*7+reach*4;
- // Uma bola alta pede mais tempo de queda. A bola rasteira termina com um mergulho curto.
- const drop=contact-mix(33,12,side);
- const duration=clamp(140+4.9*drop,120,435);
- const fall=clamp(ms/duration),landed=Math.max(0,ms-duration);
- const slide=clamp(ms/(duration+185));
- const noChao=160,levantar=515;
- // Se sofreu o gol do título, o goleiro completa a queda e permanece no chão.
- const recover=ficaCaido?0:easeKeeper((landed-noChao)/levantar);
- const impact=Math.sin(Math.PI*clamp(landed/180));
- const bend=clamp(low*flight*(1-fall)+impact*.54+Math.sin(Math.PI*recover)*.83);
- const turn=mix(rotation*easeKeeper(flight),dir*side*Math.PI/2,fall);
- const fold=side*mix(.78*flight,1,fall)*(1-recover);
- const stretch=reach*easeKeeper(flight)*(1-easeKeeper((ms-duration*.55)/310));
- const brace=side*easeKeeper((ms-duration*.58)/215)*(1-recover);
- const rig=keeperRig(turn*(1-recover),stretch,fold,bend,low*flight*(1-fall),brace);
- x+=dir*side*unit*(9*slide*(2-slide)-7*recover);
- let elevation=mix(33,contact,flight)+apex*4*flight*(1-flight);
- if(ms>0){
-  const end=mix(33,12,side);
-  elevation=contact-(contact-end)*fall*fall;
- }
- const clearance=fall===1?0:Math.max(0,elevation-rig.support);
- return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch,clearance,recuperadoEm:duration+noChao+levantar}
-}
 function goalie(flight){
  const pose=keeperPose(flight,mode==='result'?elapsed:0);
  if(mode==='result'){
@@ -598,7 +550,8 @@ function goalie(flight){
  const {x,y,size,rig,stretch,clearance}=pose;
  const spread=Math.abs(Math.sin(rig.angle)),lift=clamp(clearance/45);
  oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
- athlete(true,x,y,size,rig.angle,stretch,0,rig,null,rig.reacao)
+ athlete(true,x,y,size,rig.angle,stretch,0,rig,null,rig.reacao);
+ return pose
 }
 function football(x,y,r,spin,g=ctx){
  g.save();g.translate(x,y);g.rotate(spin);g.scale(r,r);
@@ -761,10 +714,10 @@ function draw(){
 }
 function drawField(){
  stadium();net();
- let moving=mode==='run'||mode==='fly'||mode==='result',flight=mode==='result'?1:mode==='fly'?clamp(elapsed/435):0;
+ let moving=mode==='run'||mode==='fly'||mode==='result',flight=mode==='result'?1:mode==='fly'?clamp(elapsed/(lance?.duracao||435)):0;
  let approach=mode==='run'?clamp(elapsed/410):moving?1:0;
  let after=mode==='result'?clamp(elapsed/650):0;
- goalie(flight);
+ const pose=goalie(flight);
  if(mode==='place'){placeBall();weatherOverlay();return}
  if(mode==='defend'){
   ctx.save();ctx.strokeStyle='#42f6ed';ctx.lineWidth=3;ctx.setLineDash([11,9]);ctx.lineDashOffset=-clock*.022;ctx.strokeRect(L+8,T+8,G-16,GH-14);ctx.restore();
@@ -800,9 +753,12 @@ function drawField(){
    }else{y-=after*GH*.43;x+=after*G*(shotX-.5)*.55;r*=1-.48*after}
   }
  }
+ if(flight>0&&lance?.contato){
+  ({x,y,r,ground}=bolaNaDefesa(pose,flight,{x,y,r,ground}))
+ }
  oval(x,ground,r*.93,r*.21,'#031e3659');
  if(mode==='fly')line(x+(C-x)*.14,y+(spot-y)*.14,x,y,'#ffffff77',r*.93);
- football(x,y,r,flight*8+after*4+.23);
+ football(x,y,r,flight*8+(lance?.tipo==='encaixe'?0:after*4)+.23);
  // O rebote fica atrás do cobrador, inclusive em celulares deitados.
  if(reacting)shotReaction(sX,sY,h*.95);
  weatherOverlay();

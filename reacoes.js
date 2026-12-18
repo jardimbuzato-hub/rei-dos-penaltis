@@ -52,7 +52,7 @@ function detailsPlayer(act,skin,y,sy){
  if(act.arms)for(const arm of act.arms){
   if(!arm.front)continue;
   if(act.kitGloves){
-   limb(arm.ex,arm.ey,arm.wx,arm.wy,4.6,act.team===career.player?'#22f4ec':'#ff8c11');
+   limb(arm.ex,arm.ey,arm.wx,arm.wy,4.6,kitGoleiro(act.team).a);
    continue
   }
   limb(arm.ex,arm.ey,arm.wx,arm.wy,4.6,skin);
@@ -78,7 +78,7 @@ function figure(x,ground,h,act,angle=0,jump=0){
 }
 function walkingPlayer(team,slot,phase,front=false,run=false){
  const stride=Math.sin(phase),speed=run?1.55:1;
- return {team,slot,front,number:[10,9,7,11,8,5,6,2,3,4,1][slot%11],captain:slot===0,
+ return {team,slot,front,goalie:slot===10,kitGloves:slot===10,number:[10,9,7,11,8,5,6,2,3,4,1][slot%11],captain:slot===0,
   hip:-Math.abs(stride)*1.5*speed,
   arms:bothSides(s=>{
    const swing=s*stride*speed;

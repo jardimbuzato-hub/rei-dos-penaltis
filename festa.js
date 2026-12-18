@@ -17,14 +17,14 @@ function party(team,other=null,score=null,first=false){
  function tick(now){
   if(screen!=='party'||canvas!==$('celebration'))return;
   const time=reduce?1.6:continuacao+(now-start)/1000;
-  victoryFrame(g,team,time,colors);
+  victoryFrame(g,team,time,colors,false,other);
   fireworks($('fires'),time,colors);
   if(time>.75&&!shout){shout=true;crowdReaction('goal',true)}
   if(!reduce)requestAnimationFrame(tick)
  }
  requestAnimationFrame(tick);
 }
-function victoryFrame(g,team,t,colors,rivalGK=false){
+function victoryFrame(g,team,t,colors,rivalGK=false,oponente){
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,306,132);g.imageSmoothingEnabled=false;
  let cycle=t%5.8;
  const prog=clamp((cycle-.18)/.68);
@@ -54,24 +54,24 @@ function victoryFrame(g,team,t,colors,rivalGK=false){
   const x=Math.round(153+i*40+(cap?0:2*Math.sin(phase*.5))),floor=125-side*4;
   const y=Math.round(floor-jump-33*scale);
   g.fillStyle='#062a33a8';g.beginPath();g.ellipse(x,floor,17*scale-jump*.22,3,0,0,2*Math.PI);g.fill();
-  partyPlayer(g,x,y,scale,team,i,phase,lift,jump,rivalGK);
+  partyPlayer(g,x,y,scale,team,i,phase,lift,jump,rivalGK,oponente);
  }
 }
-function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK){
+function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK,oponente){
  const cap=index===0,which=index+3;
- const skin=['#b76d43','#80452e','#f5ae74','#d88552','#965232','#ee9c5b','#713f2d'][which];
- const hair=['#312039','#15152b','#bb652e','#211526','#16122c','#ebac46','#1f172b'][which];
+ let skin=['#b76d43','#80452e','#f5ae74','#d88552','#965232','#ee9c5b','#713f2d'][which];
+ let hair=['#312039','#15152b','#bb652e','#211526','#16122c','#ebac46','#1f172b'][which];
  let [,,a,b,c,style]=teams[id];a='#'+a;b='#'+b;c='#'+c;
  let special=id===SPECIAL,shorts=id===BRAZIL?c:special?'#091f51':id===15?'#fff':a==='#ffffff'||b==='#ffffff'?b:ink;
- const keeper=index===-2;
+ const keeper=index===-2,kit=keeper?kitGoleiro(id,oponente):null;
  if(keeper){
-  special=false;a=rivalGK?'#ff8c11':'#22f4ec';b=rivalGK?'#ffeb42':'#0a92c1';
+  special=false;({a,b,skin,hair}=kit);
   style='g';shorts=ink
  }
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  for(let s of [-1,1]){
   let foot=s*(8+Math.round(jump*.6)),fy=29-Math.round((s===Math.sign(index)?jump*.7:0));
-  limb(s*4,5,s*7,17,6,skin);limb(s*7,17,foot,fy,5,id===BRAZIL?'white':a);
+  limb(s*4,5,s*7,17,6,skin);limb(s*7,17,foot,fy,5,!keeper&&id===BRAZIL?'white':a);
   px(s*7-3,16,6,2,b);px(s*7-3,19,6,1,'white');
   limb(foot,fy,foot+3*s,fy+1,4,ink);px(foot-2,fy,5,2,special?'white':'#ff651b');
   limb(s*4,4,s*5,10,8,shorts);
@@ -98,9 +98,9 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK){
  if(style==='d')poly([-9,-12,-5,-13,9,0,8,4,4,4,-9,-8],b);
  px(-8,2,16,2,'#01163855');px(6,-10,2,13,'#02154945');
  px(-4,-13,8,3,special?'#fff':b);
- if(keeper)px(-9,-9,18,3,b);
+ if(keeper)desenhoCamisa(kit,-12);
  escudoNoPeito(id,-9);
- head(true,-16,skin,hair,which%4);
+ head(true,-16,skin,hair,which%4,null,kit);
  // Olhos sorrindo, bochechas e boca aberta.
  for(let s of [-1,1]){
   px(s*4-2,-25,4,6,skin);px(s*4-2,-23,4,2,ink);px(s*4-1,-24,2,1,ink);

@@ -157,7 +157,8 @@ function roundReport(cup,lost=false){
 }
 function matchup(a,b,center='VS'){
  const side=i=>'<div class="side">'+crest(i)+teams[i][0]+'</div>';
- return gameLabel(a,b)+'<div class="versus">'+side(a)+'<b>'+center+'</b>'+side(b)+'</div>'
+ const perfil=center==='VS'&&!localGame()?'<div class="level perfilGoleiro">Goleiro rival • '+titulares[b][2]+'</div>':'';
+ return gameLabel(a,b)+'<div class="versus">'+side(a)+'<b>'+center+'</b>'+side(b)+'</div>'+perfil
 }
 function bracket(n=career.stage){
  if(career.awaitDraw)return roundReport(career);

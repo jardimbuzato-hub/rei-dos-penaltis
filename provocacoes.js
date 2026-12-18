@@ -1,20 +1,27 @@
-// Cada lado vê uma rodada completa antes da próxima mistura.
-// No multiplayer, os dois cobradores compartilham a mesma sequência.
-const keeperGestures=['chamar','apontar','luvas','pulinhos','sorriso','danca'];
-const gestureBags=[[],[],[]],lastGestures=[null,null,null];
+// Perfis com repertório próprio. A direção de cada gesto é independente da defesa.
+const gestosPorPerfil={
+ Provocador:['chamar','apontar','sorriso','ouvido','danca'],
+ Agitado:['pulinhos','danca','luvas','chamar'],
+ Muralha:['luvas','apontar','chamar'],
+ Frio:['luvas','pulinhos']
+};
+const gestureBags={},lastGestures={};
 let gesture=null;
 function chooseGesture(){
- const key=localGame()?2:attacking?0:1;
- const bag=gestureBags[key];
+ const perfil=perfilNaMeta(),key=(attacking?'rival':'meu')+perfil;
+ const bag=gestureBags[key]??=[];
+ if(!plano.pressao&&Math.random()<{Frio:.76,Muralha:.33,Agitado:.08,Provocador:.10}[perfil]){
+  gesture=null;return
+ }
  if(!bag.length){
-  bag.push(...shuffle(keeperGestures.slice()));
+  bag.push(...shuffle(gestosPorPerfil[perfil].slice()));
   if(bag.at(-1)===lastGestures[key]){
    const last=bag.length-1;
    [bag[0],bag[last]]=[bag[last],bag[0]]
   }
  }
  // Nos clássicos, a provocação de pedir mais barulho abre a disputa.
- const kind=derby&&(jersey===0||jersey%3===2)?'ouvido':bag.pop();
+ const kind=derby&&perfil!=='Frio'&&jersey===0?'ouvido':bag.pop();
  lastGestures[key]=kind;
  // Direção cênica independente da escolha da defesa, inclusive no jogo em dupla.
  gesture={kind,dir:Math.random()<.5?-1:1,start:clock}
@@ -131,7 +138,17 @@ function paintGlove(a){
   px(s>0?x:x-11,y-4,12,5,ink);px(s>0?x:x-10,y-3,11,3,'#fff');
   px(x-3,y-6,5,4,ink);px(x-2,y-5,3,3,'#fff')
  }
- px(x-4,y-4,8,9,ink);px(x-3,y-3,6,7,'white');px(x-3,y+2,6,2,'#80beed');px(x-4,y,2,3,'#e9f8ff');
+ // Dedos acolchoados, polegar, palma e cinta. As luvas acompanham o antebraço.
+ const lado=Math.sign(x)||1;
+ p.save();p.translate(Math.round(x),Math.round(y));
+ if(a.baixa)p.rotate(Math.PI);
+ p.scale(lado,1);
+ px(-5,-5,10,10,ink);px(-4,-6,8,3,ink);px(-3,-7,5,2,ink);
+ px(-7,-1,4,5,ink);px(-6,0,3,3,'#a7d5ff');
+ px(-4,-4,8,7,'#d6eeff');px(-3,-5,6,7,'#fff');px(-2,-6,4,2,'#fff');
+ for(let j=-2;j<=2;j+=2)px(j,-4,1,3,'#92c1ed');
+ px(-3,1,6,2,'#5493d2');px(-4,3,8,3,ink);px(-3,3,6,2,'#ffcb24');px(-3,3,3,1,'#fff');
+ p.restore();
  if(a.curl!=null){
   const d=Math.round(5*(1-a.curl));
   px(x-4,y-4-d,8,5+d,ink);px(x-3,y-3-d,6,4+d,'#fff');
@@ -141,12 +158,12 @@ function paintGlove(a){
 }
 function keeperDetails(rig,gloveColor){
  const q=rig.gesture;
- if(!q)return;
  for(const arm of rig.parts){
   if(!arm.front)continue;
   limb(arm.ex,arm.ey,arm.wx,arm.wy,4.5,gloveColor);
   paintGlove(arm)
  }
+ if(!q)return;
  p.save();p.globalAlpha=q.fade;
  const yellow='#ffe945';
  if(q.flash>0){

@@ -35,7 +35,7 @@ function sortearReacoes(resultado){
   const tipo=gol?'gol':'erro';
   cobrador=proximoGesto(memoria,tipo,repertorio[tipo]);
   const opcoes=repertorioGoleiro[resultado];
-  if(opcoes){
+  if(opcoes&&lance?.tipo!=='encaixe'){
    const nome=proximoGesto(memoria,resultado,opcoes);
    const inicio=Math.max(780,keeperPose(1,0).recuperadoEm,woodwork?960:0);
    goleiro={nome,inicio}

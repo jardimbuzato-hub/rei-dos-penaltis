@@ -1,6 +1,21 @@
-# Rei dos Pênaltis • Brasil 2027 • v7.4.1
+# Rei dos Pênaltis • Brasil 2027 • v7.5
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Goleiros • Atualização 7.5
+
+Cada equipe tem seu próprio goleiro, com corte de cabelo, expressão, luvas e camisa em pixel art. Uma camisa alternativa entra em campo quando as cores ficam parecidas com as do adversário. Antes dos confrontos individuais, a tela mostra o perfil do goleiro rival.
+
+- **Provocador** chama o cobrador, sorri e pode acelerar os batimentos e a mira. Uma cobrança sob pressão aumenta a velocidade horizontal em 8% nas batidas comuns. Em uma decisão, a aceleração total fica limitada a 20%. O efeito não se repete no chute seguinte.
+- **Frio** mantém o olhar na bola e dá passos curtos.
+- **Agitado** troca o apoio e se move com frequência.
+- **Muralha** abre os braços e ocupa mais espaço na postura de espera.
+
+Nas defesas, observe o impulso das pernas, a extensão do corpo e a recuperação após a queda. O goleiro pode encaixar uma bola fraca, espalmar para fora, desviar com a ponta dos dedos, usar o pé em parte dos chutes rasteiros ou tocar na bola antes que ela bata na trave. Se tocar de leve e a bola entrar, o gol vale. O replay reproduz o mesmo lance.
+
+Os controles continuam iguais. O jogo simula a velocidade do chute. Segurar controla a altura. Uma bola mais lenta leva 0,52 s até a meta e uma normal leva cerca de 0,44 s.
+
+No Clássico e no Invencível, o goleiro adversário define sua jogada antes de a mira aparecer. Ele pode reconhecer um padrão, fazer uma finta, reagir antes ou depois da hora ou sair da posição. Depois de usar um desses recursos, faz uma jogada comum na próxima vez. A escolha de canto do jogador no multiplayer local permanece em segredo. O tutorial mantém o ritmo original.
 
 ## Placar no celular • Correção 7.4.1
 
@@ -133,7 +148,7 @@ A faixa **REPLAY** aparece no centro com uma bola em chamas à direita. Antes do
 
 ## Provocações do goleiro
 
-O goleiro pode chamar o cobrador com a mão, apontar um canto, bater as luvas, dar dois pulinhos, abrir um sorriso de deboche com uma piscada ou fazer uma dancinha. Cada sequência sorteia os seis gestos sem repetir. Nos modos individuais, os dois goleiros têm sequências próprias. No multiplayer local, os dois jogadores compartilham a sequência.
+O goleiro pode chamar o cobrador com a mão, apontar um canto, bater as luvas, dar dois pulinhos, abrir um sorriso de deboche com uma piscada ou fazer uma dancinha. Os gestos variam conforme o perfil do goleiro. Na dupla, a provocação é apenas visual e não acelera a mira.
 
 O canto indicado pode ser um blefe. A direção da defesa é independente da provocação. Você pode chutar a qualquer momento durante o gesto. O som das luvas acompanha o controle de áudio do jogo.
 
@@ -181,7 +196,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 ## Quando quiser usar o GitHub
 
 1. Confirme se está na sua conta do GitHub e escolha um repositório vazio.
-2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `tutorial.js`, `guia.js`, `tutorial.css`, `final.js`, `goleiro.js`, `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
+2. Envie os arquivos extraídos para a raiz da branch `main`. O arquivo `index.html` deve aparecer diretamente na página inicial do repositório, junto de `uniformes.js`, `defesas.js`, `tutorial.js`, `guia.js`, `tutorial.css`, `final.js`, `goleiro.js`, `cobrador.js`, `decisao.css`, `reacoes.js`, `entrada.js`, `pressao.js`, `arcade.css`, `arquibancada.woff`, `colecao.js`, `style.css`, `jogo.js`, `modos.js`, `arena.js`, `carreira.js`, `campo.js`, `provocacoes.js`, `clubes.js`, `festa.js`, `som.js`, `sons.js`, `estadio.png`, `title.svg`, `barlow.ttf` e `OFL.txt`. Enviar apenas o ZIP não ativa o jogo.
 3. Para apenas guardar o código, pare aqui. Se quiser colocar o jogo na internet, confira a visibilidade desejada antes de ativar o Pages. O site pode ficar público mesmo quando o repositório é privado.
 4. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**. Selecione `main` e `/ (root)`. Salve em **Save**.
 5. Aguarde a conclusão da publicação. Abra o endereço indicado pelo GitHub Pages e teste uma partida.
@@ -197,6 +212,8 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 - `final.js` identifica o lance decisivo, encena a vitória ou a derrota e sincroniza as transições com a festa.
 - `entrada.js` desenha o túnel de acesso, as bandeiras e a recepção no campo.
 - `cobrador.js` sorteia as reações e anima o cobrador.
+- `uniformes.js` desenha os goleiros e seleciona as camisas de cada confronto.
+- `defesas.js` anima os saltos, os contatos e os rebotes.
 - `goleiro.js` anima o goleiro depois de uma defesa ou de um gol sofrido.
 - `reacoes.js` anima as jogadas e os desfechos da partida.
 - `decisao.css` ajusta os controles das cenas e os indicadores de carreira.

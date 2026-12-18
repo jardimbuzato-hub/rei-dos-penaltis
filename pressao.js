@@ -27,6 +27,10 @@ const titleGame=()=>gameType==='copa'&&career?.stage===4;
 function rememberChoice(){
  if(localGame())return;
  const book=career.reads??={shots:[],dives:[]};
+ if(attacking){
+  book.descanso=plano.tipo!=='normal';
+  book.abalado=!!plano.pressao
+ }
  const series=attacking?book.shots:book.dives;
  series.push(attacking?[clamp(shotX),clamp(shotY)]:[gloveX,gloveY]);
  if(series.length>10)series.shift();
@@ -45,13 +49,10 @@ function habit(list){
  const confidence=clamp((w/total-.42)/.58)*clamp((list.length-1)/3);
  return {x:sumX/w,y:sumY/w,confidence}
 }
-function anticipate(shooting,book,stage,power,rnd=Math.random){
- const pattern=habit(shooting?book?.dives:book?.shots);
+// Somente o cobrador da CPU utiliza os saltos anteriores do jogador.
+function chuteRival(book,stage,power,rnd=Math.random){
+ const pattern=habit(book?.dives);
  const adapt=pattern&&rnd()<pattern.confidence*(.47+.016*stage+.028*power);
- if(!shooting){
-  if(adapt)return [clamp(pattern.x+(rnd()-.5)*.26,.07,.93),clamp(pattern.y+(rnd()-.5)*.34,.12,.88)];
-  return [.13+rnd()*.74,.25+rnd()*.52]
- }
  let x=.07+.86*rnd(),y=.11+.79*rnd();
  if(adapt){
   const aimRight=pattern.x<.36||pattern.x<=.64&&rnd()<.5;
@@ -62,14 +63,44 @@ function anticipate(shooting,book,stage,power,rnd=Math.random){
  else if(rnd()<.04)x=x<.5?.016:.984;
  return [x,y]
 }
+let plano={},lance=null;
+function perfilNaMeta(){
+ return titulares[attacking?foe:career.player][2]
+}
+// Escolha única antes do primeiro toque. Cada surpresa dá uma cobrança de descanso.
+// O único dado do jogador acessível aqui é o histórico de cobranças encerradas.
+function prepararGoleiro(book,perfil,rnd=Math.random){
+ const padrao=habit(book?.shots);
+ const sorte=book?.descanso?1:rnd();
+ let tipo='normal',x=.13+rnd()*.74,y=.25+rnd()*.52,deslocamento=0,tempo=0;
+ if(sorte<.04){
+  tipo='erro';deslocamento=(x<.5?-1:1)*.055;
+  x=clamp(x+deslocamento,.07,.93);y=clamp(y+.095,.18,.9)
+ }else if(sorte<.105){
+  tipo='finta';deslocamento=(x<.5?1:-1)*.061
+ }else if(sorte<.165){
+  tipo='reacao';tempo=rnd()<.5?-.072:.086
+ }else if(padrao&&sorte<.165+.11*padrao.confidence){
+  tipo='leitura';
+  x=clamp(padrao.x+(rnd()-.5)*.26,.07,.93);y=clamp(padrao.y+(rnd()-.5)*.34,.12,.88)
+ }
+ const pressao=perfil==='Provocador'&&!book?.abalado&&rnd()<.30;
+ return {xy:[x,y],keeper:{tipo,deslocamento,tempo,pressao}}
+}
 function planTurn(){
  // A decisão é gravada antes de habilitar a mira ou abrir a defesa.
  const step=career.kicks[0].length+career.kicks[1].length;
  if(!career.plan||career.plan.step!==step||career.plan.foe!==foe){
-  career.plan={step,foe,xy:anticipate(!attacking,career.reads,career.stage,strength(foe))};
+  const planoDaVez=attacking&&!aula?prepararGoleiro(career.reads,perfilNaMeta()):
+   {xy:attacking?[.13+Math.random()*.74,.25+Math.random()*.52]:chuteRival(career.reads,career.stage,strength(foe))};
+  career.plan={step,foe,...planoDaVez};
   saveGame()
  }
- if(attacking)[gloveX,gloveY]=career.plan.xy;
+ if(attacking){
+  [gloveX,gloveY]=career.plan.xy;
+  if(!aula&&career.plan.keeper)plano=career.plan.keeper;
+  if(plano.pressao){setTension(true);board()}
+ }
  else aiTarget=career.plan.xy
 }
 
@@ -93,7 +124,7 @@ function pressureBeat(){
  heartbeat();
  if(!reducedMotion){
   const t=clamp((clock-300)/3200);
-  beatAt=clock+mix(775,515,t)-(mode==='locked'?40:0)
+  beatAt=clock+mix(775,515,t)-(plano.pressao?80:0)-(mode==='locked'?40:0)
  }else beatAt=clock+700
 }
 // Zoom na preparação. A câmera já voltou ao enquadramento normal quando a área de toque abre.

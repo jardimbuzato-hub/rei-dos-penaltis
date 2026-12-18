@@ -137,7 +137,7 @@ function quadroGuia(g,defesa,t){
  const pose=mergulho(voo,apos*1000,salto?u:.5,salto?v:.6,176,93,216,72,176);
  const {rig,size,stretch}=pose;
  oval(pose.x,95,18+Math.abs(rig.angle)*5,2,'#04163387',g);
- athlete(true,pose.x,pose.y,size,rig.angle,stretch,0,rig,null,{team:defesa?18:10,slot:1,number:1,rivalGK:!defesa},g);
+ athlete(true,pose.x,pose.y,size,rig.angle,stretch,0,rig,null,{team:defesa?18:10,oponente:defesa?10:18,slot:1,number:1,rivalGK:!defesa},g);
  const pe=mix(121,160,corrida),chute=easeKeeper((corrida-.58)/.42)*(1-easeKeeper(voo));
  oval(pe,163,20,3,'#0311326b',g);
  athlete(false,pe,133,65,-.08+.12*corrida,corrida,chute,null,null,{team:defesa?10:18,slot:0,number:10,front:false},g);

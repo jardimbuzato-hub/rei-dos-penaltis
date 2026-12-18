@@ -334,3 +334,8 @@ dialog:has(.wheel),dialog:has(.oddsPanel){width:min(94vw,770px);max-width:96vw;p
  .home .bubble{padding-inline:4px;gap:4px}
  .home .levelChip{font-size:12px;padding:.25em .32em}
 }
+
+.level.perfilGoleiro{
+ color:#88e5ff;font-size:clamp(13px,3.7vw,17px);line-height:1.17;
+ text-align:center;letter-spacing:0;margin:0 auto 5px
+}
