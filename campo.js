@@ -155,8 +155,8 @@ function hitsStandingKeeper(){
  const unit=.75*.345/67,dx=Math.abs(shotX-.5)/unit,y=33-(1-shotY)*67/.75;
  const radius=.016/unit;
  const touches=(x0,y0,x1,y1)=>Math.hypot(dx-clamp(dx,x0,x1),y-clamp(y,y0,y1))<=radius;
- return touches(0,-34,10,7)||touches(9,-9,16,1)||touches(14,-1,22,7)||
-  touches(3,6,11,18)||touches(7,18,16,33)
+ // O contato abaixo do quadril é medido diretamente no esqueleto.
+ return touches(0,-34,10,7)||touches(9,-9,16,1)||touches(14,-1,22,7)
 }
 function distanciaDefesa(cpu){
  const alcance=cpu?(1+.048*strength(foe))*(1-(plano.tempo||0)*.5):1;
@@ -203,7 +203,7 @@ function record(){
   reacao=reacaoGoleiro=null
  }else [reacao,reacaoGoleiro]=sortearReacoes(result);
  rememberChoice();trackKick(attacking,result);saveGame();board();setTension(false);
- hint(feedbackDefesa()||lance?.mensagem||msg,null);
+ hint(((lance?.impacto||lance?.vazada)&&lance.mensagem)||feedbackDefesa()||lance?.mensagem||msg,null);
  $('hint').style.color=defesaDeOuro()?'#ffe24a':good?'#6aff97':'#ffcb4a';
  if(defesaDeOuro()){fx([659,831,988,1319]);pulse()}
  if(woodwork||result==='post'){tone(1440,.36,0,.15);tone(930,.31,.025,.12)}
@@ -551,6 +551,9 @@ function goalie(flight){
   keeperReaction(pose,elapsed);
   if(career.decisao?.tipo==='sofrido')cederOsJoelhos(pose,elapsed)
  }
+ return pose
+}
+function pintarGoleiro(pose){
  const {x,y,size,rig,stretch,clearance}=pose;
  const spread=Math.abs(Math.sin(rig.angle)),lift=clamp(clearance/45);
  oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
@@ -695,6 +698,8 @@ function drawField(){
  let approach=mode==='run'?clamp(elapsed/410):moving?1:0;
  let after=mode==='result'?clamp(elapsed/650):0;
  const pose=goalie(flight);
+ const atras=mode==='result'&&result==='goal'&&(lance?.vazada||lance?.impacto)&&elapsed>32;
+ if(!atras)pintarGoleiro(pose);
  if(mode==='place'){placeBall();weatherOverlay();return}
  if(mode==='defend'&&!leitura.escolha){
   ctx.save();ctx.strokeStyle='#42f6ed';ctx.lineWidth=3;ctx.setLineDash([11,9]);ctx.lineDashOffset=-clock*.022;ctx.strokeRect(L+8,T+8,G-16,GH-14);ctx.restore();
@@ -730,6 +735,7 @@ function drawField(){
  oval(x,ground,r*.93,r*.21,'#031e3659');
  if(mode==='fly')line(x+(C-x)*.14,y+(spot-y)*.14,x,y,'#ffffff77',r*.93);
  football(x,y,r,flight*8+(lance?.tipo==='encaixe'?0:after*4)+.23);
+ if(atras)pintarGoleiro(pose);
  // A câmera está atrás do cobrador. Bola, sombra e rastro passam
  // sempre ao fundo, inclusive quando o chute cruza a silhueta.
  if(!reacting){

@@ -1,6 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v8.0.3
+# Rei dos Pênaltis • Brasil 2027 • v8.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Física das pernas • 8.1
+
+Para tentar uma defesa em X, toque baixo, perto do centro do gol, antes da batida. O goleiro ajusta a abertura das pernas conforme a direção escolhida, o tempo do salto e seu perfil. Um espaço na base pode deixar a bola passar.
+
+O jogo usa cinemática inversa e curvas de impulso e queda. Na linha do gol, compara o raio da bola com a posição das coxas, dos joelhos, das canelas e das chuteiras. A potência e o ponto de contato influenciam o recuo e o desvio. A chuva aumenta o deslizamento na queda. O replay reutiliza a decisão do lance.
 
 ## Goleiro de frente • 8.0.3
 

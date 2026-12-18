@@ -41,6 +41,7 @@ function abrirGuia(){
  <button id="praticar" class="alt" onclick="iniciarTutorial(true)" hidden>Treinar defesas</button>
  <details><summary>Regras e modos</summary>
  <p><b>Defesa perfeita</b> · Toque de 150 a 350 milésimos de segundo antes da batida e defenda. Saltar cedo ou tarde reduz o alcance. Desconfie do olhar e espere o pé de apoio.</p>
+ <p><b>Defesa em X</b> · Toque baixo, perto do centro, para abrir a base. A bola pode bater na perna, desviar para o gol ou passar por baixo. Na chuva, o goleiro desliza mais ao cair.</p>
  <p><b>Placar</b> · Verde é gol. Vermelho é erro. Cada time bate até cinco vezes. A disputa acaba quando o time atrás já não pode empatar. Se empatar após cinco, vence quem terminar um par de cobranças na frente.</p>
  <p><b>Decisão</b> · A seta acelera e o coração dispara. Na competição, só a última cobrança tem replay.</p>
  <p><b>Leitura de jogo</b> · A máquina lê seus últimos dez chutes e saltos na campanha e escolhe antes de você agir. Varie os cantos.</p>

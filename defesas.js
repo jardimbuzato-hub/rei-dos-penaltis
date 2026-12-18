@@ -1,5 +1,4 @@
-// O árbitro determina o placar. A animação escolhe uma única interpretação
-// daquele resultado. A mesma descrição é reutilizada durante todo o replay.
+// A colisão com as pernas é avaliada antes do registro do placar.
 function prepararLance(rnd=Math.random){
  const lateral=Math.abs(shotX-.5),dir=Math.sign(shotX-.5)||1;
  const fraca=leitura?.r.fraca??(!aula&&rnd()<(lateral<.25?.24:.14));
@@ -12,14 +11,13 @@ function prepararLance(rnd=Math.random){
  }else if(result==='save'){
   if(shotY<.23&&lateral>.33)tipo='dedos';
   else if(fraca&&alcance<.87&&shotY<.92)tipo='encaixe';
-  else if(shotY>.745&&lateral<.25&&rnd()<.48)tipo='pe';
   else if((lateral>.312||shotY<.24)&&rnd()<.21)tipo='trave';
   else if(alcance>.80||shotY<.16||lateral>.415)tipo='dedos';
   else tipo='espalma'
  }else if(result==='goal'&&!woodwork&&alcance<1.15&&rnd()<.68)tipo='raspao';
  const contato=tipo!=='livre'&&tipo!=='bloqueio';
- const mensagem={encaixe:'ENCAIXOU!',pe:'COM O PÉ!',dedos:'NA PONTA DOS DEDOS!',trave:'DEFESA E TRAVE!',raspao:'TOCOU E ENTROU!',espalma:'ESPALMOU!'}[tipo];
- return {tipo,dir,duracao,fraca,contato,mensagem,traves:shotY<.24&&lateral<.39}
+ const mensagem={encaixe:'ENCAIXOU!',dedos:'NA PONTA DOS DEDOS!',trave:'DEFESA E TRAVE!',raspao:'TOCOU E ENTROU!',espalma:'ESPALMOU!'}[tipo];
+ return resolverPernas({tipo,dir,duracao,fraca,contato,mensagem,traves:shotY<.24&&lateral<.39})
 }
 // Posição do apoio no referencial da linha do gol, inclusive quando o corpo gira.
 function apoioDaPose(rig){
@@ -32,26 +30,20 @@ function apoioDaPose(rig){
  return rig
 }
 function prepararPostura(fase,perfil,passos,flexao){
- const agitado=perfil==='Agitado',muralha=perfil==='Muralha';
- const ritmo=fase*(agitado?.012:.008);
- const apoio=Math.sin(ritmo);
- const rig=keeperRig(0,0,0,flexao+passos*Math.abs(apoio)*(agitado?.26:.12),0,0);
- for(let i=0;i<2;i++){
-  const a=rig.parts[i],s=i?1:-1;
-  const sobe=Math.max(0,apoio*s)*passos;
-  a.fy-=sobe*(agitado?4:2.2);a.ky-=sobe*2;a.fx+=sobe*s*2;
-  a.kx+=s*(1.5+flexao*1.6);
-  a.wx+=s*(muralha?5:agitado?2:0)+apoio*passos*1.7;
-  a.wy-=(muralha?5:1)+sobe*(agitado?5:2);
-  a.ex+=s*(muralha?3:1.4);a.ey-=2;
- }
+ const ritmo=fase*.008*baseGK(perfil).ritmo;
+ const rig=keeperRig(0,0,0,flexao+passos*Math.abs(Math.sin(ritmo))*.12,0,0);
+ for(let i=0;i<2;i++)passoGK(rig.parts[i],i?1:-1,fase,perfil,flexao,passos);
  return apoioDaPose(rig)
 }
-function keeperPose(flight,ms){
+function keeperPose(flight,ms,jogada=lance){
+ const pose=movimentoGK(flight,ms,jogada);
+ return recuoDaPerna(pose,ms,jogada?.impacto)
+}
+function movimentoGK(flight,ms,jogada){
  const size=GH*.75,unit=size/67;
  const perfil=perfilNaMeta();
  if(leitura&&!flight&&(mode==='defend'||mode==='run'||mode==='fly'))return posicaoAntecipada();
- if(stayCenter&&['run','fly','result'].includes(mode)){
+ if(stayCenter&&(flight||['run','fly','result'].includes(mode))){
   const rig=keeperRig(0,0,0,0,0,0);
   rig.stationary=true;
   return {x:C,y:B-rig.support*unit,size,rig,stretch:0,clearance:0,recuperadoEm:0}
@@ -76,17 +68,18 @@ function keeperPose(flight,ms){
   return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch:0,clearance}
  }
  const [mx,my]=miraEfetiva();
- const tx=lance?.contato?shotX:mx,ty=lance?.contato?shotY:my;
- return mergulho(flight,ms,tx,ty,C,B,G,GH,inicio,mode==='result'&&career.decisao?.tipo==='sofrido',
-  {tipo:lance?.tipo,tempo:s?(s.faixa==='tarde'?.11:s.faixa==='perfeito'?-.07:0):plano.tempo||0,perfil})
+ const tempo=s?(s.faixa==='tarde'?.11:s.faixa==='perfeito'?-.07:0):plano.tempo||0;
+ if(jogada?.emX)return guardaX(flight,ms,mx,my,inicio,perfil,tempo);
+ const maos=jogada?.contato&&!jogada.impacto;
+ return mergulho(flight,ms,maos?shotX:mx,maos?shotY:my,C,B,G,GH,inicio,mode==='result'&&career.decisao?.tipo==='sofrido',
+  {tipo:maos?jogada.tipo:'livre',tempo,perfil,molhado:climate==='rain',duracao:jogada?.duracao})
 }
 // Um ponto do esqueleto, em coordenadas de tela, serve tanto ao atleta
-// quanto à bola. O pé, a ponta da luva e o meio das palmas são alvos distintos.
+// quanto à bola nas defesas com as mãos.
 function pontoDeContato(rig,tipo,dir){
  const a=rig.parts[dir>0?1:0],b=rig.parts[dir>0?0:1];
  let x=a.wx,y=a.wy;
- if(tipo==='pe'){x=a.fx+dir*3;y=a.fy-1}
- else if(tipo==='encaixe'){x=(a.wx+b.wx)/2;y=(a.wy+b.wy)/2}
+ if(tipo==='encaixe'){x=(a.wx+b.wx)/2;y=(a.wy+b.wy)/2}
  else if(tipo==='dedos'||tipo==='raspao')y+=a.baixa?6:-6;
  const sn=Math.sin(rig.angle),cs=Math.cos(rig.angle);
  return [x*cs-y*sn,y*cs+x*sn]
@@ -103,25 +96,17 @@ function misturarPose(a,b,f){
 }
 function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
  const size=GH*.75,unit=size/67,dx=tx-.5,dir=Math.sign(dx)||1;
- const pe=info.tipo==='pe',encaixe=info.tipo==='encaixe';
- const lado=pe?0:easeKeeper((Math.abs(dx)-.027)/.166);
+ const encaixe=info.tipo==='encaixe';
+ const lado=easeKeeper((Math.abs(dx)-.027)/.166);
  const baixo=easeKeeper((ty-.5)/.38),alto=easeKeeper((.56-ty)/.29);
  const alcance=mix(easeKeeper((.46-ty)/.24),1,lado);
- const ang=pe?-dir*.23:dir*lado*(.83+.86*ty);
+ const ang=dir*lado*(.83+.86*ty);
  const impulso=prepararPostura(0,info.perfil,0,.89);
  const alvo=keeperRig(ang,alcance,0,baixo*(1-lado)*1.45,0,0);
  const guarda=prepararPostura(0,info.perfil,0,.32);
  const abaixa=baixo*(1-lado);
  for(let i=0;i<2;i++){
   const a=alvo.parts[i],s=i?1:-1;
-  if(pe){
-   if(s===dir){
-    const estica=clamp(Math.abs(dx)/.13);
-    a.kx=s*(7+6*estica);a.ky=12;a.fx=s*(10+15*estica);a.fy=26-estica*4+6*easeKeeper((ty-.76)/.14)
-   }else{a.fx=s*9;a.fy=25;a.kx=s*11;a.ky=14}
-   a.ex=s*16;a.ey=-6;a.wx=s*23;a.wy=s===dir?-15:0;
-   continue
-  }
   // Tração da perna de apoio, perna livre em extensão. O braço distante
   // fica um pouco atrás nas espalmadas com uma só mão.
   const lider=dir===s;
@@ -138,7 +123,7 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
  apoioDaPose(alvo);
  const sn=Math.sin(ang),cs=Math.cos(ang),alturaBola=(1-ty)*GH/unit;
  const falta=()=>Math.max(0,alvo.support-alturaBola-pontoDeContato(alvo,info.tipo,dir)[1]);
- if(!pe&&falta()>.1){
+ if(falta()>.1){
   const agacha=Math.min(10,falta()*.58);
   for(const m of alvo.parts){
    m.fy-=agacha*cs;m.ky-=agacha*.46*cs;
@@ -160,10 +145,13 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
  const t=clamp((flight-.084-(info.tempo||0))/(.916-(info.tempo||0)));
  const arranque=easeKeeper(t/.28);
  const estica=easeKeeper((t-.08)/.92);
- const salto=4*t*(1-t)*(pe?0:lado*(2+11*(1-ty))+alto*3);
+ // Trajetória balística em unidades do sprite, com tempo de voo em segundos.
+ const segundos=(info.duracao||435)*.001*(.916-(info.tempo||0));
+ const gravidade=500;
+ const salto=.5*gravidade*segundos**2*t*(1-t)*baseGK(info.perfil).forca*(lado*(1.04-.82*ty)+alto*.27);
  const chao=150+lado*72+Math.max(0,alvoH-alvo.support)*2.3;
  const queda=clamp(ms/chao);
- const rola=lado*(pe||ficaCaido||reducedMotion?0:1);
+ const rola=lado*(ficaCaido||reducedMotion?0:1);
  const encolhe=easeKeeper((ms-chao*.65)/215);
  const giro=Math.sin(Math.PI*clamp((ms-chao*.72)/390))*rola;
  const levanta=ficaCaido?0:easeKeeper((ms-chao-145-rola*115)/336);
@@ -203,8 +191,12 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
   rig=misturarPose(misturarPose(rig,deJoelhos,levanta),guarda,finaliza);
   rig.largura=1-.25*giro
  }
+ pernasSalto(rig,t,ms,chao,dir,lado,info.perfil,levanta);
  const progresso=t*(1.46-.46*t);
- const x=mix(idle,alvoX,progresso)+dir*unit*lado*(10*easeKeeper(ms/340)+6*encolhe-8*finaliza);
+ // Atrito menor no gramado molhado. O deslizamento começa no pouso.
+ const deslize=clamp((ms-chao)/(info.molhado?400:280));
+ const distancia=(info.molhado?14:8)*deslize*(2-deslize);
+ const x=mix(idle,alvoX,progresso)+dir*unit*lado*(6*easeKeeper(queda)+distancia-6*finaliza);
  const altura=ms>0?mix(alvoH,rig.support,queda**2):mix(impulso.support,alvoH,progresso)+salto;
  const clearance=queda===1?0:Math.max(0,altura-rig.support);
  if(estica>.46&&ms<chao)rig.expressao={esforco:true,tilt:0};
@@ -215,6 +207,7 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
 function bolaNaDefesa(pose,flight,inicial){
  const {tipo,dir,traves}=lance;
  const ms=mode==='result'?elapsed:0;
+ if(lance.impacto)return desvioDaPerna(ms,inicial);
  const segura=tipo==='encaixe';
  const impacto=segura||ms===0?pose:keeperPose(1,0);
  const [u,v]=pontoDeContato(impacto.rig,tipo,dir);
@@ -246,7 +239,7 @@ function bolaNaDefesa(pose,flight,inicial){
   }else{
    const saida=dir>0?W+G*.12:-G*.12;
    x=mix(x0,saida,f*(1.42-.42*f));ground+=f*H*.105;
-   r*=1+.54*f;y=mix(y0,ground-r,f*f)-Math.sin(f*Math.PI)*GH*(tipo==='pe'?.14:.39)
+   r*=1+.54*f;y=mix(y0,ground-r,f*f)-Math.sin(f*Math.PI)*GH*.39
   }
  }
  return {x,y,r,ground}
