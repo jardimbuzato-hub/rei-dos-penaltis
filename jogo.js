@@ -1,13 +1,13 @@
 const $=id=>document.getElementById(id), ui=$('ui'), modal=$('modal'), field=$('field');
 const graphics={
- help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.9 2.9 0 1 1 4.4 2.4Q12 12.2 12 14M12 17v.1"/>',
- sound:'<path d="M3 9H7L12 4V20L7 15H3Z" fill="currentColor"/><path d="M16 8Q20 12 16 16M19 4Q26 12 19 20"/>',
- mute:'<path d="M3 9H7L12 4V20L7 15H3Z" fill="currentColor"/><path d="M16 9L22 15M16 15L22 9"/>',
+ help:'<path fill="currentColor" stroke="none" shape-rendering="crispEdges" d="M5 2h14v2H5ZM3 4h18v2H3ZM3 6h4v2H3ZM17 6h4v2H17ZM15 8h6v2H15ZM11 10h8v2H11ZM9 12h4v2H9ZM9 14h4v2H9ZM9 18h4v2H9ZM9 20h4v2H9Z"/>',
+ sound:'<path fill="currentColor" stroke="none" shape-rendering="crispEdges" d="M11 2h2v2H11ZM9 4h4v2H9ZM17 4h2v2H17ZM7 6h6v2H7ZM19 6h2v2H19ZM1 8h12v2H1ZM15 8h2v2H15ZM21 8h2v2H21ZM1 10h12v2H1ZM17 10h2v2H17ZM21 10h2v2H21ZM1 12h12v2H1ZM17 12h2v2H17ZM21 12h2v2H21ZM1 14h12v2H1ZM15 14h2v2H15ZM21 14h2v2H21ZM7 16h6v2H7ZM19 16h2v2H19ZM9 18h4v2H9ZM17 18h2v2H17ZM11 20h2v2H11Z"/>',
+ mute:'<path fill="currentColor" stroke="none" shape-rendering="crispEdges" d="M11 2h2v2H11ZM9 4h4v2H9ZM7 6h6v2H7ZM1 8h12v2H1ZM15 8h2v2H15ZM21 8h2v2H21ZM1 10h12v2H1ZM17 10h4v2H17ZM1 12h12v2H1ZM17 12h4v2H17ZM1 14h12v2H1ZM15 14h2v2H15ZM21 14h2v2H21ZM7 16h6v2H7ZM9 18h4v2H9ZM11 20h2v2H11Z"/>',
  dice:'<g transform="rotate(-15 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.1" d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></g>',
  play:'<path d="M5 3Q5 1 7 2L21 11Q22 12 21 13L7 22Q5 23 5 21Z" stroke="#114c32" stroke-width="1.3" fill="white"/>',
  cup:'<path d="M6 5H2Q2 13 9 13M18 5H22Q22 13 15 13M12 15V20M8 21H16" stroke-width="2.6"/><path fill="#ffb314" d="M6 3H18V7Q18 15 12 16Q6 15 6 7Z"/><path d="M8 5V8L9 11" stroke="#fff99c"/>',
- pause:'<path stroke-width="5" d="M8 5V19M16 5V19"/>',
- back:'<path d="M5 5L19 19M19 5L5 19"/>',
+ pause:'<path fill="currentColor" stroke="none" shape-rendering="crispEdges" d="M3 3h6v2H3ZM15 3h6v2H15ZM3 5h6v2H3ZM15 5h6v2H15ZM3 7h6v2H3ZM15 7h6v2H15ZM3 9h6v2H3ZM15 9h6v2H15ZM3 11h6v2H3ZM15 11h6v2H15ZM3 13h6v2H3ZM15 13h6v2H15ZM3 15h6v2H3ZM15 15h6v2H15ZM3 17h6v2H3ZM15 17h6v2H15ZM3 19h6v2H3ZM15 19h6v2H15Z"/>',
+ back:'<path fill="currentColor" stroke="none" shape-rendering="crispEdges" d="M3 3h4v2H3ZM17 3h4v2H17ZM3 5h6v2H3ZM15 5h6v2H15ZM5 7h6v2H5ZM13 7h6v2H13ZM7 9h10v2H7ZM9 11h6v2H9ZM7 13h10v2H7ZM5 15h6v2H5ZM13 15h6v2H13ZM3 17h6v2H3ZM15 17h6v2H15ZM3 19h4v2H3ZM17 19h4v2H17Z"/>',
  mouse:'<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 3V10H6" fill="#ffdf24" stroke="#ffdf24"/>',
  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1V5M12 19V23M1 12H5M19 12H23"/>'
 };
