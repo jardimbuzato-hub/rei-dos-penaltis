@@ -174,6 +174,7 @@ function bracket(n=career.stage){
 }
 function pauseGame(){
  if(screen!=='match'||modal.open)return;
+ fecharToques();
  if(aula)return pausarAula();
  if(mode==='rise')release();
  pauseDefense();

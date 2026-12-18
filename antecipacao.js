@@ -17,12 +17,12 @@ function chanceDeFinta(){
 }
 // O pé indica o lado mais vezes que o olhar. O nível e as fintas modulam
 // as pistas. Tudo é gravado ANTES de abrir a defesa, inclusive o alvo.
-function montarCorrida(xy,rand=Math.random){
+function montarCorrida(xy,rand=Math.random,manualCava=false){
  const guiado=!!aula&&jersey<2;
  const d=dificuldadeDaMeta(),forca=aula||localGame()?0:clamp(strength(foe),-.5,1);
  const amostra=lista=>lista[Math.floor(rand()*lista.length)];
  const taxa=chanceDeFinta();
- const finta=career.ultimaFinta||rand()>=(career.ultimaFinta===undefined?taxa:taxa/(1-taxa))?'':amostra(localGame()?
+ const finta=manualCava?'cavadinha':career.ultimaFinta||rand()>=(career.ultimaFinta===undefined?taxa:taxa/(1-taxa))?'':amostra(localGame()?
   ['freio','olhar','quadril','arranque']:['freio','curta','olhar','quadril','arranque','cavadinha']);
  let estilo=guiado?'Técnico':amostra(batedores.filter(n=>n!==career.ultimoBatedor));
  if(finta==='cavadinha')estilo='Ousado';
@@ -48,12 +48,17 @@ function montarCorrida(xy,rand=Math.random){
  const final=350;
  const fraca=cava||estilo!=='Potente'&&estilo!=='Explosivo'&&rand()<(estilo==='Nervoso'?.31:.15);
  const voo=cava?500:fraca?480:estilo==='Potente'?315:estilo==='Explosivo'?335:estilo==='Técnico'?395:370;
- return {xy:[x,y],estilo,olhar,corrida,quadril,apoio,altura,preparo,percurso,final,
+ return acertarCorrida({xy:[x,y],estilo,olhar,corrida,quadril,apoio,altura,preparo,percurso,final,
   total:preparo+percurso+final,escala:guiado?2.25:1,finta,cava,fraca,voo,
-  amplitude:guiado?1.15:clamp(1-.19*d-.08*forca-(estilo==='Frio'?.12:0),.65,1.1)}
+  amplitude:guiado?1.15:clamp(1-.19*d-.08*forca-(estilo==='Frio'?.12:0),.65,1.1)},perfilNaMarca(),cava)
 }
 function iniciarLeitura(roteiro){
  const r=roteiro;
+ // Retoma cobranças antigas com uma finalização válida, mantendo o alvo.
+ if(!r.batida||!Object.hasOwn(nomesBatida,r.batida.tipo)){
+  if(r.batida)r.voo=403;
+  acertarCorrida(r,perfilNaMarca(),!!r.cava)
+ }
  mode='defend';elapsed=0;hover=null;field.style.cursor='crosshair';
  aiTarget=r.xy.slice();
  leitura={r,t:0,escolha:null,fase:'',prazo:performance.now()+r.total*r.escala};
@@ -66,7 +71,7 @@ function atualizarAviso(){
  const fase=escolha?'fixo':t<r.preparo?'olhe':t<r.total-r.final?'leia':'passo';
  if(leitura.fase===fase)return;
  leitura.fase=fase;
- const nome=localGame()?'J'+(attacking?2:1)+' defende':r.estilo;
+ const nome=localGame()?'J'+(attacking?2:1)+' defende':corridas82[r.estilo82][0];
  const comando=usaMouse()?'Clique':'Toque';
  if(fase==='olhe')hint('<b>'+nome+'</b> • Leia o cobrador','target');
  if(fase==='leia')hint('<b>'+comando+' no gol</b> antes do chute','target');
@@ -149,10 +154,10 @@ function feedbackDefesa(){
  if(leitura.escolha.faixa==='cedo')return 'GOL! MUITO CEDO';
  return ''
 }
-function prepararDupla(){
+function prepararDupla(cava=false){
  // O cobrador entrega o aparelho sem revelar a mira. Ambos passam pela
  // mesma leitura corporal, sempre com o destino fixado pelo toque anterior.
- career.segredo=montarCorrida([aimX,aimY]);saveGame();trocarParaDefesa()
+ career.segredo=montarCorrida([aimX,aimY],Math.random,cava);saveGame();trocarParaDefesa()
 }
 function trocarParaDefesa(){
  mode='handoff';field.style.cursor='none';$('hint').hidden=true;

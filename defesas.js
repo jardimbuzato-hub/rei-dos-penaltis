@@ -1,8 +1,8 @@
 // A colisão com as pernas é avaliada antes do registro do placar.
 function prepararLance(rnd=Math.random){
  const lateral=Math.abs(shotX-.5),dir=Math.sign(shotX-.5)||1;
- const fraca=leitura?.r.fraca??(!aula&&rnd()<(lateral<.25?.24:.14));
- const duracao=leitura?.r.voo??(fraca?520:435);
+ const fraca=leitura?.r.fraca??batidaManualAtual?.fraca??(!aula&&rnd()<(lateral<.25?.24:.14));
+ const duracao=leitura?.r.voo??batidaManualAtual?.duracao??(fraca?520:435);
  const cpu=attacking&&!localGame();
  const alcance=distanciaDefesa(cpu);
  let tipo='livre';
