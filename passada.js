@@ -1,3 +1,5 @@
+// Distância lateral entre o centro da bacia e a borda da bola, em pixels do sprite.
+const eixoCobrador=9.4;
 // O mesmo esqueleto conduz a corrida no campo, no guia e no replay.
 // Retorna uma pose em unidades de sprite, independente da resolução da tela.
 function passada(r,t,voo=0,raio=8){
@@ -6,10 +8,23 @@ function passada(r,t,voo=0,raio=8){
  const parado=1-easeKeeper(c/.22);
  const ultima=clamp(1-restante/r.final);
  const relaxa=1-easeKeeper(voo*1.4);
- const chute=easeKeeper((ultima-.42)/.58);
+
  const estilo=r.estilo82??0,lado=r.pe??(r.corrida<0?-1:1);
  const [,tamanho,arco,bracos,carga,extensao]=corridas82[estilo];
- const tipo=r.batida?.tipo??'meia';
+ const tipo=r.batida?.tipo??(r.cava?'cavadinha':'meia');
+ // A coxa inicia o gesto antes da extensão da canela.
+ const chapa=tipo==='colocada', bico=tipo==='rasteira', forte=tipo==='meia';
+ const cava=tipo==='cavadinha';
+ const inicioGolpe=bico?.48:forte?.21:.29;
+ const fase=clamp((ultima-inicioGolpe)/(1-inicioGolpe));
+ const prepara=easeKeeper(ultima/.59);
+ // Tempo de balanço em milissegundos. A perna não muda de velocidade
+ // quando varia a duração do voo (chuva, potência ou cavadinha).
+ const ms=voo*(r.batida?.duracao??(cava?615:410));
+ const pico=forte?132:chapa?110:bico?72:96;
+ const volta=easeKeeper((ms-pico)/(bico?158:forte?207:184));
+ const impulso=(1-(1-clamp(ms/pico))**2)*(1-volta);
+ const giro=prepara*(1-volta);
  const nervoso=r.estilo==='Nervoso';
  // A última passada continua no mesmo instante para quem defende.
  // O ritmo anterior varia sem mexer no prazo nem no alvo.
@@ -34,75 +49,89 @@ function passada(r,t,voo=0,raio=8){
  if(r.estilo==='Explosivo'||r.finta==='arranque')c=mix(c,c*c,.67);
  const firme=easeKeeper((c-.60)/.40);
  const troca=r.finta==='quadril'?(2*easeKeeper((ultima-.01)/.46)-1):1;
- const rotacao=tipo==='colocada'?.24:0;
- const quadril=(r.amplitude*r.quadril*troca*easeKeeper((c-.24)/.68)+lado*rotacao*chute)*relaxa;
+ const rotacao=chapa?.24:forte?.29:bico?.09:.12;
+ const antecipacao=easeKeeper((ultima-.28)/.72);
+ const quadril=(r.amplitude*r.quadril*troca*easeKeeper((c-.24)/.68)+lado*rotacao*(antecipacao-.52*prepara+impulso))*relaxa;
  const direcao=r.apoio*r.amplitude*firme;
  const cabeca=r.olhar*easeKeeper((antes-.05)/.4)*parado;
  const vertical=r.altura*r.amplitude*firme*relaxa;
  const passos=c*(estilo===3?2:estilo===5?6:4)*Math.PI;
  const ritmo=Math.sin(passos)*lado*(1-firme);
  const folego=Math.sin(antes*Math.PI)**2*parado;
- const estende=carga*(r.cava?.76:1);
- const recuo=(firme*(1-chute))*estende;
- const finaliza=Math.sin(Math.PI*clamp(voo*1.43))*extensao;
- const recupera=easeKeeper((voo-.48)/.4);
- const deslize=r.batida?.chuva&&!reducedMotion?3.4*Math.sin(Math.PI*voo):0;
- const tri=(r.finta==='curta'?1-.36*Math.sin(Math.PI*c):1);
+ const deslize=r.batida?.chuva&&!reducedMotion?2.2*Math.sin(Math.PI*voo):0;
+ const tri=r.finta==='curta'?1-.36*Math.sin(Math.PI*c):1;
  const olhar=nervoso?Math.sin(t*.018)*.9*parado:0;
- const inclina=quadril*.172+cabeca*.014+ritmo*.062-lado*(finaliza*(r.cava?.06:.17)+.078*deslize);
- const a=Math.cos(inclina),b=Math.sin(inclina),largura=1-.10*Math.abs(quadril);
- const avanco=easeKeeper(c),fim=raio+17;
- const inicio=r.distancia??(fim+(r.corrida?21*r.amplitude:12)*tamanho);
- // O pé é uma característica do atleta. A pista lateral só altera
- // a curvatura da aproximação, sem trocar o pé durante a corrida.
+ const vigor=forte?1:chapa?.78:bico?.44:.53;
+ const peso=vigor*giro;
+ // Flexão breve no plantio, extensão no golpe e amortecimento na descida.
+ const flexao=vigor*(.94*prepara*(1-antecipacao)+.72*Math.sin(Math.PI*volta));
+ const inclina=quadril*.115+cabeca*.014+ritmo*.057-lado*(.11*peso+.055*firme*relaxa+.079*vigor*impulso+.04*deslize);
+ const a=Math.cos(inclina),b=Math.sin(inclina),largura=1-.085*Math.abs(quadril);
+ const avanco=easeKeeper(c),fim=raio+eixoCobrador;
+ const inicio=r.distancia??(raio+17+(r.corrida?21*r.amplitude:12)*tamanho);
  const desvio=(arco+2*r.corrida*lado)*Math.sin(Math.PI*c)**2;
- const dx=-lado*(mix(inicio,fim,avanco)+desvio-deslize*.4);
+ // O apoio para junto à bola. A partir daí o corpo se desloca sobre o pé fixo.
+ const transferencia=lado*(2.8*antecipacao*(1-volta)+vigor*2.15*impulso+deslize*.4);
+ const dx=transferencia-lado*(mix(inicio,fim+2.8*firme*(1-volta),avanco)+desvio);
  const dy=raio+mix(r.recuo??7,1,avanco)-salto;
- // A base dos pés fica no gramado mesmo com o tronco inclinado.
- // Desfaz rotação e escala do sprite antes de posicionar cada articulação.
  const local=(x,y)=>[(x*a+y*b)/largura,y*a-x*b];
- const act={front:false,hip:-1.5*Math.abs(ritmo)+vertical*1.2+deslize*.45,
-  look:{tilt:cabeca*.052+olhar*.025},cabeca:cabeca*1.2+olhar*.45+quadril*.85,
-  chest:folego*2.6-vertical*3.6+salto*.28,nod:vertical*3.6-folego*1.5+deslize*.58,
+ const hip=flexao+.93*peso-1.55*impulso-1.45*Math.abs(ritmo)+vertical*.7+deslize*.35;
+ const chest=-1.05*peso-1.12*vigor*impulso+folego*2.6-vertical*2.3+salto*.28;
+ const ombro=hip-chest-9;
+ const act={front:false,hip,chest,
+  look:{tilt:-inclina*.58+cabeca*.052+olhar*.025},cabeca:cabeca*1.2+olhar*.45+quadril*.6,
+  nod:1.5*peso+vertical*1.8-folego*1.5+deslize*.58,
   largura,olhar:cabeca*.4,quadril,
   arms:bothSides(s=>{
-   const abre=bracos*firme*relaxa*(1-vertical*.46)+salto*.09+deslize*.15;
-   const balanco=ritmo*s*bracos;
-   return armPose(s,13+abre*4+balanco*3,-1-abre*4-balanco*4,13+abre*10+s*quadril*2+balanco*5,
-    Math.min(8-4*firme,6-abre*11+vertical*6+s*(quadril*5+lado*recuo*4)-balanco*9))
+   // Abertura pelo ombro e flexão independente do cotovelo. O braço
+   // oposto equilibra o apoio e fecha enquanto o pé passa pela bola.
+   const oposto=s!==lado;
+   const passo=s*ritmo*bracos;
+   const abre=firme*relaxa*bracos*(1-.13*vertical);
+   const contra=oposto?.27*peso-.46*vigor*impulso:-.3*peso+.53*vigor*impulso;
+   const superior=.48+.23*passo+abre*(oposto?.37:.27)+contra+.05*salto+.05*deslize;
+   const inferior=-.1+.68*passo+abre*(oposto?1.45:1.09)+contra*1.34+.09*s*quadril;
+   const ex=8+9.2*Math.sin(superior),ey=ombro+9.2*Math.cos(superior);
+   return armPose(s,ex,ey,ex+7.8*Math.sin(inferior),ey+7.8*Math.cos(inferior))
   }),
   legs:bothSides(s=>{
    const levanta=Math.max(0,s*ritmo)*tri;
    const bate=s===lado;
-   const solta=finaliza*(r.cava?.49:tipo==='rasteira'?.62:1);
-   const cruza=tipo==='colocada'?11:6;
-   let x=s*(8+2*levanta),y=29-11*levanta-salto*(bate?.7:.3);
-   let joelho=s*(6+3*levanta),altura=16-6*levanta;
+   const escala=mix(1,extensao,.54);
+   const solta=impulso*escala;
+   const recuo=firme*(1-easeKeeper(fase))*(.76+.24*carga);
+   let x=s*(8-2*levanta),y=29-10*levanta-salto*(bate?.7:.3);
+   let joelho=s*(6+levanta),altura=16-5*levanta;
    if(bate){
-    // Só a ponta da chuteira encontra a circunferência. O calcanhar
-    // recua antes do balanço e segue para cima com a saída da bola.
-    const nivel=r.cava?.34:tipo==='rasteira'?.035:.12;
-    const contatoY=32-dy-6.5*largura*s*b-1.4*a+raio*nivel;
-    x=s*(8+2*levanta-3*recuo);
-    y-=11*recuo;
-    const ponta=17-6.5*largura*a+1.4*s*b+raio*(1-Math.sqrt(1-nivel*nivel));
-    x=mix(mix(x,s*(ponta+solta*cruza),chute),s*8,recupera);
-    y=mix(mix(y,contatoY-14*solta,chute),29,recupera);
-    joelho+=s*(3*recuo+chute*2+solta*4);
-    altura-=3*recuo+solta*9
+    // O calcanhar sobe atrás da coxa. O joelho avança antes da ponta
+    // e a canela desce por baixo da bacia, sem varrer o campo de lado.
+    const arma=mix(9.8,forte?13:chapa?10:bico?6.5:8.5,easeKeeper(ultima/.29));
+    const recolhe=forte?13.2:chapa?10.5:bico?6.5:9;
+    const avanca=easeKeeper((ultima-.09)/.84)*(1-volta);
+    const contato=contatoChuteira(tipo,raio);
+    const alvo=fim-contato.x, nivel=31-raio+contato.y;
+    const acerta=fase*fase;
+    const passagem=fase*fase*(1-fase)*6;
+    const cruza=forte?3.2:chapa?2.2:bico?1.1:1.45;
+    x=s*mix(mix(Math.abs(x),3.15,firme),alvo,acerta);
+    y=mix(y-arma*recuo,nivel,easeKeeper(fase))+passagem*2;
+    // Primeiro o pé atravessa o ponto de contato. Só depois acompanha a
+    // rotação da bacia. O joelho não abre com a extensão do tornozelo.
+    const arraste=impulso*escala*easeKeeper(ms/(pico*.87));
+    x=mix(x,s*6.2,volta)-s*cruza*arraste;
+    y=mix(y,29,volta)-recolhe*solta;
+    const perna=4.8+(chapa?1.6:.55)*avanca-1.7*solta;
+    joelho=mix(joelho,s*perna,firme);
+    altura=mix(altura,16.6-1.8*recuo-2.7*avanca-2.15*solta+.44*flexao,firme)
    }else{
-    x-=s*(1.5*firme+deslize*1.4);
-    joelho+=s*firme*2+quadril
+    // O pé de apoio não desliza enquanto a bacia gira.
+    x=mix(x,s*(3.8+2.8*volta),firme)-transferencia;
+    joelho=mix(joelho,s*(5.3+.72*peso)-transferencia*.43+quadril*.52,firme);
+    altura+=hip*.45
    }
-   // Em projeção frontal o joelho se dobra para acompanhar o tornozelo.
-   // A chuteira de apoio fica no chão enquanto o quadril gira acima dela.
-   const hx=s*4,hy=4+vertical*1.2,px=x-hx,py=y-hy;
-   const d=Math.max(1,Math.hypot(px,py));
-   const flex=Math.sqrt(Math.max(0,14.5**2-d*d*.25))*(bate?.48:.28);
-   joelho=mix(joelho,hx+px*.5+s*py/d*flex,bate?.56:.70);
-   altura=mix(altura,hy+py*.5-s*px/d*flex,.56);
    const [fx,fy]=local(x,y),[kx,ky]=local(joelho,altura);
-   return {fx,fy,kx,ky,apoio:direcao,plantado:bate?0:firme*relaxa}
+   return {fx,fy,kx,ky,tecnica:bate?tipo:null,
+    abre:giro,angulo:inclina,largura,recuo,solta,apoio:direcao,plantado:bate?0:firme*relaxa}
   })
  };
  return {act,inclina,dx,dy,salto}
@@ -126,17 +155,45 @@ function batidaManual(avanco,voo,meio,bolaY,tamanho,team,raio,distancia,altura,g
   distancia:distancia/un,recuo:altura/un};
  desenharCobrador(r,410*avanco,voo,meio,bolaY,tamanho,team,raio,g)
 }
-// A chuteira gira inteira em torno do tornozelo e volta ao repouso
-// na saída da bola. A pista de direção nunca altera o comprimento.
+// Chuteira local. Cada técnica tem orientação, projeção e altura próprias.
+// O contato é calculado com a mesma silhueta utilizada no desenho.
+const perfisChuteira={
+ colocada:{ang:-.32,sx:1,sy:1,nivel:.46},
+ meia:{ang:-1.22,sx:.93,sy:1,nivel:.73},
+ rasteira:{ang:-.89,sx:.87,sy:.9,nivel:.65},
+ cavadinha:{ang:-.64,sx:1,sy:1,nivel:.83}
+};
+const contornoPe=[-3,-2,3,-2,6,0,6,2,-3,3];
+function contatoChuteira(tipo,raio){
+ const {ang,sx,sy,nivel}=perfisChuteira[tipo];
+ const y=raio*nivel+1;
+ const a=Math.cos(ang),b=Math.sin(ang);
+ let x=0;
+ for(let i=0;i<contornoPe.length;i+=2){
+  const u=contornoPe[i]*sx,v=contornoPe[i+1]*sy;
+  const h=y+u*b+v*a;
+  x=Math.max(x,u*a-v*b+Math.sqrt(Math.max(0,(raio+.92)**2-h*h)))
+ }
+ return {x,y}
+}
 function chuteiraCobrador(x,y,s,leg,cor){
- const apoio=leg.plantado;
  p.save();
- p.translate(Math.round(x),Math.round(y));
- p.rotate(apoio*(leg.apoio*.42-s*.25));
- p.scale(s,1);
- poly([-3,-2,3,-2,6,1,6,3,-3,3],ink,2);
- px(-2,0,6,2,apoio>.45?'#ffdd36':cor);
- px(-3,2,8,1,'#eeeefa');
+ // Desfaz a inclinação do tronco para manter a sola de apoio no gramado.
+ p.translate(x,y);p.scale(1/leg.largura,1);p.rotate(-leg.angulo);p.scale(s,1);
+ if(leg.tecnica){
+  const f=leg.abre;
+  const {ang,sx,sy}=perfisChuteira[leg.tecnica];
+  p.rotate(ang*f+.59*leg.recuo-.32*leg.solta);
+  p.scale(mix(1,sx,f),mix(1,sy,f));
+  poly(contornoPe,ink,2);
+  px(-2,-1,6,3,cor);px(4,0,2,2,cor);
+  px(1,-1,1,2,'#fff');px(-3,2,8,1,'#eeeefa')
+ }else{
+  p.rotate(leg.plantado*(s*leg.apoio*.27-.13));
+  poly([-3,-2,3,-2,6,1,6,3,-3,3],ink,2);
+  px(-2,0,6,2,leg.plantado>.45?'#ffdd36':cor);
+  px(-3,2,8,1,'#eeeefa')
+ }
  p.restore()
 }
 function tempoVisual(){

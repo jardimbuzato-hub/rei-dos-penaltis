@@ -18,7 +18,7 @@ function passosGuia(defesa,mouse){
   [0,1.78,mouse?'mouse':'toque','Chute rasteiro',toque+' rápido quando a seta mirar no canto.'],
   [3.6,4.94,'altura','Altura',mouse?'Segure o botão esquerdo. Solte na altura desejada.':'Segure para subir. Solte na altura desejada.'],
   [5.18,6.85,'lados','Direção','A seta segue de lado. '+toque+' de novo para chutar.'],
-  [8.8,9.86,'duplo','Cavadinha',mouse?'Dê dois cliques rápidos no mesmo ponto do gol.':'Dê dois toques rápidos no mesmo ponto do gol.']
+  [8.8,9.86,'duplo','Cavadinha',mouse?'Dê dois cliques rápidos na ponta da seta.':'Dê dois toques rápidos na ponta da seta.']
  ]
 }
 function fecharGuia(){
@@ -42,8 +42,8 @@ function abrirGuia(){
  ${action('JOGAR TUTORIAL','iniciarTutorial()')}
  <button id="praticar" class="alt" onclick="iniciarTutorial(true)" hidden>Treinar defesas</button>
  <details><summary>Regras e modos</summary>
- <p><b>Finalizações</b> · A altura, o canto e o pé do cobrador definem se a bola sai rasteira, a meia altura ou colocada. Para dar uma cavadinha, toque duas vezes rápido no mesmo ponto do gol.</p>
- <p><b>Cavadinha</b> · Dois toques rápidos no mesmo ponto do gol fazem a bola subir e cair onde você tocou. Ignore a seta nessa jogada. Se o goleiro acertar o lado, terá mais tempo para defender.</p>
+ <p><b>Finalizações</b> · A altura, o canto e o pé do cobrador definem se a bola sai rasteira, a meia altura ou colocada.</p>
+ <p><b>Cavadinha</b> · Dê dois toques rápidos na ponta da seta. O primeiro fixa a mira e o segundo confirma a cavadinha. Se tocar fora da mira, sai um chute normal na direção da seta.</p>
  <p><b>Defesa perfeita</b> · Toque de 150 a 350 milésimos de segundo antes da batida e defenda. Saltar cedo ou tarde reduz o alcance. Desconfie do olhar e espere o pé de apoio.</p>
  <p><b>Defesa em X</b> · Toque baixo, perto do centro, para abrir a base. A bola pode bater na perna, desviar para o gol ou passar por baixo. Na chuva, o goleiro desliza mais ao cair.</p>
  <p><b>Placar</b> · Verde é gol. Vermelho é erro. Cada time bate até cinco vezes. A disputa acaba quando o time atrás já não pode empatar. Se empatar após cinco, vence quem terminar um par de cobranças na frente.</p>
@@ -63,7 +63,7 @@ function trocarGuia(indice){
  $('praticar').hidden=!guia.defesa;
  guia.passos=passosGuia(guia.defesa,guia.mouse);
  for(let i=0;i<2;i++)$('aba'+i).setAttribute('aria-pressed',String(i===indice));
- guia.canvas.setAttribute('aria-label',guia.defesa?'Leia o pé de apoio e toque na última passada. Sem toque, o goleiro fica no centro.':'A seta indica a direção. Segurar eleva a mira, soltar fixa a altura e outro toque chuta. Para dar uma cavadinha, toque duas vezes rápido no ponto desejado do gol.');
+ guia.canvas.setAttribute('aria-label',guia.defesa?'Leia o pé de apoio e toque na última passada. Sem toque, o goleiro fica no centro.':'A seta indica a direção. Segurar eleva a mira, soltar fixa a altura e outro toque chuta. Para dar uma cavadinha, toque duas vezes rápido na ponta da seta.');
  $('passosGuia').innerHTML=guia.passos.map(([,,ico,titulo,dica],k)=>
   `<button id="passo${k}" onclick="verPasso(${k})">${icon(ico)}<span><strong>${titulo}</strong>${dica}</span></button>`).join('');
  verPasso(0)
@@ -175,9 +175,9 @@ function quadroGuia(g,defesa,t){
 
 // Dois pulsos no ponto de chegada e a mesma trajetória usada na partida.
 function demonstrarCavadinha(g,t){
- const u=.76,v=.51,x=68+216*u,y=21+72*v;
+ const u=.76,v=.88,x=68+216*u,y=21+72*v;
  const b=vooDaBatida(perfilDoPe(18,0),u,v,true);
- const desde=t-1.2,corrida=clamp(desde/.5);
+ const desde=t-.8,corrida=clamp(desde/.5);
  const voo=clamp((desde-.5)/1.15),apos=Math.max(0,desde-1.65);
  g.save();g.imageSmoothingEnabled=false;estadioGuia(g);
  const pose=mergulho(voo,apos*1000,.18,.81,176,93,216,72,176);
@@ -190,7 +190,10 @@ function demonstrarCavadinha(g,t){
  };
  if(apos===0){
   const cor=t<1.03?'#ffdf36':'#5affdb';
-  destaqueCanto(g,x,y,14,cor,t);target(x,y,cor,8,g);
+  const ponta=x-101*easeKeeper(1-t/.72);
+  if(t<.8||reducedMotion)desenharSeta(g,176,156,7,ponta,y,6,cor,t*1000);
+  else target(x,y,cor,t<1.03?13:8,g);
+  if(t>=.72)destaqueCanto(g,x,y,14,cor,t);
   if(t>1.03||reducedMotion){
    g.fillStyle='#ffe459';
    for(let i=1;i<14;i++){
@@ -204,7 +207,7 @@ function demonstrarCavadinha(g,t){
  const [bx,by,giro]=pos(voo);
  football(bx,by+clamp(apos/.56)*(89-y),7-3*voo,giro,g);
  batidaManual(corrida,voo,176,156,65,18,7,55,2,g,b,[u,v]);
- if(t<1.26){
+ if(t>.45&&t<1.16){
   g.fillStyle='#051639';g.fillRect(x+19,y-13,36,23);
   g.font='700 17px Arquibancada';g.fillStyle='#ffe143';g.textAlign='center';
   g.fillText('2x',x+37,y+4);

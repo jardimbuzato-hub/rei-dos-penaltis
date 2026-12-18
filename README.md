@@ -1,6 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v8.1
+# Rei dos Pênaltis • Brasil 2027 • v8.5
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Cavadinha e finalizações • 8.5
+
+Dê dois toques rápidos ou dois cliques na ponta da seta. O primeiro fixa o alvo e o segundo confirma a cavadinha. Se um dos toques cair fora da mira, o jogador chuta normalmente na direção da seta.
+
+A chapada, o chute de peito do pé e o bico têm animações próprias. O cobrador mantém o pé de apoio firme, com as pernas mais próximas e os braços sem as faixas brancas.
 
 ## Física das pernas • 8.1
 

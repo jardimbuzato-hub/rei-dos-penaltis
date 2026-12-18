@@ -66,44 +66,50 @@ function distanciaInicial(p,g,un,raio){
 // a corrida de imediato. O segundo ainda cabe antes do contato aos 410 ms.
 let batidaManualAtual=null,parDeToques=null;
 const intervaloCava=280;
-function pontoNoGol(e){
- if(!e)return null;
- const x=(e.clientX-L)/G,y=(e.clientY-T)/GH;
- return x>=0&&x<=1&&y>=0&&y<=1?{x,y}:null
+// A seta é a única fonte de direção. Medimos só a distância do toque
+// ao centro da mira, em pixels CSS, independentemente da resolução do canvas.
+function raioDaMira(dispositivo){
+ return dispositivo==='mouse'?clamp(G*.025,10,15):clamp(G*.05,18,24)
 }
-function pertoDoToque(a,b){
- return a&&b&&Math.hypot((a.x-b.x)*G,(a.y-b.y)*GH)<=clamp(G*.105,27,55)
+function naPonta(mira,e){
+ if(!mira||!e||mira.dispositivo!==e.pointerType)return false;
+ const {clientX:x,clientY:y}=e;
+ return x>=L&&x<=L+G&&y>=T&&y<=B&&
+  Math.hypot(x-(L+G*mira.x),y-(T+GH*mira.y))<=raioDaMira(mira.dispositivo)
 }
-function abrirSegundoToque(ini,e){
- if(!e||!ini||aula&&jersey<2||!pertoDoToque(ini,pontoNoGol(e)))return;
- parDeToques={ini,quando:inputTime(e),dispositivo:e.pointerType,segundo:null}
+function miraDoPrimeiroToque(e){
+ if((aula&&jersey<2)||aimX<0||aimX>1||aimY<0||aimY>1)return null;
+ const mira={x:aimX,y:aimY,dispositivo:e.pointerType};
+ return naPonta(mira,e)?mira:null
+}
+function abrirSegundoToque(mira,e){
+ if(!naPonta(mira,e))return;
+ parDeToques={...mira,quando:inputTime(e),segundo:null}
 }
 function segundoToque(e){
  const p=parDeToques;
  if(!p||p.primeiro!=null||p.segundo||replaying)return;
- const alvo=pontoNoGol(e),quando=inputTime(e);
- if(quando<p.quando||quando-p.quando>intervaloCava||p.dispositivo!==e.pointerType||!pertoDoToque(p.ini,alvo))return fecharToques();
- p.segundo={id:e.pointerId,quando,alvo};
+ const quando=inputTime(e);
+ if(quando<p.quando||quando-p.quando>intervaloCava||!naPonta(p,e))return fecharToques();
+ p.segundo={id:e.pointerId,quando};
  field.setPointerCapture(e.pointerId)
 }
 function soltarSegundo(e){
  const p=parDeToques,s=p?.segundo;
  if(!s||s.id!==e.pointerId)return;
  const agora=inputTime(e);
- const valido=agora>=s.quando&&agora-s.quando<=tapLimit&&agora-p.quando<=395&&pertoDoToque(s.alvo,pontoNoGol(e));
- fecharToques(valido?s.alvo:null)
+ const valido=agora>=s.quando&&agora-s.quando<=tapLimit&&agora-p.quando<=395&&naPonta(p,e);
+ fecharToques(valido)
 }
-function fecharToques(alvo=null){
- if(!parDeToques)return;
+function fecharToques(cava=false){
+ const mira=parDeToques;
+ if(!mira)return;
  parDeToques=null;
- if(alvo){
-  // Respeite inclusive a linha da trave. A colisão usa as regras normais.
-  aimX=alvo.x;aimY=alvo.y;
- }
- if(mode==='passar')return prepararDupla(!!alvo);
- if(mode!=='run'||replaying)return;
- shotX=aimX;shotY=aimY;
- batidaManualAtual=vooDaBatida(perfilNaMarca(),shotX,shotY,!!alvo);
+ if(replaying||(mode!=='passar'&&mode!=='run'))return;
+ aimX=mira.x;aimY=mira.y;
+ if(mode==='passar')return prepararDupla(cava);
+ shotX=mira.x;shotY=mira.y;
+ batidaManualAtual=vooDaBatida(perfilNaMarca(),shotX,shotY,cava);
  confirmarBatida()
 }
 function verificarToques(){

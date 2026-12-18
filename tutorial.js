@@ -137,6 +137,7 @@ function recadoAula(){
   }
   return [aviso||'DEFENDA!',clique+' no gol no último passo.','Sem toque, fica no meio.']
  }
+ if(mode==='locked'&&jersey===2)return ['ALTURA FIXA',aula.mouse?'Dê dois cliques rápidos':'Dê dois toques rápidos','na ponta da seta.'];
  if(mode==='locked')return ['ALTURA FIXA',clique+' de novo quando a seta','apontar para um canto.'];
  if(mode==='rise'&&press?.holding){
   if(jersey===0)return ['SOLTE E TENTE DE NOVO','O chute rasteiro é rápido.'];
@@ -145,7 +146,7 @@ function recadoAula(){
  }
  if(jersey===0)return [aviso||'CHUTE RASTEIRO','Espere a seta mirar no canto.',clique+' rápido para chutar.'];
  if(jersey===1)return [aviso||'CHUTE ALTO',aula.mouse?'Segure o botão esquerdo.':'Segure o dedo na tela.','Solte na altura desejada.'];
- if(jersey===2)return ['TENTE A CAVADINHA',aula.mouse?'Dê dois cliques rápidos':'Dê dois toques rápidos','no mesmo ponto do gol.'];
+ if(jersey===2)return ['TENTE A CAVADINHA',aula.mouse?'Dê dois cliques rápidos':'Dê dois toques rápidos','na ponta da seta.'];
  return [jersey>=5?'ALTERNADAS':'SUA COBRANÇA',clique+' para chutar ou segure','para ajustar a altura.']
 }
 function anunciarAula(linhas){
@@ -304,8 +305,8 @@ function indicarAltura(g,x,y,f,t){
   for(const s of [-1,1])line(x,dy,x+s*f*.86,dy+f*.7,cor,Math.max(2,f*.58),g)
  }
 }
-function maoDupla(g,x,y,t,pixel){
- maoAula(g,x,y,clamp((t-.63)/.29,0,1.98),pixel)
+function maoDupla(g,x,y,t,pixel,espelho=1){
+ maoAula(g,x,y,clamp((t-.63)/.24,0,1.98),pixel,'toque',espelho)
 }
 function desenharAula(){
  const t=reducedMotion?.35:clock*.001;
@@ -322,10 +323,11 @@ function desenharAula(){
   maoAula(ctx,x,y+4,t,tamanho,'toque',u<.5?1:-1);
   return
  }
- if(mode==='aim'&&jersey===2){
-  const x=L+G*.78,y=T+GH*.46;
-  destaqueCanto(ctx,x,y,G*.05,'#ffdf36',t);
-  maoDupla(ctx,x,y,t%1.72,tamanho);
+ if((mode==='aim'||mode==='locked')&&jersey===2){
+  if(aimX<0||aimX>1||aimY<0||aimY>1)return;
+  const x=L+G*aimX,y=T+GH*aimY;
+  destaqueCanto(ctx,x,y,raioDaMira(aula.mouse?'mouse':'touch'),'#ffdf36',t);
+  maoDupla(ctx,x,y,t%1.72,tamanho,aimX>.78?-1:1);
   return
  }
  if(!['aim','rise','locked'].includes(mode)||jersey>=2)return;

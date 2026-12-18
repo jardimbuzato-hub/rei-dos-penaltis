@@ -145,7 +145,7 @@ function release(e){
   if(!e)return cancelAim();
   // No toque rápido vale a posição exibida ao apertar, antes que a seta avance.
   aimX=press.x;aimY=press.y;
-  abrirSegundoToque(press.ponto,e);press=null;return launch()
+  abrirSegundoToque(press.mira,e);press=null;return launch()
  }
  aimY=heightAfter(held);press=null;mode='locked';tone(710,.09);
  hint('<b>Altura fixa!</b> Toque para chutar')
@@ -250,10 +250,10 @@ field.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary||modal.open||document.hidden||screen!=='match'||replaying)return;
  e.preventDefault();readyAudio();
  if(mode==='aim'){
-  press={id:e.pointerId,start:inputTime(e),ponto:pontoNoGol(e),x:aimX,y:aimY,holding:false};
+  press={id:e.pointerId,start:inputTime(e),mira:miraDoPrimeiroToque(e),x:aimX,y:aimY,holding:false};
   field.setPointerCapture(e.pointerId);mode='rise';tone(530,.08)
  }else if(mode==='locked'){
-  abrirSegundoToque(pontoNoGol(e),e);
+  abrirSegundoToque(miraDoPrimeiroToque(e),e);
   if(parDeToques){
    parDeToques.primeiro=e.pointerId;
    field.setPointerCapture(e.pointerId)
@@ -273,7 +273,7 @@ field.addEventListener('pointerup',e=>{
  if(e.button!==0)return;
  if(parDeToques&&!replaying&&!modal.open&&!document.hidden&&screen==='match'){
   if(parDeToques.primeiro===e.pointerId){
-   if(inputTime(e)-parDeToques.quando>tapLimit||!pertoDoToque(parDeToques.ini,pontoNoGol(e)))fecharToques();
+   if(inputTime(e)-parDeToques.quando>tapLimit||!naPonta(parDeToques,e))fecharToques();
    else delete parDeToques.primeiro
   }else soltarSegundo(e);
   return
@@ -303,7 +303,11 @@ function advance(dt){
  if(mode==='place'&&elapsed>=placeTime)readyKick();
  if(mode==='defend')return avancarLeitura();
  // Um único relógio mantém o vaivém contínuo. Soltar fixa apenas a altura.
- if(mode==='aim'||mode==='rise'||mode==='locked')aimX=horizontalAim(clock);
+ // No toque rápido, mantenha a ponta sob o dedo. Segurar continua ajustando a altura.
+ if(mode==='aim'||mode==='rise'||mode==='locked'){
+  const fixar=mode==='rise'&&press.mira&&performance.now()-press.start<=tapLimit;
+  aimX=fixar?press.x:horizontalAim(clock)
+ }
  if(mode==='rise'){
   const held=performance.now()-press.start;
   aimY=heightAfter(held);
@@ -516,7 +520,10 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
   if(isGK){
    if(!arm.front)paintGlove(arm)
   }else if(!act?.kitGloves){
-   px(wristX-2,wristY-4,5,2,'white');px(wristX-2,wristY-1,5,3,skin);px(elbowX-3,elbowY-3,6,2,special?'white':b)
+   // A mão acompanha o antebraço, sem traços soltos no punho e no cotovelo.
+   p.save();p.translate(wristX,wristY);
+   p.rotate(Math.atan2(elbowX-wristX,wristY-elbowY));
+   px(-2,-1,4,4,skin);px(-2,2,4,1,'#31112b55');p.restore()
   }
  }
  poly([-10,sy,-5,sy-2,5,sy-2,10,sy,8,hy+1,-8,hy+1],a,2.5);
@@ -536,7 +543,12 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
   const n=act?.number??(isGK?1:(special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]);
   kitNumber(n,hy-2,id,isGK||act?.goalie)
  }
- const neck=sy-4+crouch*5+Math.round(act?.nod||0);
+ // A nuca gira sobre a gola e acompanha o movimento dos ombros.
+ const neck=sy-4+crouch*5+Math.round(clamp((act?.nod||0)*.48,-1,2));
+ if(act) {
+  const offset=Math.round(act.cabeca||0);
+  limb(0,sy-1,offset,neck,5,skin)
+ }
  if(act?.cabeca){p.save();p.translate(Math.round(act.cabeca),0)}
  head(frente,neck,skin,hair,styleID,rig?.gesture??act?.look??rig?.expressao,kit);
  if(Math.abs(act?.olhar)>.45){
@@ -736,7 +748,7 @@ function drawField(){
  const h=Math.min(H*.272,G*.408),un=h*.95/67;
  const b=dadosNaMarca(),lado=b.pe;
  const distancia=distanciaInicial(b,G,un,R);
- const sX=C-lado*mix(distancia,R+17*un,approach),sY=spot+R*1.75-approach*R*.7;
+ const sX=C-lado*mix(distancia,R+eixoCobrador*un,approach),sY=spot+R*1.75-approach*R*.7;
  const reacting=mode==='result'&&reacao&&elapsed>=inicioDoGesto;
  let x=C,y=spot,r=R,ground=spot+R,giro=0;
  if(moving){
@@ -787,6 +799,11 @@ function drawField(){
  if(reacting)shotReaction(sX,sY,h*.95);
  weatherOverlay();
  if(mode==='defend')marcarSalto();
+ // O anel permanece no ponto que recebe o segundo toque.
+ if(parDeToques&&!replaying&&(mode==='run'||mode==='passar')){
+  const m=parDeToques;
+  target(L+m.x*G,T+m.y*GH,'#ffe228',raioDaMira(m.dispositivo))
+ }
  if(mode==='run'&&!replaying&&batidaManualAtual?.cava)target(L+shotX*G,T+shotY*GH,'#6fffea',clamp(G*.028,9,17));
  if(mode==='result'&&defesaDeOuro())brilhoDefesa(pose);
  if(['aim','rise','locked'].includes(mode))aimGuide();
