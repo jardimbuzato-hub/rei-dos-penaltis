@@ -10,9 +10,9 @@ function passosGuia(defesa,mouse){
  const toque=mouse?'Clique':'Toque';
  // Início, quadro de referência para movimento reduzido, ícone e legenda.
  return defesa?[
-  [0,1.27,'target','Escolha o canto','Mire em um ponto dentro do gol.'],
-  [1.7,2.58,mouse?'mouse':'toque','Salto',toque+' nesse ponto para pular.'],
-  [4.1,9.9,'tempo','6 segundos','Se o tempo acabar, você fica no meio.']
+  [0,1.49,'lados','Leia o corpo','Quadril e pé sugerem o lado. Braços abertos sugerem bola alta.'],
+  [1.85,2.48,mouse?'mouse':'toque','Último passo',toque+' no gol antes do chute. O primeiro toque vale.'],
+  [4.55,7.69,'target','Sem salto','Sem tocar, você fica no meio. Depois do chute, a defesa trava.']
  ]:[
   [0,1.78,mouse?'mouse':'toque','Chute rasteiro',toque+' rápido quando a seta mirar no canto.'],
   [3.6,4.94,'altura','Altura',mouse?'Segure o botão esquerdo. Solte na altura desejada.':'Segure para subir. Solte na altura desejada.'],
@@ -38,13 +38,15 @@ function abrirGuia(){
  </div>
  <div id="passosGuia" role="group" aria-label="Escolha uma demonstração"></div>
  ${action('JOGAR TUTORIAL','iniciarTutorial()')}
+ <button id="praticar" class="alt" onclick="iniciarTutorial(true)" hidden>Treinar defesas</button>
  <details><summary>Regras e modos</summary>
+ <p><b>Defesa perfeita</b> · Toque de 150 a 350 milésimos de segundo antes da batida e defenda. Saltar cedo ou tarde reduz o alcance. Desconfie do olhar e espere o pé de apoio.</p>
  <p><b>Placar</b> · Verde é gol. Vermelho é erro. Cada time bate até cinco vezes. A disputa acaba quando o time atrás já não pode empatar. Se empatar após cinco, vence quem terminar um par de cobranças na frente.</p>
  <p><b>Decisão</b> · A seta acelera e o coração dispara. Na competição, só a última cobrança tem replay.</p>
  <p><b>Leitura de jogo</b> · A máquina lê seus últimos dez chutes e saltos na campanha e escolhe antes de você agir. Varie os cantos.</p>
  <p><b>Clássico</b> · Após cada fase do mata-mata, os classificados voltam ao sorteio. O título libera o Fragmentado FC e dá um giro na roleta enquanto houver clubes para ganhar.</p>
  <p><b>Coleção</b> · Vila Nova, Juventude, Novorizontino e Fortaleza começam liberados. Cada giro rende um clube novo. Veja o nível e as dez faixas no balão Minha carreira.</p>
- <p><b>Multiplayer local</b> · Quem defende escolhe em segredo e passa o aparelho a quem cobra. O Jogador 1 fica com as estatísticas.</p>
+ <p><b>Multiplayer local</b> · Quem cobra mira em segredo e passa o aparelho a quem defende. O Jogador 1 fica com as estatísticas.</p>
  <p><b>Invencível</b> · Vença 20 seguidas para liberar o Brasil de raridade GOAT. Seu recorde anterior também conta. Escolha o Grêmio para poder encontrar o Inter. Os clássicos têm torcida e apresentação próprias.</p>
  </details></section>`);
  guia={canvas:$('demoGuia'),pausa:reducedMotion,mouse:usaMouse()};
@@ -53,9 +55,10 @@ function abrirGuia(){
 function trocarGuia(indice){
  if(!guia)return;
  guia.defesa=indice===1;
+ $('praticar').hidden=!guia.defesa;
  guia.passos=passosGuia(guia.defesa,guia.mouse);
  for(let i=0;i<2;i++)$('aba'+i).setAttribute('aria-pressed',String(i===indice));
- guia.canvas.setAttribute('aria-label',guia.defesa?'O goleiro pula para o alvo e, se o tempo acabar, fica no centro.':'A seta indica a direção. Segurar eleva a mira, soltar fixa a altura e um segundo toque chuta.');
+ guia.canvas.setAttribute('aria-label',guia.defesa?'Leia o pé de apoio e toque na última passada. Sem toque, o goleiro fica no centro.':'A seta indica a direção. Segurar eleva a mira, soltar fixa a altura e um segundo toque chuta.');
  $('passosGuia').innerHTML=guia.passos.map(([,,ico,titulo,dica],k)=>
   `<button id="passo${k}" onclick="verPasso(${k})">${icon(ico)}<span><strong>${titulo}</strong>${dica}</span></button>`).join('');
  verPasso(0)
@@ -83,7 +86,7 @@ function animarGuia(agora){
  if(!guia||!modal.open)return fecharGuia();
  const dt=clamp(agora-guia.anterior,0,100);
  guia.anterior=agora;
- const t=guia.tempo=(guia.tempo+dt*.001)%(guia.defesa?11.78:8.8);
+ const t=guia.tempo=(guia.tempo+dt*.001)%(guia.defesa?9.1:8.8);
  const k=t>=guia.passos[2][0]?2:t>=guia.passos[1][0]?1:0;
  if(guia.atual!==k){
   guia.atual=k;
@@ -111,53 +114,53 @@ function estadioGuia(g){
  line(0,94,352,94,'#fff9',2,g);line(0,116,352,116,'#fff9',2,g);
  oval(176,163,10,2,'#fff9',g)
 }
-function relogioGuia(g,tempo){
- const cor=tempo<=2?'#ff786a':tempo<=3?'#ffdf48':'#5fffdc';
- g.fillStyle='#041634';g.fillRect(247,119,96,29);
- g.fillStyle='#417abd';g.fillRect(249,121,92,25);
- g.fillStyle='#0b214e';g.fillRect(250,122,90,23);
- g.fillStyle=cor;g.textAlign='center';g.textBaseline='middle';g.font='700 14px Arquibancada, Barlow, sans-serif';
- g.fillText(Math.ceil(tempo)+' S',268,134);
- for(let n=0;n<6;n++){
-  g.fillStyle=n<tempo?cor:'#304879';g.fillRect(285+n*9,129,7,9)
+function demonstrarDefesa(g,t){
+ const segundo=t>=4.55,seg=t%4.55;
+ const lado=segundo?1:-1;
+ const r={total:3050,preparo:1500,percurso:1200,final:350,estilo:'Técnico',
+  amplitude:1,olhar:lado,quadril:lado,corrida:lado,apoio:lado,altura:lado};
+ const tempo=Math.min(3050,seg*1100);
+ const u=segundo?.81:.18,v=segundo?.82:.32;
+ const x=68+216*u,y=21+72*v;
+ const desde=seg*1100-3050,voo=clamp(desde/400),apos=Math.max(0,desde-400);
+ g.save();g.imageSmoothingEnabled=false;estadioGuia(g);
+ const pose=mergulho(segundo?0:voo,segundo?0:apos,u,v,176,93,216,72,176);
+ oval(pose.x,95,19,2,'#04163387',g);
+ athlete(true,pose.x,pose.y,pose.size,pose.rig.angle,pose.stretch,0,pose.rig,null,{team:18,oponente:10},g);
+ const rebate=segundo?0:clamp(apos/550);
+ football(mix(176,x,voo)-rebate*121,mix(155,y,voo)-12*Math.sin(voo*Math.PI)-rebate*31+(segundo?clamp(apos/480)*8:0),7-3*voo,voo*10,g);
+ desenharCobrador(r,tempo,voo,176,155,58,10,7,g);
+ if(!segundo&&desde<0&&desde>-1020){
+  const cor=desde<-350?'#63fff1':'#ffe34b';
+  destaqueCanto(g,x,y,14,cor,seg);target(x,y,cor,8,g);maoAula(g,x,y,seg+.2,1.7)
  }
+ g.restore()
 }
 function quadroGuia(g,defesa,t){
- // Dois ciclos por posição. No segundo, a defesa espera os seis segundos reais.
- const segundo=t>=(defesa?4.1:3.6);
- const disparo=defesa?(segundo?10.1:1.86):(segundo?7.05:1.86);
+ if(defesa)return demonstrarDefesa(g,t);
+ const segundo=t>=3.6;
+ const disparo=segundo?7.05:1.86;
  const desde=t-disparo,corrida=clamp(desde/.41);
  const voo=clamp((desde-.41)/.435),apos=Math.max(0,desde-.845);
  const altura=segundo?.88-.58*clamp((t-4.45)/.73):.88;
  const mira=.5+(segundo?-.39:.39)*Math.cos(Math.min(desde,0)*2.25);
- const u=defesa?(segundo?.78:.175):mira,v=defesa?(segundo?.71:.33):altura;
+ const u=mira,v=altura;
  const x=68+216*u,y=21+72*v;
  g.save();g.imageSmoothingEnabled=false;estadioGuia(g);
- const salto=defesa&&!segundo;
- const pose=mergulho(voo,apos*1000,salto?u:.5,salto?v:.6,176,93,216,72,176);
+ const pose=mergulho(voo,apos*1000,.5,.6,176,93,216,72,176);
  const {rig,size,stretch}=pose;
  oval(pose.x,95,18+Math.abs(rig.angle)*5,2,'#04163387',g);
- athlete(true,pose.x,pose.y,size,rig.angle,stretch,0,rig,null,{team:defesa?18:10,oponente:defesa?10:18,slot:1,number:1,rivalGK:!defesa},g);
- const pe=mix(121,160,corrida),chute=easeKeeper((corrida-.58)/.42)*(1-easeKeeper(voo));
- oval(pe,163,20,3,'#0311326b',g);
- athlete(false,pe,133,65,-.08+.12*corrida,corrida,chute,null,null,{team:defesa?10:18,slot:0,number:10,front:false},g);
- const desvio=salto?clamp(apos/.58):0;
- const bx=mix(176,x,voo)-desvio*119,by=mix(156,y,voo)-12*Math.sin(voo*Math.PI)-desvio*48+desvio*45*desvio;
+ athlete(true,pose.x,pose.y,size,rig.angle,stretch,0,rig,null,{team:10,oponente:18,slot:1,number:1,rivalGK:true},g);
+ const bx=mix(176,x,voo),by=mix(156,y,voo)-12*Math.sin(voo*Math.PI);
  football(bx,by,7-3*voo,t*voo*12,g);
- if(!defesa&&desde<0){
+ batidaManual(corrida,voo,176,156,65,18,7,55,2,g);
+ if(desde<0){
   const fixo=t>=5.18,cor=fixo?'#44ff9c':'#ffe132';
   if(!segundo||fixo)destaqueCanto(g,68+(segundo?.11:.89)*216,y,10,cor,t);
   desenharSeta(g,176,156,7,x,y,7,cor,t*1000);
   if(segundo&&t<5.18){
    indicarAltura(g,251,132,5,t);maoAula(g,251,132,t,1.65,t<4.98?'segure':'solte')
   }else if(desde>-.92)maoAula(g,251,130,1.38+desde,1.7)
- }
- if(defesa){
-  if(!segundo&&desde<.22){
-   destaqueCanto(g,x,y,15,'#66ffdb',t);target(x,y,'#66ffdb',8,g);
-   if(t>1.04)maoAula(g,x,y,1.38+desde,1.7)
-  }
-  if(segundo||desde<0)relogioGuia(g,Math.max(0,6-(segundo?t-4.1:t)))
  }
  g.restore()
 }

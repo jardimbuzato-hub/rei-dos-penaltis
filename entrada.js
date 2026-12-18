@@ -2,7 +2,7 @@
 // O relógio para com a pausa e o prazo da defesa só começa na vez do goleiro.
 const openingId=()=>[gameType,career.stage,career.wins||0,career.player,foe].join('-');
 function needsEntrance(){
- return (titleGame()||derby)&&!career.dive&&!career.kicks.some(row=>row.length)&&career.intro!==openingId()
+ return (titleGame()||derby)&&!career.dive&&!career.segredo&&!career.kicks.some(row=>row.length)&&career.intro!==openingId()
 }
 function openScene(which){
  if(which==='scene'){

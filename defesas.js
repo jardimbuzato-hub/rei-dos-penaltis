@@ -2,15 +2,16 @@
 // daquele resultado. A mesma descrição é reutilizada durante todo o replay.
 function prepararLance(rnd=Math.random){
  const lateral=Math.abs(shotX-.5),dir=Math.sign(shotX-.5)||1;
- const fraca=!aula&&rnd()<(lateral<.25?.24:.14);
- const duracao=fraca?520:435;
+ const fraca=leitura?.r.fraca??(!aula&&rnd()<(lateral<.25?.24:.14));
+ const duracao=leitura?.r.voo??(fraca?520:435);
  const cpu=attacking&&!localGame();
  const alcance=distanciaDefesa(cpu);
  let tipo='livre';
  if(stayCenter){
   if(result==='save')tipo='bloqueio'
  }else if(result==='save'){
-  if(fraca&&alcance<.87&&shotY<.92)tipo='encaixe';
+  if(shotY<.23&&lateral>.33)tipo='dedos';
+  else if(fraca&&alcance<.87&&shotY<.92)tipo='encaixe';
   else if(shotY>.745&&lateral<.25&&rnd()<.48)tipo='pe';
   else if((lateral>.312||shotY<.24)&&rnd()<.21)tipo='trave';
   else if(alcance>.80||shotY<.16||lateral>.415)tipo='dedos';
@@ -49,6 +50,7 @@ function prepararPostura(fase,perfil,passos,flexao){
 function keeperPose(flight,ms){
  const size=GH*.75,unit=size/67;
  const perfil=perfilNaMeta();
+ if(leitura&&!flight&&(mode==='defend'||mode==='run'||mode==='fly'))return posicaoAntecipada();
  if(stayCenter&&['run','fly','result'].includes(mode)){
   const rig=keeperRig(0,0,0,0,0,0);
   rig.stationary=true;
@@ -56,7 +58,8 @@ function keeperPose(flight,ms){
  }
  const desvio=plano.deslocamento||0;
  const finta=plano.tipo==='finta',erro=plano.tipo==='erro';
- const inicio=C+G*desvio;
+ const s=leitura?.escolha;
+ const inicio=C+G*(s?.ms?(.047*(s.x*2-1)*easeKeeper(s.ms/150)):desvio);
  if(!flight){
   const q=gesturePose(),run=mode==='run'?clamp(elapsed/410):mode==='fly'?1:0;
   const passos=(1-easeKeeper(run/.72))*(reducedMotion?.24:1);
@@ -72,9 +75,10 @@ function keeperPose(flight,ms){
   const x=C+(desloca+balanco*(1-(q?.fade||0)*.73))*G+(q?.shift||0)*unit;
   return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch:0,clearance}
  }
- const tx=lance?.contato?shotX:gloveX,ty=lance?.contato?shotY:gloveY;
+ const [mx,my]=miraEfetiva();
+ const tx=lance?.contato?shotX:mx,ty=lance?.contato?shotY:my;
  return mergulho(flight,ms,tx,ty,C,B,G,GH,inicio,mode==='result'&&career.decisao?.tipo==='sofrido',
-  {tipo:lance?.tipo,tempo:plano.tempo||0,perfil})
+  {tipo:lance?.tipo,tempo:s?(s.faixa==='tarde'?.11:s.faixa==='perfeito'?-.07:0):plano.tempo||0,perfil})
 }
 // Um ponto do esqueleto, em coordenadas de tela, serve tanto ao atleta
 // quanto à bola. O pé, a ponta da luva e o meio das palmas são alvos distintos.

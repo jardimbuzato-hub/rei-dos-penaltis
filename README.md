@@ -1,6 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v7.5
+# Rei dos Pênaltis • Brasil 2027 • v8.0.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Defesa por antecipação • 8.0.1
+
+Observe a corrida, o quadril e o pé de apoio. Toque uma vez dentro do gol antes da batida. O primeiro toque define o salto. O melhor momento fica entre 150 e 350 ms antes do chute. Treine no tutorial para reconhecer o último passo.
+
+A versão 8.0.1 corrige a posição da bola em relação ao cobrador na corrida, na cavadinha e na paradinha, inclusive no replay.
 
 ## Goleiros • Atualização 7.5
 
@@ -15,7 +21,7 @@ Nas defesas, observe o impulso das pernas, a extensão do corpo e a recuperaçã
 
 Os controles continuam iguais. O jogo simula a velocidade do chute. Segurar controla a altura. Uma bola mais lenta leva 0,52 s até a meta e uma normal leva cerca de 0,44 s.
 
-No Clássico e no Invencível, o goleiro adversário define sua jogada antes de a mira aparecer. Ele pode reconhecer um padrão, fazer uma finta, reagir antes ou depois da hora ou sair da posição. Depois de usar um desses recursos, faz uma jogada comum na próxima vez. A escolha de canto do jogador no multiplayer local permanece em segredo. O tutorial mantém o ritmo original.
+No Clássico e no Invencível, o goleiro adversário define sua jogada antes de a mira aparecer. Ele pode reconhecer um padrão, fazer uma finta, reagir antes ou depois da hora ou sair da posição. Depois de usar um desses recursos, faz uma jogada comum na próxima vez. A escolha de canto do jogador no multiplayer local permanece em segredo. As duas primeiras defesas do tutorial têm ritmo reduzido.
 
 ## Placar no celular • Correção 7.4.1
 
@@ -27,7 +33,7 @@ O tutorial abre sozinho uma vez por navegador, em um perfil novo. Quem já tem p
 
 - **Chute rasteiro** — acompanhe a seta e dê um toque ou clique rápido quando ela passar por um canto.
 - **Chute alto** — segure para elevar a mira. Solte na altura desejada. A seta continua para os lados. Toque de novo para chutar.
-- **Defesa** — toque dentro do gol no ponto do salto. Sem escolha em seis segundos, o goleiro fica no meio.
+- **Defesa** — toque dentro do gol no ponto do salto. Sem toque antes da batida, o goleiro fica no meio.
 - **Placar** — verde indica gol e vermelho indica erro. Cada time tem até cinco cobranças. A disputa acaba quando o adversário não consegue mais empatar. Se houver empate após cinco, vence quem terminar um par de cobranças à frente.
 
 A luva animada e os alvos acompanham as duas primeiras rodadas. Depois, os cantos deixam de ser indicados. A guia **Como jogar** traz as abas Cobrador e Goleiro. Selecione uma instrução para rever aquele movimento. A demonstração pode ser pausada e começa parada se o aparelho pedir movimento reduzido.

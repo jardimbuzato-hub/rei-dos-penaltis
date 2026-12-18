@@ -88,3 +88,5 @@ dialog:has(.guia){
  .guia details[open]{grid-column:1/-1;grid-row:5}
 }
 @media(prefers-reduced-motion:reduce){.guia button,#treino button{transition:none}}
+#praticar[hidden]{display:none}
+#praticar{margin:0;font-size:clamp(15px,4vw,19px);min-height:44px}

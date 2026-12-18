@@ -129,7 +129,11 @@ function pressureBeat(){
 }
 // Zoom na preparação. A câmera já voltou ao enquadramento normal quando a área de toque abre.
 function cameraMove(){
- if(reducedMotion||mode!=='place')return 0;
+ if(reducedMotion)return 0;
+ if(mode==='defend'&&decisive&&!aula&&leitura){
+  return .143*Math.sin(Math.PI*clamp(leitura.t/leitura.r.preparo))**2
+ }
+ if(mode!=='place')return 0;
  return .125*Math.sin(Math.PI*clamp(elapsed/placeTime))**2
 }
 function vignette(){

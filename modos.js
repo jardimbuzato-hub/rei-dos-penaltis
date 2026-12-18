@@ -158,7 +158,7 @@ function nextRival(){
 function quickIntro(){
  const local=localGame();
  const detail=local?`<div class="weatherOptions">${conditions.map((w,i)=>`<button aria-pressed="${career.weather===i}" onclick="chooseWeather(${i})">${w}</button>`).join('')}</div>
- <p><b>Jogador 2</b>, escolha um canto em segredo. Você tem 6 segundos. Se o tempo acabar, o goleiro fica no meio. Passe o aparelho ao Jogador 1 para cobrar.</p><p>As estatísticas contam para o Jogador 1.</p>`:
+ <p><b>Jogador 1</b>, mire em segredo. Passe o aparelho ao Jogador 2 para ler a corrida e defender. Depois, ele cobra.</p><p>As estatísticas contam para o Jogador 1.</p>`:
  `<div class="runFacts">${winsText(career.wins)} • Recorde ${profile.bestRun}</div>${goatProgress(career.wins)}<p>Continue vencendo. A primeira derrota encerra a sequência.</p>`;
  show('quick',`<section class="box tour quickBox"><div class="level">${modes[gameType][0]}</div><h1>${local?'J1 contra J2':'Desafio '+(career.wins+1)}</h1>${matchup(career.player,career.other)}${detail}</section>`+action('INICIAR PARTIDA','startMatch()'))
 }

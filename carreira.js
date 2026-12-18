@@ -4,6 +4,7 @@ graphics.medal='<path d="M4 2H9L12 7L15 2H20L15 10H9Z"/><circle cx="12" cy="15" 
 graphics.lock='<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7A5 5 0 0 1 17 7V10M12 15V17"/>';
 const profile=Object.assign({
  win:0,loss:0,shots:0,goals:0,against:0,saves:0,streak:0,longest:0,hot:0,bestShots:0,
+ perfeitas:0,ladosSeguidos:0,recordeLados:0,cavas:0,paradinhas:0,milagres:0,predestinado:0,
  bestSaves:0,extraWins:0,bestRun:0,draws:[],spinWins:0,clubs:{},finals:[],badges:[]
 },get('perfil',{}));
 // O recorde da versão anterior também vale para o desafio da Seleção.
@@ -17,6 +18,13 @@ const outsiders=baseClubs.slice().sort((a,b)=>strength(a)-strength(b)).slice(0,5
 function achievements(){
  return [
   ['wall','Muralha','Defenda 3 pênaltis na mesma partida.',profile.bestSaves,3],
+  ['reflexo','Reflexo de Gato','Faça 5 defesas perfeitas.',profile.perfeitas,5],
+  ['leitor','Leitor de Mentes','Acerte o lado de 5 cobranças seguidas.',profile.recordeLados,5],
+  ['cava','Aqui Não!','Defenda uma cavadinha.',profile.cavas,1],
+  ['blefe','Não Caio Nessa','Defenda depois de uma paradinha.',profile.paradinhas,1],
+  ['cem','Especialista em Pênaltis','Defenda 100 cobranças.',profile.saves,100],
+  ['dedos','Milagre','Defenda no ângulo com a ponta dos dedos.',profile.milagres,1],
+  ['decisivo','O Predestinado','Ganhe a taça com uma defesa perfeita.',profile.predestinado,1],
   ['sniper','Cirúrgico','Converta 10 cobranças seguidas.',profile.bestShots,10],
   ['king','Rei dos Pênaltis','Vença 10 copas no Clássico.',titleCount(),10],
   ['zebra','Zebra','Ganhe a copa com '+outsiders.map(i=>teams[i][0]).join(', ').replace(/, ([^,]+)$/,' ou $1')+'.',Number(outsiders.some(i=>titles[i]>0)),1],
@@ -45,7 +53,17 @@ function trackKick(ours,outcome){
   }else profile.hot=0
  }else{
   profile.against++;
+  const acertou=!stayCenter&&setor(gloveX)===setor(shotX);
+  profile.ladosSeguidos=acertou?profile.ladosSeguidos+1:0;
+  profile.recordeLados=Math.max(profile.recordeLados,profile.ladosSeguidos);
   if(outcome==='save'){
+   if(defesaDeOuro()){
+    profile.perfeitas++;
+    if(titleGame()&&won(career.kicks)===0)profile.predestinado++
+   }
+   if(leitura?.r.cava)profile.cavas++;
+   if(leitura?.r.finta==='freio')profile.paradinhas++;
+   if(lance?.tipo==='dedos'&&shotY<.23&&Math.abs(shotX-.5)>.33)profile.milagres++
    profile.saves++;career.saves=(career.saves||0)+1;
    profile.bestSaves=Math.max(profile.bestSaves,career.saves)
   }
@@ -72,6 +90,7 @@ function profileStats(){
  ${tile(games,'Partidas')+tile(profile.win,'Vitórias')+tile(profile.loss,'Derrotas')}
  ${tile(pct(profile.goals,profile.shots),'Conversão')+tile(profile.goals+' / '+profile.shots,'Gols / chutes')+tile(profile.saves,'Defesas')}
  ${tile(profile.longest,'Melhor sequência')+tile(profile.bestRun,'Recorde Invencível')+tile(titleCount(),'Títulos')}
+ ${tile(profile.perfeitas,'Defesas perfeitas')+tile(profile.recordeLados,'Lados seguidos')+tile(pct(profile.saves,profile.against),'Aproveitamento no gol')}
  </div><div class="careerWheel">${wheelButton()}</div>${goatProgress(profile.bestRun,'Recorde')}<h3>Clube mais usado</h3><div class="fav">${club}</div>
  <p class="minor">A carreira conta as partidas a partir da versão 5.0. No modo local, vale o desempenho do Jogador 1. Títulos antigos também contam.</p>`
 }

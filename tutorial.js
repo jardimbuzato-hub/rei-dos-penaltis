@@ -12,15 +12,17 @@ function controlesAula(){
   <button id="aulaSair" class="alt" onclick="sairDaAula()">Pular tutorial<svg viewBox="0 0 14 12" aria-hidden="true"><path fill="currentColor" d="M0 0h3v2h2v2h2v4H5v2H3v2H0V9h2V7h2V5H2V3H0zm7 0h3v2h2v2h2v4h-2v2h-2v2H7V9h2V7h2V5H9V3H7z"/></svg></button>
  </div>`
 }
-function iniciarTutorial(){
+function iniciarTutorial(pratica=false){
  if(aula||screen==='match')return;
  fecharGuia();
  if(modal.open)closeModal();
- aula={volta:{career,gameType,selected,firstClub,weatherChoice},mouse:usaMouse()};
+ aula={pratica,tentativas:0,defesas:0,volta:{career,gameType,selected,firstClub,weatherChoice},mouse:usaMouse()};
  gameType='tutorial';
  career={kind:'tutorial',stage:0,player:18,other:10,kicks:[[],[]]};
+ if(pratica)career.kicks=[[false],[]];
  startMatch();
- field.setAttribute('aria-label','Tutorial de pênaltis. Você joga de vermelho, à esquerda no placar.');
+ if(pratica)$('aulaSair').innerHTML='Sair do treino';
+ field.setAttribute('aria-label',pratica?'Treino de defesas. Toque no gol na última passada.':'Tutorial de pênaltis. Você joga de vermelho, à esquerda no placar.');
  $('aulaSair').hidden=false;
  draw();put('tutorial',true)
 }
@@ -28,7 +30,7 @@ function sairDaAula(){
  if(!aula)return;
  if(modal.open)closeModal();
  cancelAnimationFrame(loopId);
- press=gesture=hover=defenseUntil=null;defenseLeft=0;
+ press=gesture=hover=leitura=null;
  mode='off';replaying=decisive=false;
  stopReactions();setTension(false);
  field.setAttribute('aria-label','Campo de jogo');
@@ -38,16 +40,17 @@ function sairDaAula(){
 function pausarAula(){
  if(mode==='rise')cancelAim();
  pauseDefense();
- dialog('<h2>Tutorial pausado</h2>'+action('CONTINUAR','closeModal()')+alt('PULAR TUTORIAL','sairDaAula()'))
+ dialog('<h2>'+(aula.pratica?'Treino pausado':'Tutorial pausado')+'</h2>'+action('CONTINUAR','closeModal()')+alt(aula.pratica?'SAIR DO TREINO':'PULAR TUTORIAL','sairDaAula()'))
 }
 function prepararJogadaAula(){
  aula.aviso='';aula.pagina=null;aula.fala='';
  $('aulaAvancar').hidden=true;
  $('hint').hidden=true;$('board').hidden=true;
- // Nas duas primeiras rodadas, o alvo antecipa a direção do adversário.
+ // As duas primeiras defesas treinam uma bola alta e uma rasteira.
+ if(aula.pratica){jersey=aula.tentativas;decisive=false}
  if(jersey<2){
   if(attacking){gloveX=.5;gloveY=jersey?.77:.6}
-  else aiTarget=jersey?[.81,.54]:[.18,.32]
+  else aiTarget=jersey?[.81,.82]:[.18,.32]
  }else planTurn();
  if(decisive){mode='place';field.style.cursor='default'}
  else readyKick()
@@ -63,6 +66,11 @@ function gestoDaAula(tempo){
  return true
 }
 function registrarAula(){
+ if(aula.pratica){
+  if(result==='save')aula.defesas++;
+  career.ultimaFinta=!!leitura.r.finta;
+  career.ultimoBatedor=leitura.r.estilo
+ }
  career.kicks[attacking?0:1].push(result==='goal');
  rememberChoice();setTension(false);
  if(woodwork||result==='post'){tone(1440,.36,0,.15);tone(930,.31,.025,.12)}
@@ -70,6 +78,9 @@ function registrarAula(){
  mode='result';elapsed=0;aula.aviso=''
 }
 function aposJogadaAula(){
+ if(aula.pratica){
+  aula.tentativas++;career.kicks=[[false],[]];return turn()
+ }
  const [a,b]=career.kicks;
  let pagina='';
  if(won(career.kicks)!==-1)pagina='fim';
@@ -78,7 +89,7 @@ function aposJogadaAula(){
  else if(a.length===5&&b.length===5)pagina='empate';
  if(!pagina)return turn();
  aula.pagina=pagina;
- mode='licao';elapsed=0;gesture=hover=press=defenseUntil=null;field.style.cursor='default';
+ mode='licao';elapsed=0;gesture=hover=press=leitura=null;field.style.cursor='default';
  const botao=$('aulaAvancar');
  botao.innerHTML=icon('play')+({placar:'VOU DEFENDER',regras:'JOGAR',empate:'DESEMPATAR',fim:'IR AO MENU'})[pagina];
  botao.hidden=false;
@@ -104,7 +115,12 @@ function recadoAula(){
    :['VITÓRIA DO RIVAL','Você perdeu a disputa.','Não dava mais para empatar.','Tutorial concluído!','Repita pelo botão ? no menu.']
  }
  if(mode==='result'){
-  if(!attacking&&stayCenter)return ['TEMPO ESGOTADO',result==='save'?'Defesa no meio!':'O goleiro ficou no meio.'];
+  if(!attacking&&stayCenter)return ['SEM SALTO',result==='save'?'Bloqueio no meio!':'Toque antes da batida.'];
+  if(defesaDeOuro())return ['DEFESA PERFEITA!','Você saltou na hora certa.'];
+  if(!attacking&&leitura?.escolha){
+   const {faixa}=leitura.escolha;
+   if(faixa==='cedo'||faixa==='tarde')return [result==='save'?'DEFENDEU!':'SALTOU '+(faixa==='cedo'?'CEDO':'TARDE'),faixa==='cedo'?'Espere o último passo.':'Antecipe um pouco mais.']
+  }
   if(result==='goal')return [woodwork?'TRAVE E GOL!':attacking?'GOOOL!':'GOL DO RIVAL',attacking?'Você marcou! Veja o placar.':'O rival marcou. Veja o placar.'];
   if(result==='save')return attacking?['ELE PEGOU!','Tente o canto na próxima.']:['DEFESAÇA!','Você acertou o salto.'];
   return [result==='post'?'NA TRAVE!':'PARA FORA!',attacking?'Seu chute não entrou.':'O rival perdeu o chute.']
@@ -112,8 +128,14 @@ function recadoAula(){
  if(mode==='run'||mode==='fly')return null;
  if(mode==='place')return ['PODE DECIDIR!',attacking?'A seta fica mais rápida.':'Prepare a defesa.'];
  if(mode==='defend'){
-  if(jersey<2)return [aviso||'SUA VEZ NO GOL',clique+' no alvo em até 6 s.','Sem tocar, você fica no meio.'];
-  return [aviso||'DEFENDA!',clique+' onde quer pular.','Você tem 6 segundos.']
+  const {r,t,escolha}=leitura;
+  if(escolha)return ['SALTO DEFINIDO','Um toque fixa a defesa.'];
+  if(jersey<2){
+   if(t<r.preparo)return [aviso||'CÂMERA LENTA','Observe o pé de apoio.','Espere o último passo.'];
+   if(t<r.total-380)return [aviso||'LEIA O CORPO',jersey?'Tronco inclinado. Bola baixa!':'Peito aberto. Bola alta!',jersey?'Pé para a direita.':'Pé para a esquerda.'];
+   return ['AGORA!',clique+' no alvo antes do chute.']
+  }
+  return [aviso||'DEFENDA!',clique+' no gol no último passo.','Sem toque, fica no meio.']
  }
  if(mode==='locked')return ['ALTURA FIXA',clique+' de novo quando a seta','apontar para um canto.'];
  if(mode==='rise'&&press?.holding){
@@ -128,7 +150,7 @@ function recadoAula(){
 function anunciarAula(linhas){
  const placar=career.kicks.map(l=>l.filter(Boolean).length).join(' a ');
  const dica=aula.pagina==='placar'?' Verde indica gol. Vermelho indica erro.':mode==='defend'&&jersey<2?(jersey?' Canto direito.':' Canto esquerdo.'):'';
- const fala=placar+'. '+linhas.join(' ')+dica;
+ const fala=(aula.pratica?'Treino de defesas':placar)+'. '+linhas.join(' ')+dica;
  if(aula.fala===fala)return;
  aula.fala=fala;$('vozTreino').textContent=fala
 }
@@ -194,6 +216,12 @@ function topoPlacarAula(){
 }
 function placarAula(){
  const s=escalaPlacarAula(),y=topoPlacarAula()-45*s;
+ if(aula.pratica){
+  ctx.save();ctx.translate(C,y);ctx.scale(s,s);molduraAula(-113,-23,226,46);
+  textPixel('Treino de defesas',0,-8,15,'#ffdb39',204,false);
+  textPixel('Defesas • '+aula.defesas+' / '+(aula.tentativas+(mode==='result'?1:0)),0,9,13,'#fff',202,false);
+  ctx.restore();return y+30*s
+ }
  const [a,b]=career.kicks,placar=[a,b].map(r=>r.filter(Boolean).length);
  const primeira=Math.max(a.length-5,0);
  ctx.save();ctx.translate(C,y);ctx.scale(s,s);
@@ -283,7 +311,7 @@ function desenharAula(){
  if(mode==='licao')return cartaoAula(dica,topo);
  const cima=balaoAula(dica,topo);
  const tamanho=clamp(Math.min(W/146,H/268),1.65,3.5);
- if(mode==='defend'&&jersey<2){
+ if(mode==='defend'&&jersey<2&&!leitura.escolha&&leitura.t>=leitura.r.total-380){
   const [u,v]=aiTarget,x=L+u*G,y=T+v*GH,r=Math.min(G*.071,GH*.185);
   destaqueCanto(ctx,x,y,r,'#62ffd3',t);
   target(x,y,'#59ffda',r*.59);

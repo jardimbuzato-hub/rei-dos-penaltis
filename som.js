@@ -68,10 +68,10 @@ function crowdReaction(outcome,ourShot){
  if(!sound||!decoded||!samba||!canto)return;
  stopReactions();
  const now=ac.currentTime;
- const positive=ourShot===(outcome==='goal');
+ const positive=defesaDeOuro()||ourShot===(outcome==='goal');
  const kind=outcome==='goal'?'gol':outcome==='save'?'defesa':'erro';
  const speed=.96+Math.random()*.08;
- const big=screen==='match'&&(derby||decisive);
+ const big=screen==='match'&&(derby||decisive||defesaDeOuro());
  // A torcida do adversário soa mais distante.
  if(positive){
   playTrack(kind==='gol'?'gol':'defesa',kind==='gol'?.86:.74,false,now,speed);
@@ -139,4 +139,24 @@ function derbyDrums(){
  }else if(beat==='1'){
   tone(side?187:167,.09,0,.085);tone(405,.034,0,.029)
  }
+}
+// Som da chuteira na grama. Ruído curto filtrado, sem faixa externa.
+let sola;
+function somPasso(i,decide){
+ if(!sound||!master||ac?.state!=='running'||replaying||modal.open||document.hidden)return;
+ if(!sola){
+  sola=ac.createBuffer(1,Math.ceil(ac.sampleRate*.105),ac.sampleRate);
+  const onda=sola.getChannelData(0);
+  let s=841;
+  for(let j=0;j<onda.length;j++){
+   s=s*16807%2147483647;
+   const t=j/ac.sampleRate;
+   onda[j]=.75*Math.sin(2*Math.PI*(120-255*t)*t)*Math.exp(-46*t)+
+     (s/1073741824-1)*(.27*Math.exp(-29*t)+.12*Math.exp(-220*Math.abs(t-.024)))
+  }
+ }
+ const src=ac.createBufferSource(),gain=ac.createGain();
+ src.buffer=sola;src.playbackRate.value=i%2?.91:1.06;
+ gain.gain.value=(decide?.52:.27)*(.68+i*.11);src.connect(gain);gain.connect(master);
+ src.onended=()=>{src.disconnect();gain.disconnect()};src.start()
 }
