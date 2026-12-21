@@ -207,6 +207,9 @@ function rodaDoTitulo(d,t){
  // Flexionam os joelhos, estendem os braços, soltam o goleiro e o recebem.
  const u=clamp((fase-.19)/.64),ar=4*u*(1-u);
  const forca=easeKeeper((fase-.035)/.16)-easeKeeper((fase-.81)/.18);
+ const pico=Math.min(1.47*r,cy-Math.max(25,H*.057)-Math.min(W*.53,H*.49)*.106-.45*r);
+ const altura=r*(.462+.25*forca)+ar*(pico-.712*r)*(volta<1?1:.84);
+ const centroGK=C+.04*r*Math.sin(5*t);
  const grupo=elenco.map((slot,i)=>{
   const a=giro+2*Math.PI*i/elenco.length;
   const z=-Math.cos(a),lado=Math.sin(a);
@@ -247,9 +250,7 @@ function rodaDoTitulo(d,t){
   gk.legs=bothSides(s=>({kx:s*(6+5*ar),ky:14-4*ar,fx:s*(9+8*ar),fy:27+Math.sin(8*t)*s*5}));
   const a=-1.51+.28*ar+.085*Math.sin(t*6);
   // No celular deitado, a parábola se encurta para deixar o placar livre.
-  const pico=Math.min(1.67*r,cy-Math.max(25,H*.057)-Math.min(W*.53,H*.49)*.106-.59*r);
-  const altura=r*(.462+.25*forca)+ar*(pico-.712*r)*(volta<1?1:.84);
-  athlete(false,C+.04*r*Math.sin(5*t),cy-altura,r*1.16,a,0,0,null,null,gk);
+  athlete(false,centroGK,cy-altura,r*.78,a,0,0,null,null,gk);
   for(const j of grupo)if(j.z>0)desenhar(j);
  }else for(const j of grupo)desenhar(j);
  confetti(t+2,86)
@@ -377,6 +378,7 @@ function levantarTaca(d,t,derrota){
   ctx.save();ctx.globalAlpha=derrota?.42:.88;
   ctx.drawImage(fogosFinal,0,0,W,H*.61);ctx.restore()
  }
+
  const erguida=easeKeeper((t-.18)/.67);
  const altura=largura*132/306;
  const baseY=chao-altura*125/132;

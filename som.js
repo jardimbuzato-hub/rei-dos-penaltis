@@ -12,7 +12,7 @@ function mixStadium(){
  volume(master,silent?0:.88,.012);
  const hush=match&&tension;
  volume(samba,hush?.025:match?.22:.54,hush?.24:.15);
- volume(canto,hush?.016:match?(derby?.62:.34):.055,hush?.36:.22);
+ volume(canto,hush?cantoDaVez()*.24:cantoDaVez(),hush?.36:.22);
 }
 function playTrack(key,level,loop=false,at=ac.currentTime,rate=1){
  const src=ac.createBufferSource(),g=ac.createGain();
@@ -83,7 +83,11 @@ function crowdReaction(outcome,ourShot){
  if(big)playTrack(positive?'gol':'erro',.34,false,now+.14,.89);
  volume(samba,.075,.03);volume(canto,.045,.04);
  samba.gain.setTargetAtTime(screen==='match'?.22:.54,now+1.22,.33);
- canto.gain.setTargetAtTime(screen==='match'?(derby?.62:.34):.055,now+1.35,.4);
+ canto.gain.setTargetAtTime(cantoDaVez(),now+1.35,.4);
+ if(screen==='match'&&derby){
+  if(kind==='erro'||!positive)vaias(kind==='erro'?.88:.63);
+  else playTrack('gol',.17,false,now+.29,1.045)
+ }
 }
 function toggleSound(){
  // Se o navegador aguardava um gesto, este clique inicia a música.
@@ -123,12 +127,14 @@ function heartbeat(){
 const batuques={
  VERDÃO:'20102011',TIMÃO:'20112001',MENGÃO:'21102010',FLU:'20012011',
  IMORTAL:'21012001',COLORADO:'20112101',GALO:'21102001',RAPOSA:'20102110',
- TRICOLOR:'21002101',GIGANTE:'20102101',PEIXE:'21102011'
+ TRICOLOR:'21002101',GIGANTE:'20102101',PEIXE:'21102011',
+ FOGÃO:'21101021',ESQUADRÃO:'20102101',LEÃO:'21012011',FURACÃO:'21102021',
+ COXA:'20112011',VOZÃO:'21012010',TIGRE:'21201011',TIMBU:'20112101'
 };
 let drumTick=-1,bandStart=0;
 function derbyDrums(){
  if(!sound||!samba||ac?.state!=='running'||replaying||tension||document.hidden||modal.open)return;
- if(mode==='entry'&&titleGame()&&!arrivalSound)return;
+ if(mode==='entry'&&!arrivalSound)return;
  if(!['entry','aim','rise','locked','defend'].includes(mode))return;
  const tick=Math.floor((ac.currentTime-bandStart)*112.5/30);
  if(tick<0||drumTick===tick)return;
@@ -159,4 +165,31 @@ function somPasso(i,decide){
  src.buffer=sola;src.playbackRate.value=i%2?.91:1.06;
  gain.gain.value=(decide?.52:.27)*(.68+i*.11);src.connect(gain);gain.connect(master);
  src.onended=()=>{src.disconnect();gain.disconnect()};src.start()
+}
+
+// Um coro descendente, com vozes ligeiramente desafinadas e assobios dispersos.
+// Não consome números aleatórios da simulação nem dispara outra vez no replay.
+function vaias(forca){
+ if(!sound||!ac||!master||ac.state!=='running'||replaying||document.hidden||modal.open||aula)return;
+ const total=qualidade===0?7:13;
+ for(let i=0;i<total;i++){
+  const t=ac.currentTime+(i*73%183)*.001;
+  const o=ac.createOscillator(),g=ac.createGain(),assobio=i<2;
+  o.type=assobio?'sine':'triangle';
+  const base=assobio?1370+i*397:166+((i*31)%91);
+  const fim=t+(assobio?.44:.8)+(i*71%12)*.019;
+  o.frequency.setValueAtTime(base,t);
+  o.frequency.linearRampToValueAtTime(base*(assobio?1.18:1.06),t+.147);
+  o.frequency.exponentialRampToValueAtTime(base*(i%2?.75:.84),fim);
+  const volume=forca*(assobio?.011:.046)*Math.sqrt(13/total);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+.13);
+  g.gain.exponentialRampToValueAtTime(.0001,fim);
+  o.connect(g);g.connect(master);o.start(t);o.stop(fim+.02);
+  o.onended=()=>{o.disconnect();g.disconnect()};
+  responseNodes.push(o)
+ }
+}
+function cantoDaVez(){
+ if(screen!=='match'||!career)return .055;
+ return .22+pressaoDoPublico()*.42+(derby?.085:0)
 }

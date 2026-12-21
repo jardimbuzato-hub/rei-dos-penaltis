@@ -6,7 +6,20 @@ const rivalidades=[
  ['CAM','CRU','Clássico Mineiro','GALO','RAPOSA'],
  ['SAO','COR','Majestoso','TRICOLOR','TIMÃO'],
  ['FLA','VAS','Clássico dos Milhões','MENGÃO','GIGANTE'],
- ['SAN','PAL','Clássico da Saudade','PEIXE','VERDÃO']
+ ['SAN','PAL','Clássico da Saudade','PEIXE','VERDÃO'],
+ ['PAL','SAO','Choque-Rei','VERDÃO','TRICOLOR'],
+ ['COR','SAN','Clássico Alvinegro','TIMÃO','PEIXE'],
+ ['SAN','SAO','San-São','PEIXE','TRICOLOR'],
+ ['FLA','BOT','Clássico da Rivalidade','MENGÃO','FOGÃO'],
+ ['FLU','BOT','Clássico Vovô','FLU','FOGÃO'],
+ ['VAS','BOT','Clássico da Amizade','GIGANTE','FOGÃO'],
+ ['VAS','FLU','Clássico dos Gigantes','GIGANTE','FLU'],
+ ['BAH','VIT','Ba-Vi','ESQUADRÃO','LEÃO'],
+ ['CAP','CFC','Atletiba','FURACÃO','COXA'],
+ ['FOR','CEA','Clássico-Rei','LEÃO','VOZÃO'],
+ ['MIR','NOV','Dérbi da Selva','LEÃO','TIGRE'],
+ // Só se torna elegível quando houver um Náutico no elenco.
+ ['SPT','NAU','Clássico dos Clássicos','LEÃO','TIMBU']
 ];
 function rivalry(a,b){
  const left=tagOf(a),right=tagOf(b);

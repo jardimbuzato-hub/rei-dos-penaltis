@@ -1,6 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v8.6
+# Rei dos Pênaltis • Brasil 2027 • v9.0.1 revisada
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## A Emoção da Decisão • 9.0.1 revisada
+
+A disputa ganhou apresentações que você pode pular, torcida e clima dinâmicos, redes que reagem à finalização e marcas no gramado. A versão revisada mantém o enquadramento da 9.0.1 e retira o árbitro e os fotógrafos.
+
+Em **Minha carreira → Confrontos**, consulte o histórico de partidas concluídas desde a versão 9.0. Os clubes bloqueados ficam ocultos. No menu ou na pausa, escolha a qualidade gráfica e ajuste a redução de flashes.
 
 ## Coleção e roleta • 8.6
 

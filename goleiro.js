@@ -33,6 +33,14 @@ function animarGoleiro(pose,nome,t){
  }
  let altura=0,passo=0;
  switch(nome){
+  case 'desafia':{
+   const chama=arco(.22,.54)+arco(.56,.89);
+   gesto.face=t>.22?'joy':null;gesto.chest=2*entra;gesto.nod=-1.6*chama;
+   braco(lado,21,-9,14,-21,true);
+   braco(-lado,21,-10-6*chama,27,-13-16*chama);
+   rig.angle=lado*.103*entra;flexao(chama*.28);
+   break
+  }
   case 'salto':{
    // Pequeno agachamento, impulso, arco balístico e flexão na aterrissagem.
    const salto=arco(.19,.75),dobra=arco(0,.19)+.8*arco(.75,.98);

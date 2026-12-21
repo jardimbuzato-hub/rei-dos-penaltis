@@ -1,4 +1,4 @@
-// O treino usa o relógio, o campo, os gestos e o árbitro da partida.
+// O treino usa o relógio, o campo e os gestos da partida.
 // Só a marca de primeira visita fica salva. As cobranças pertencem ao treino.
 function iniciarJogo(){
  if(primeiraVisita&&!get('tutorial',false))iniciarTutorial();

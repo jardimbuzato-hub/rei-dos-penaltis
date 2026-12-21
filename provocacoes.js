@@ -10,6 +10,12 @@ let gesture=null;
 function chooseGesture(){
  const perfil=perfilNaMeta(),key=(attacking?'rival':'meu')+perfil;
  const bag=gestureBags[key]??=[];
+ if(derby&&!reducedMotion&&(jersey===0||decisive)){
+  const kind=jersey===0?'ouvido':jersey%2?'chamar':'sorriso';
+  gesture={kind,dir:(jersey+foe)%2?1:-1,start:clock};
+  if(!decisive)vaias(.43);
+  return
+ }
  if(!plano.pressao&&Math.random()<{Frio:.76,Muralha:.33,Agitado:.08,Provocador:.10}[perfil]){
   gesture=null;return
  }
@@ -166,7 +172,7 @@ function keeperDetails(rig,gloveColor){
  if(!q)return;
  p.save();p.globalAlpha=q.fade;
  const yellow='#ffe945';
- if(q.flash>0){
+ if(q.flash>0&&!menosFlashes){
   p.globalAlpha=q.flash;
   for(const s of [-1,1]){
    px(s*8-1,-16,2,3,yellow);px(s*10-1,-18,2,2,'#fff');

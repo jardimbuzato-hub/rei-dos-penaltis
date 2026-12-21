@@ -45,7 +45,7 @@ function toolbar(){
   ?button('Meus títulos','cup','trophyRoom()','trophies',titleCount())
    +button('Minha carreira','stats','showProfile()','bubble','<span>Minha carreira</span><b class="levelChip">NV. '+careerRank().n+'</b>')
   :screen==='match'?button('Pausar','pause','pauseGame()'):button('Voltar','back',buttonBack);
- $('tools').innerHTML='<div>'+left+'</div><div>'+(screen==='match'?'':button('Como jogar','help','help()'))+button(audioPlaying()?'Desligar som':'Ligar som',audioPlaying()?'sound':'mute','toggleSound()','audioControl')+'</div>';
+ $('tools').innerHTML='<div>'+left+'</div><div>'+(screen==='home'?button('Imagem e efeitos','video','opcoesVideo()'):'')+(screen==='match'?'':button('Como jogar','help','help()'))+button(audioPlaying()?'Desligar som':'Ligar som',audioPlaying()?'sound':'mute','toggleSound()','audioControl')+'</div>';
 }
 function show(name,html){
  screen=name;mixStadium();field.hidden=name!=='match';document.body.className=name;ui.className=name;ui.innerHTML=html;toolbar();window.scrollTo(0,0);
@@ -158,7 +158,7 @@ function roundReport(cup,lost=false){
 function matchup(a,b,center='VS'){
  const side=i=>'<div class="side">'+crest(i)+teams[i][0]+'</div>';
  const perfil=center==='VS'&&!localGame()?'<div class="level perfilGoleiro">Goleiro rival • '+titulares[b][2]+'</div>':'';
- return gameLabel(a,b)+'<div class="versus">'+side(a)+'<b>'+center+'</b>'+side(b)+'</div>'+perfil
+ return gameLabel(a,b)+'<div class="versus">'+side(a)+'<b>'+center+'</b>'+side(b)+'</div>'+perfil+(center==='VS'?historiaAntes(a,b):'')
 }
 function bracket(n=career.stage){
  if(career.awaitDraw)return roundReport(career);
@@ -178,7 +178,7 @@ function pauseGame(){
  if(aula)return pausarAula();
  if(mode==='rise')release();
  pauseDefense();
- dialog('<h2>Jogo pausado</h2><p>Seu progresso fica salvo neste navegador.</p>'+hapticToggle()+action('CONTINUAR','closeModal()')+alt('VOLTAR AO MENU','closeModal();menu()'))
+ dialog('<h2>Jogo pausado</h2><p>Seu progresso fica salvo neste navegador.</p>'+painelGrafico()+hapticToggle()+action('CONTINUAR','closeModal()')+alt('VOLTAR AO MENU','closeModal();menu()'))
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&screen==='match'){e.preventDefault();pauseGame()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='match'&&!modal.open)pauseGame()});

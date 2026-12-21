@@ -6,6 +6,7 @@ const sectorColor=(id)=>teams[id].slice(2,4).map(c=>'#'+c);
 function projectStadium(){
  horizon=B-H*.035;arenaWidth=Math.max(W,H*1.01)
 }
+let ultimaLuz=null;
 function prepareArena(){
  level=derby?Math.max(career.stage,3):career.stage;
  const skies=['day','sunset','rain','night','gala'];
@@ -18,9 +19,16 @@ function prepareArena(){
  if(!bg.naturalWidth){bg.onload=()=>{if(screen==='match')prepareArena()};return}
  const pic=document.createElement('canvas');pic.width=bg.width;pic.height=bg.height;
  const g=pic.getContext('2d');
- g.drawImage(bg,0,0);
- if(climate!=='sunset')lightSky(g,pic);
+ if(ultimaLuz?.clima!==climate){
+  const luz=document.createElement('canvas');luz.width=bg.width;luz.height=bg.height;
+  const gl=luz.getContext('2d',{willReadFrequently:true});
+  gl.drawImage(bg,0,0);
+  if(climate!=='sunset')lightSky(gl,luz);
+  ultimaLuz={clima:climate,pic:luz}
+ }
+ g.drawImage(ultimaLuz.pic,0,0);
  stand(g,pic.width);
+ mosaico(g,pic.width);
  const grass=g.createLinearGradient(0,672,0,pic.height);
  const shade=climate==='rain'?'#143b62':climate==='day'?'#005032':'#00183e';
  grass.addColorStop(0,shade+(climate==='day'?'05':'32'));
@@ -111,22 +119,35 @@ function stand(g,width){
   }
  }
 }
+// Guardar só o recorte visível do estádio na resolução do campo.
+// Em telas verticais isso evita redesenhar as laterais fora do enquadramento.
+let painelArena=null;
+function estadioVisivel(){
+ if(painelArena?.original===panorama&&painelArena.w===field.width&&painelArena.h===field.height&&painelArena.linha===horizon)return painelArena.canvas;
+ const canvas=document.createElement('canvas');
+ const w=canvas.width=field.width,h=canvas.height=field.height;
+ const g=canvas.getContext('2d',{alpha:false});g.setTransform(w/W,0,0,h/H,0,0);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(panorama,0,0,1672,672,C-arenaWidth/2,0,arenaWidth,horizon+1);
+ g.drawImage(panorama,0,672,1672,269,C-arenaWidth/2,horizon,arenaWidth,H-horizon);
+ painelArena={original:panorama,w,h,linha:horizon,canvas};return canvas
+}
 function paintArena(){
- const t=reducedMotion?0:clock*.001;
+ const t=reducedMotion?0:tempoAmbiente;
  if(panorama){
-  ctx.drawImage(panorama,0,0,1672,672,C-arenaWidth/2,0,arenaWidth,horizon+1);
-  ctx.drawImage(panorama,0,672,1672,269,C-arenaWidth/2,horizon,arenaWidth,H-horizon)
+  ctx.drawImage(estadioVisivel(),0,0,W,H)
  }else{ctx.fillStyle='#163566';ctx.fillRect(0,0,W,B);ctx.fillStyle='#157e38';ctx.fillRect(0,B,W,H-B)}
- const flashCount=6+level*12+(derby||mode==='entry'?42:0);
+ ceuDaArena(t);torcidaViva(t);
+ const flashCount=menosFlashes?0:quantidade(3+level*3+(derby||mode==='entry'?8:0));
  for(let i=0;i<flashCount;i++){
   const a=.5+.5*Math.sin(t*4+i*2.83);
   if(a<.973)continue;
   const x=((i*79.43)%100)*W/100,edge=Math.abs((x-C)*2/arenaWidth);
   const y=horizon*(.86-.26*edge**3.25+.08*((i*13)%31)/31);
-  ctx.fillStyle='#fff';ctx.fillRect(x-1,y-5,2,10);ctx.fillRect(x-4,y-1,8,2)
+  ctx.fillStyle='#e9faffb0';ctx.fillRect(x-1,y-3,2,6);ctx.fillRect(x-3,y-1,6,2)
  }
  if(level>=2)spotlights(t);
- const count=2+level;
+ const count=Math.max(2,quantidade(2+level));
  for(const s of [-1,1])for(let j=0;j<count;j++){
   const u=.94-.85*j/count;
   const x=C+s*u*W*.5,edge=Math.abs((x-C)*2/arenaWidth);
@@ -135,9 +156,9 @@ function paintArena(){
   flyFlag(x,y,size,s,t+j*4)
  }
  if(level>=3)terraceShow(t);
- if(derby||mode==='entry'||mode==='scene'&&titleGame())standParty(t);
+ if(derby||mode==='entry'||titleGame())standParty(t);
  if(level===4){
-  for(let i=0;i<84;i++){
+  for(let i=0;i<quantidade(84);i++){
    const x=(i*173+Math.cos(i*17+2*t)*16+W)%W,y=(i*91+t*(29+i%30))%horizon;
    const shade=i%3?'#ffdb38':fans[x<C?0:1][i%2];
    ctx.fillStyle=shade;ctx.fillRect(x,y,2+Math.sin(i+t*5)*1.7,4)
@@ -146,11 +167,12 @@ function paintArena(){
 }
 function flyFlag(x,y,w,side,t){
  const [a,b]=fans[side===-1?0:1];
- const wave=Math.sin(5*t)*.07*w;
+ const vento=ventoDaArena(tempoAmbiente),onda=pressaoDoPublico();
+ const wave=(Math.sin(t*4)*(.04+.055*onda)+.13*vento)*w;
  line(x,y,x+wave,y-w,'#eae6d4',Math.max(1,w*.031));
  ctx.save();ctx.translate(x+wave,y-w);ctx.scale(-side,1);
  for(let i=0;i<12;i++){
-  const h=Math.sin(i*.47-t*6)*w*.071;
+  const h=Math.sin(i*.47-t*5+vento*1.7)*w*(.054+.024*onda+.029*Math.abs(vento));
   ctx.fillStyle=a;ctx.fillRect(i*w/12,h,w/12+.7,w*.57);
   ctx.fillStyle=b;ctx.fillRect(i*w/12,h+w*.16,w/12+.7,w*.22);
   if(i%6>=4){ctx.fillStyle='#02062930';ctx.fillRect(i*w/12,h,w/12+.7,w*.57)}
@@ -159,7 +181,7 @@ function flyFlag(x,y,w,side,t){
 }
 function spotlights(t){
  ctx.save();ctx.globalCompositeOperation='lighter';
- const count=level===2?1:level===3?2:4;
+ const count=quantidade(level===2?1:level===3?2:4);
  for(const s of [-1,1])for(let i=0;i<count;i++){
   const x=C+s*(.465-.063*i)*W;
   const d=335*(1-2*Math.abs(x-C)/arenaWidth),y=horizon*(roofLine(d)+7)/270;
@@ -173,26 +195,7 @@ function spotlights(t){
  }
  ctx.restore()
 }
-function weatherOverlay(){
- if(climate!=='rain')return;
- const time=reducedMotion?0:clock*.001;
- ctx.save();
- for(let layer=0;layer<2;layer++){
-  ctx.beginPath();
-  const distance=layer?18:10;
-  for(let n=0;n<(layer?78:156);n++){
-   const y=((n+layer*3.83)*1267.213+time*(layer?863:645))%(H+21)-21;
-   const x=(n*385.29-y*.28+W+H*.28)%W;
-   ctx.moveTo(x,y);ctx.lineTo(x-distance*.28,y+distance)
-  }
-  ctx.lineWidth=layer?1.4:.9;ctx.strokeStyle=layer?'#d6f3ff88':'#c5edff66';ctx.stroke()
- }
- for(let i=0;i<38;i++){
-  const u=(time*2+i*.81)%1;
-  if(u<.33)oval((i*47.93)%W,B+(H-B)*((i*1.757)%1),u*12,.8,'#d5f4ff96')
- }
- ctx.restore()
-}
+function weatherOverlay(){chuvaNaCamera()}
 // O anel de LEDs percorre as laterais. Na grande final há cascatas douradas.
 function terraceShow(t){
  ctx.save();
@@ -211,7 +214,7 @@ function terraceShow(t){
   const halo=ctx.createRadialGradient(cx,base,0,cx,base,horizon*.26);
   halo.addColorStop(0,'#fff88fbc');halo.addColorStop(1,'#ff671200');
   oval(cx,base,horizon*.26,horizon*.26,halo);
-  for(let i=0;i<55;i++){
+  for(let i=0;i<quantidade(55);i++){
    const a=(i*.83+t*1.7)%1;
    const y=base-(a*1.5-.5*a*a)*horizon*fountain*(.11+.32*((i*17)%29)/29);
    const x=cx+a*L*.69*Math.sin(i*49);

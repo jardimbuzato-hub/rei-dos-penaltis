@@ -1,0 +1,122 @@
+/* O mesmo recorte, a fonte e as cores do placar. */
+.reencontro{margin:9px auto;padding:8px 9px;border-inline:3px solid #51d9ff;background:#031438d9;text-align:center;font-size:clamp(15px,3.9vw,19px);line-height:1.25;color:#a1edff;max-width:36em;text-wrap:balance}
+#qualidade{margin:14px auto;max-width:400px;text-align:center}
+#qualidade h3,.profile h3{color:#ffdd49;text-transform:uppercase;margin:8px 0;font-size:clamp(17px,3vh,21px)}
+#qualidade .weatherOptions{max-width:none}
+#qualidade button,.profile .tabs button{cursor:pointer;min-height:42px;font-size:clamp(15px,3.6vw,18px)}
+#qualidade .flashes{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:6px;padding:6px 12px;border:2px solid #365886;background:#0b2251;color:#fff}
+.flashes b{color:#ffc923;text-transform:uppercase}
+.flashes[aria-pressed=true] b{color:#69ffb2}
+#qualidade small{display:block;margin:5px;color:#a1dcff;font-size:14px}
+.profile .tabs{display:grid;grid-template-columns:.93fr 1.36fr 1.32fr .82fr .92fr;border-radius:0;gap:4px;top:-1px}
+.profile .tabs button{padding:8px 2px;font-size:clamp(13px,3.5vw,16px)}
+.somaDuelo{color:#9ddffa;margin:0 auto 14px;font-size:16px}
+.duelo{background:#041533;border:2px solid #2b5686;text-align:left;margin-bottom:8px;font-size:16px}
+.duelo[open]{border-color:#5bbfff;box-shadow:0 3px #020b1b}
+.duelo summary,.duelo summary span,.sigilo,.placarDuelo,.placarDuelo>div,.ultimoDuelo,.duelo dl div{display:flex;align-items:center;gap:8px}
+.duelo summary{background:linear-gradient(110deg,#12376e,#0e244b);cursor:pointer;padding:9px 12px;list-style:none;font-size:clamp(16px,4.3vw,19px)}
+.duelo summary::-webkit-details-marker{display:none}
+.duelo summary b{margin-left:auto;color:#70ffbe}
+.duelo summary:after{content:'+';color:#9ecfff;width:1em;text-align:right}
+.duelo[open] summary:after{content:'−'}
+.duelo .badge,.profile .sigilo svg{display:block;width:29px;height:30px;flex:none}
+.duelo .placarDuelo,.ultimoDuelo{padding:10px 12px;justify-content:space-between;flex-wrap:wrap}
+.placarDuelo>div{gap:3px}
+.placarDuelo i{display:grid;place-items:center;width:1.28em;height:1.42em;color:#021438;font-size:14px}
+.placarDuelo .vitoria{background:#65edac}
+.placarDuelo .derrota{background:#ff888b}
+.placarDuelo span:nth-child(2),.ultimoDuelo .ganhou{color:#65edac}
+.placarDuelo span:nth-child(3),.ultimoDuelo strong{color:#ff9e9d}
+.ultimoDuelo{border-block:1px solid #285183;background:#0d244b;color:#c7dcff;font-size:15px}
+.duelo dl{margin:6px 12px 10px;color:#bbe0ff;font-size:15px}
+.duelo dl div{padding:4px 0;justify-content:space-between}
+.duelo dd{margin:0;color:white}
+.home #tools>div{gap:clamp(4px,1.4vw,10px)}
+@media(max-width:520px){
+ .home #tools .bubble span{display:none}
+ .profile .tabs{grid-template-columns:repeat(6,1fr)}
+ .profile .tabs button{grid-column:span 2;font-size:clamp(13px,3.5vw,16px);min-height:37px}
+ .profile .tabs button:nth-child(n+4){grid-column:span 3}
+ .profile .duelo summary,.placarDuelo,.ultimoDuelo{padding:8px}
+ .placarDuelo{gap:4px;font-size:15px}
+ .home #tools button.icon:not(.trophies):not(.bubble){padding:0 6px;min-width:40px;width:40px;height:42px}
+}
+@media(max-width:360px){.home #tools .levelChip{font-size:12px}.home #tools .bubble svg{width:18px}}
+@media(max-height:510px) and (orientation:landscape){
+ #qualidade{margin:6px auto}#qualidade h3{margin:4px}
+ #qualidade button{min-height:34px;padding-block:4px}
+ .reencontro{margin:4px auto;padding:4px}
+}
+#cartazClassico:not([hidden]){position:fixed;display:grid;justify-items:center;top:max(3svh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:98vw;color:#fff;text-align:center;text-transform:uppercase;line-height:1.1;text-shadow:0 3px #020c25;pointer-events:none}
+#cartazClassico>span{font-size:clamp(14px,min(4.5vw,3.7svh),24px);padding:5px 11px;background:#0a2453;border-block:2px solid #4c93e0;max-width:calc(100vw - 116px)}
+#cartazClassico>strong{margin:clamp(4px,1svh,12px) 0;font-size:clamp(18px,min(6.4vw,6.7svh),59px);color:#ffdf42;paint-order:stroke fill;-webkit-text-stroke:.14em #02102d;filter:drop-shadow(0 .078em 0 #843a17)}
+#cartazClassico>div{display:flex;align-items:center;gap:.64em;background:linear-gradient(#153978 48%,#071d48 48%);border:2px solid #559fef;box-shadow:0 0 0 3px #03112b,0 6px 0 #041020;font-size:clamp(14px,min(4.9vw,4svh),30px);padding:.12em .52em}
+#cartazClassico i{color:#ffdf42}
+#cartazClassico .badge{width:2em;height:2em;margin-block:-.18em}
+@media(max-height:490px){#cartazClassico:not([hidden]){top:1svh}#cartazClassico>span{padding:2px 9px}#cartazClassico>strong{font-size:5.8svh}#cartazClassico>div{font-size:3.8svh}}
+@media(max-width:350px) and (orientation:portrait){#cartazClassico>strong{margin-top:22px}}
+
+.profile .sigilo .clubLock{color:inherit}
+.profile .tabs button:focus-visible{outline-offset:-3px}
+@media(max-width:410px){
+ .tournament .rail{display:grid;width:100%;grid-template-columns:1.37fr 1fr 1fr 1.25fr .73fr;gap:1px;padding:3px}
+ .tournament .rail button{min-width:0;padding:9px 0;font-size:clamp(11px,3.35vw,14px);letter-spacing:-.025em}
+ .profile .tabs{gap:3px;padding:3px}
+ .profile .tabs button{padding:7px 0;font-size:clamp(12px,3.55vw,14px)}
+}
+@media(max-height:630px) and (orientation:portrait){
+ #ui.home{padding:55px 0 9px;gap:8px}
+ .home .brand{width:min(74vw,43svh)}
+ .home .playMode{min-height:85px;padding:5px}
+ .home .playModes{gap:8px}
+ .home .wheelEntry{margin-top:0;min-height:41px}
+ .home .modeCopy small{padding:3px 5px;font-size:13px}
+ .home .playMode canvas{width:32%;max-height:12svh}
+ .home .ribbon{font-size:13px}
+ .tournament .versus{margin:6px auto}
+ .tournament .reencontro{margin:6px 0;padding:5px}
+ .tournament .level,.tournament #guess p{font-size:14px;letter-spacing:0}
+ .tournament .picks button{font-size:14px}
+ #ui.cup{padding-bottom:9px;gap:7px}
+ .tournament .rail{grid-template-columns:1.25fr .92fr .97fr 1.2fr .74fr}
+ .tournament h3{margin:6px 0}
+ #ui .tournament .side .badge{width:37px}
+ .tournament h1{margin:5px auto}
+ .tournament .rivalName{margin:5px auto}
+}
+@media(max-height:520px) and (orientation:landscape){
+ dialog:has(#qualidade){width:min(88vw,635px);padding:12px}
+ dialog:has(#qualidade) h2{margin:3px auto 7px;font-size:22px}
+ dialog:has(#qualidade) p{margin:3px 0;font-size:14px}
+ dialog:has(#qualidade) #qualidade{max-width:92%}
+ dialog:has(#qualidade) :is(.action,.alt){margin:4px 1% 0;display:inline-flex;min-height:38px;width:46%;font-size:16px}
+ dialog:has(#qualidade) #haptics{width:94%}
+ .tournament .rivalName{margin:1px auto}
+ .tournament .versus{margin:3px auto}
+ .tournament .level{font-size:14px}
+ .tournament .picks button{min-height:38px;padding:2px 5px}
+ .tournament #guess p{font-size:13px;margin:3px auto}
+ .tournament .rail button{padding:4px 7px;font-size:14px}
+ .tournament .rail{padding:3px}
+ .tournament h1{font-size:19px;margin:3px auto}
+ .tournament .reencontro{margin:2px auto;padding:3px}
+ .tournament h3{margin:3px auto}
+ #ui.cup{padding-bottom:7px;gap:6px}
+ #ui .tournament .side .badge{width:38px}
+}
+/* No celular deitado o palpite ocupa a lateral e a ação continua visível. */
+@media(orientation:landscape) and (min-width:500px) and (max-height:420px){
+ .tournament:has(#guess){display:grid;grid-template-columns:1.12fr 1fr;column-gap:12px;row-gap:0;align-items:center;padding:8px 12px}
+ .tournament:has(#guess)>:is(.rail,h1){grid-column:1/-1}
+ .tournament:has(#guess)>:is(.level,.versus,.rivalName,.reencontro){grid-column:1;width:100%;font-size:14px;letter-spacing:0}
+ .tournament:has(#guess) .versus>b{font-size:21px}
+ #ui .tournament:has(#guess) .side{font-size:14px}
+ #ui .tournament:has(#guess) .side .badge{width:31px}
+ .tournament:has(#guess)>.level:not(.perfilGoleiro){display:none}
+ .tournament #guess{grid-row:3/7;grid-column:2;padding-left:10px;border-left:2px solid #39689d}
+ .tournament #guess h3{font-size:16px;margin-bottom:8px}
+ .tournament #guess p{margin:7px 0 0;text-wrap:balance}
+ .tournament .picks{gap:5px}
+ .tournament .picks button{min-width:0;width:49%;font-size:14px;gap:4px;overflow-wrap:anywhere}
+ .tournament .picks .badge{width:23px;flex:none}
+}

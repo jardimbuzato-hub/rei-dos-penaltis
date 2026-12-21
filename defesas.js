@@ -200,7 +200,7 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
  const altura=ms>0?mix(alvoH,rig.support,queda**2):mix(impulso.support,alvoH,progresso)+salto;
  const clearance=queda===1?0:Math.max(0,altura-rig.support);
  if(estica>.46&&ms<chao)rig.expressao={esforco:true,tilt:0};
- return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch:alcance*estica*(1-encolhe),clearance,recuperadoEm:tempo}
+ return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch:alcance*estica*(1-encolhe),clearance,pouso:chao,recuperadoEm:tempo}
 }
 // A bola muda de trajetória só depois do contato. A âncora do rebote
 // é a pose no impacto e não a posição atual das mãos em recuperação.

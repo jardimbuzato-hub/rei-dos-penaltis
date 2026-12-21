@@ -249,7 +249,7 @@ function marcarSalto(){
  ctx.restore()
 }
 function brilhoDefesa(pose){
- if(elapsed>850||reducedMotion)return;
+ if(elapsed>850||menosFlashes)return;
  const t=elapsed/850;
  const r=pose.size;
  ctx.save();ctx.globalAlpha=Math.sin(Math.PI*t);

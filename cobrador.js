@@ -28,15 +28,16 @@ function sortearReacoes(resultado){
  if(reducedMotion)return [null,null];
  const memoria=get('reacoes71',{serie:0});
  const n=memoria.serie,gol=resultado==='goal';
- const animar=n<=-2||(n<2&&Math.random()<(gol ? .55 : .40));
+ const animar=!!derby||n<=-2||(n<2&&Math.random()<(gol ? .55 : .40));
  memoria.serie=animar?Math.max(n,0)+1:Math.min(n,0)-1;
  let cobrador=null,goleiro=null;
  if(animar){
   const tipo=gol?'gol':'erro';
-  cobrador=proximoGesto(memoria,tipo,repertorio[tipo]);
-  const opcoes=repertorioGoleiro[resultado];
+  const animacoes=gol?['silencio','escudo','ouvido','deslize','torcida']:['desaba','cabeca','incredulo','rosto'];
+  cobrador=derby?proximoGesto(memoria,'classico-'+tipo,animacoes):proximoGesto(memoria,tipo,repertorio[tipo]);
+  const opcoes=derby?(gol?['indignado','gramado','rosto','cabeca']:['desafia','muralha','dedo','salto']):repertorioGoleiro[resultado];
   if(opcoes&&lance?.tipo!=='encaixe'){
-   const nome=proximoGesto(memoria,resultado,opcoes);
+   const nome=proximoGesto(memoria,derby?'classico-gk-'+(gol?'gol':'erro'):resultado,opcoes);
    const inicio=Math.max(780,keeperPose(1,0).recuperadoEm,woodwork?960:0);
    goleiro={nome,inicio}
   }
@@ -61,6 +62,33 @@ function poseCobrador(gesto,t){
  const balanco=(periodo,atraso=0)=>Math.sin(2*Math.PI*(t-atraso)/periodo);
 
  switch(gesto){
+  case 'silencio':{
+   pos.frente=true;
+   const fala=ease(.2,.51),caminha=arco(.07,.44);
+   pos.x=5*a;pos.angulo=.045*a;pos.chest=1.4*a;pos.silencio=fala;
+   pos.look={tilt:.08*fala,grin:.55*fala,dir:-1};
+   pernas(s=>passo(s,6,16-(s>0?6*caminha:0),9,29-(s>0?8*caminha:0)));
+   bracos(s=>s>0?armPose(s,13,-3,12-12*fala,5-16*fala,true):armPose(s,18,-7,28,-11-8*b));
+   break
+  }
+  case 'escudo':{
+   sorrir();
+   const bate=arco(.25,.53)+arco(.57,.85),pisa=arco(.03,.34);
+   pos.hip=-2*pisa;pos.chest=1.8*b-1.6*bate;pos.nod=-2*b;
+   pos.angulo=-.065*bate;pos.x=-5*a;
+   bracos(s=>s>0?armPose(s,15,-5,10-6*bate,-11+5*bate,true):armPose(s,17,-12-7*b,21,-12-21*b));
+   pernas(s=>passo(s,7,16,s>0?7:11,29-(s<0?7*pisa:0)));
+   break
+  }
+  case 'desaba':{
+   pos.frente=true;pos.face='frustrado';pos.baixo=true;
+   const cai=ease(.11,.54),balanca=balanco(.42,.47)*cai;
+   pos.hip=11*cai;pos.chest=-4*cai;pos.nod=5*cai;
+   pos.cabeca=1.8*balanca;pos.angulo=.048*balanca;
+   pernas(s=>passo(s,7,16+13*cai,10,29-6*cai));
+   abrir(14,-7-6*cai,6,-4-16*cai,true);
+   break
+  }
   case 'pulo':{
    // Agacha, salta com impulso das duas pernas e amortece a aterrissagem.
    sorrir();
@@ -217,6 +245,10 @@ function poseCobrador(gesto,t){
 
 // Detalhes na mesma grade de pixels da camisa e do rosto.
 function detalhesDoGesto(act,skin){
+ if(act.silencio>.35){
+  const {wx,wy}=act.arms[1],l=Math.round(7*act.silencio);
+  px(wx-2,wy-l,4,l+1,ink);px(wx-1,wy-l+1,2,l,skin)
+ }
  if(act.coracao>.2){
   const z=act.pulso>.53?1.4:1;
   p.save();p.translate(0,-8);p.scale(z,z);

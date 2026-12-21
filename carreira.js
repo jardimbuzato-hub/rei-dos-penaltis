@@ -71,6 +71,7 @@ function trackKick(ours,outcome){
  updateBadges()
 }
 function trackMatch(team,other,kicks,score,win,final){
+ gravarConfronto(team,other,score,win,final);
  profile.clubs[team]=(profile.clubs[team]||0)+1;
  if(win){
   profile.win++;profile.streak++;
@@ -84,7 +85,7 @@ function profileStats(){
  const games=profile.win+profile.loss;
  const pct=(n,m)=>m?Math.round(100*n/m)+'%':'—';
  const fav=Object.keys(profile.clubs).sort((a,b)=>profile.clubs[b]-profile.clubs[a])[0];
- const club=fav==null?'Nenhuma partida concluída':crest(+fav)+teams[fav][0]+' • '+profile.clubs[fav];
+ const club=fav==null?'Nenhuma partida concluída':fichaClube(+fav)+' • '+profile.clubs[fav];
  const tile=(value,label)=>`<div><b>${value}</b><span>${label}</span></div>`;
  return rankPanel()+`<div class="numbers">
  ${tile(games,'Partidas')+tile(profile.win,'Vitórias')+tile(profile.loss,'Derrotas')}
@@ -108,18 +109,18 @@ function profileFinals(page){
  const pages=Math.ceil(finals.length/perPage);
  const rows=finals.slice(page*perPage,(page+1)*perPage).map(({team,other,score,win,day})=>
   `<div class="historic"><div>${new Date(day).toLocaleDateString('pt-BR')} • <b>${win?'Campeão':'Vice'}</b></div>
-  <div>${crest(team)}${teams[team][1]} <strong>${score.join(' × ')}</strong> ${teams[other][1]}${crest(other)}</div></div>`).join('');
+  <div>${fichaClube(team,true)} <strong>${score.join(' × ')}</strong> ${fichaClube(other,true)}</div></div>`).join('');
  return rows+(pages>1?`<div class="pages">${page?`<button onclick="showProfile('finals',${page-1})">Anteriores</button>`:''} ${page+1} / ${pages} ${page<pages-1?`<button onclick="showProfile('finals',${page+1})">Próximas</button>`:''}</div>`:'')
 }
 function gallery(){
  if(!titleCount())return '<p>Vença a copa no Clássico para levantar a primeira taça!</p>';
  return '<h3>Galeria de títulos</h3>'+Object.entries(titles).map(([i,n])=>
-  `<button class="round replay" onclick="closeModal();party(${Number(i)})">${crest(+i)}${teams[i][0]}<b>${n} × 🏆</b><span>Rever festa</span></button>`).join('')
+  `<button class="round replay" ${playable(+i)?`onclick="closeModal();party(${Number(i)})"`:'disabled'}>${fichaClube(+i)}<b>${n} × 🏆</b><span>${playable(+i)?'Rever festa':'Bloqueado'}</span></button>`).join('')
 }
 function showProfile(tab='stats',page=0){
- const tabs={stats:'Resumo',badges:'Conquistas',finals:'Finais',gallery:'Títulos'};
+ const tabs={stats:'Resumo',history:'Confrontos',badges:'Conquistas',finals:'Finais',gallery:'Títulos'};
  const nav=Object.entries(tabs).map(([key,label])=>`<button aria-pressed="${tab===key}" onclick="showProfile('${key}')">${label}</button>`).join('');
- const area={stats:profileStats,badges:profileBadges,finals:profileFinals,gallery}[tab];
+ const area={stats:profileStats,history:historicoClubes,badges:profileBadges,finals:profileFinals,gallery}[tab];
  dialog(`<section class="profile"><h2>Minha carreira</h2><div class="tabs">${nav}</div>${area(page)}${alt('VOLTAR','closeModal()')}</section>`)
 }
 

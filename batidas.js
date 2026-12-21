@@ -44,7 +44,9 @@ function curvaDaBola(b,f,g,gh,profundidade=0){
  const arco=4*f*(1-f);
  const efeito=(b.curva??0)*arco*(.58+.84*f);
  const altura=b.cava?Math.max(b.arco*gh,.46*profundidade):gh*(b.arco??.14);
- return {x:g*efeito,y:-altura*arco,giro:f*(b.giro??10)}
+ // Na grama molhada, o chute baixo desliza mais perto do solo.
+ const rasante=b.chuva&&b.tipo==='rasteira'?1-.54*f:1;
+ return {x:g*efeito,y:-altura*arco*rasante,giro:f*(b.giro??10)*rasante}
 }
 function acertarCorrida(r,perfil,cava){
  const [x,y]=r.xy;

@@ -36,14 +36,14 @@ function victoryFrame(g,team,t,colors,rivalGK=false,oponente){
  for(let s of [-1,1]){
   let u=(t+(s+1)*.35)%1.9;
   let cx=s<0?43:263,cy=30;
-  if(u<1.25)for(let i=0;i<23;i++){
+  if(!menosFlashes&&u<1.25)for(let i=0;i<23;i++){
    let a=i*2*Math.PI/23,r=(1-Math.exp(-u*3.4))*(i%2?24:37);
    g.fillStyle=colors[i%5];g.globalAlpha=1-u/1.25;
    g.fillRect(Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r*.68+u*u*13),2,2)
   }
   g.globalAlpha=1
  }
- for(let i=0;i<125;i++){
+ for(let i=0;i<quantidade(125);i++){
   const x=(i*57.9+8*Math.sin(i+t*3))%306,y=(i*15.13+t*(23+(i%7)*4))%132;
   g.fillStyle=colors[i%5];g.fillRect(Math.floor(x),Math.floor(y),i%2?1:3,i%2?3:1)
  }
@@ -98,7 +98,7 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK,oponente){
  if(style==='d')poly([-9,-12,-5,-13,9,0,8,4,4,4,-9,-8],b);
  px(-8,2,16,2,'#01163855');px(6,-10,2,13,'#02154945');
  px(-4,-13,8,3,special?'#fff':b);
- if(keeper)desenhoCamisa(kit,-12);
+ if(keeper){desenhoCamisa(kit,-12);sujarKit(id,-12,4,null,null)}
  escudoNoPeito(id,-9);
  head(true,-16,skin,hair,which%4,null,kit);
  // Olhos sorrindo, bochechas e boca aberta.
@@ -152,7 +152,7 @@ function fireworks(canvas,t,colors){
  g.globalCompositeOperation='lighter';
  const spread=Math.min(w*.24,h*.33);
  const palette=['#ffc32c','#83f6ff',colors[3],'#fc72bc','#fff1bb'];
- for(let j=0;j<6;j++){
+ for(let j=0;j<quantidade(6);j++){
   const u=(t+j*.49)%2.94,round=Math.floor((t+j*.49)/2.94);
   const x=w*([.18,.81,.27,.74,.12,.9][j]+.039*Math.sin(round*29+j));
   const y=h*(.21+.29*(.5+.5*Math.cos(j*8+round*3)));
@@ -167,15 +167,15 @@ function fireworks(canvas,t,colors){
   if(v>1.85)continue;
   const glow=g.createRadialGradient(x,y,0,x,y,spread);
   glow.addColorStop(0,'#fff9ba');glow.addColorStop(.29,color);glow.addColorStop(1,color+'00');
-  g.globalAlpha=.5*Math.exp(-v*4);g.fillStyle=glow;
+  g.globalAlpha=(menosFlashes?0:.36)*Math.exp(-v*4);g.fillStyle=glow;
   g.fillRect(x-spread,y-spread,spread*2,spread*2);
-  for(let k=0;k<54;k++){
+  for(let k=0;k<quantidade(54);k++){
    const angle=k*2.39996+j,speed=spread*(.53+.47*Math.sin(k*6.92)**2);
    const fade=clamp(1-v/(1.3+(k%8)*.08));
    const head=speed*(1-Math.exp(-v*3)),tailV=Math.max(0,v-.28);
    const tail=speed*(1-Math.exp(-tailV*3));
    const dx=Math.cos(angle),dy=Math.sin(angle);
-   g.globalAlpha=fade*.88;
+   g.globalAlpha=fade*(menosFlashes?.26:.88);
    g.lineWidth=Math.min(2.6,Math.max(1.5,w/480));
    g.strokeStyle=k%4?color:'#fff';
    g.beginPath();g.moveTo(x+tail*dx,y+tail*dy+spread*tailV*tailV*.28);
@@ -183,7 +183,7 @@ function fireworks(canvas,t,colors){
    for(let n=0;n<4;n++){
     const a=Math.max(0,v-n*.044),r=speed*(1-Math.exp(-a*3));
     const px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r+spread*a*a*.28;
-    g.globalAlpha=fade*(1-n*.21);
+    g.globalAlpha=fade*(1-n*.21)*(menosFlashes?.26:1);
     g.fillStyle=n||k%3?color:'#fffadd';
     const dim=(n?1.9:3.2)*Math.min(1.5,Math.max(.92,w/750));
     g.fillRect(Math.floor(px),Math.floor(py),dim,dim)
