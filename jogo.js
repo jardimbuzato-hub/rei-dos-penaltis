@@ -65,7 +65,7 @@ const serieA26={FLA:82,PAL:75,CRU:72,FLU:63,BAH:60,CAP:58,SAN:56,RBB:53,VAS:53,C
 const serieB26={NOV:73,JUV:71,VIL:66,FOR:65};
 function strength(id){
  const tag=teams[id][1];
- if(id===SPECIAL||id===INTER)return 0;
+ if(id===SPECIAL||id>=INTER)return 0;
  if(id===BRAZIL)return 1;
  // Faixa dos promovidos próxima à dos clubes que se mantiveram na Série A.
  const adjusted=serieA26[tag]??(46+(serieB26[tag]-65)*.5);
@@ -206,7 +206,7 @@ function finishMatch(){
  }else{
   if(champ){
    titles[player]=(titles[player]||0)+1;put('titulos',titles);
-   if(profile.titleSpins<remaining().length)profile.titleSpins++
+   if(remaining().length)profile.titleSpins++
   }
   career=null
  }

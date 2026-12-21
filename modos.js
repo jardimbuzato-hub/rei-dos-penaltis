@@ -5,7 +5,7 @@ const saveGame=()=>{if(!aula)put(gameType,career)};
 const modes={
  copa:['Clássico','Mata-mata até a taça'],
  dupla:['Multiplayer local','Duas pessoas no mesmo aparelho'],
- invencivel:['Invencível','Vença 20 seguidas e libere o Brasil']
+ invencivel:['Invencível','Vença 20 seguidas e libere o GOAT']
 };
 const conditions=['Dia','Noite','Chuva'];
 const brand=()=>{
@@ -55,7 +55,7 @@ function menu(){
  cancelAnimationFrame(loopId);
  const cards=Object.entries(modes).map(([key,[name,sub]])=>{
   const save=get(key,null);
-  const flag=save?'Continuar • '+teams[save.player][1]:
+  const flag=save?'Continuar'+(playable(save.player)?' • '+teams[save.player][1]:''):
    key==='invencivel'?'Recorde • '+profile.bestRun:key==='dupla'?'2 jogadores':'1 jogador';
   return `<button class="playMode ${key}" onclick="selectMode('${key}')">
    <canvas width="120" height="72" id="art-${key}" aria-hidden="true"></canvas>
@@ -81,8 +81,8 @@ function picker(){
  const special=[SPECIAL,BRAZIL].map(selectTile).join('');
  const label=firstClub===null?'Escolha seu time':'Contra '+teams[firstClub][0];
  // Um clube de um save antigo pode concluir a partida, sem furar o bloqueio em jogos novos.
- const old=career&&!playable(career.player)?alt('CONTINUAR COM '+tagOf(career.player),'continueSaved()'):'';
- show('menu',`<section class="picker box"><header class="pickerHeader"><div><div class="level">${who} • ${20-remaining().length}/20</div><h1>${label}</h1></div>${wheelButton(true)}</header>
+ const old=career&&!playable(career.player)?alt('CONTINUAR PARTIDA','continueSaved()'):'';
+ show('menu',`<section class="picker box"><header class="pickerHeader"><div><div class="level">${who} • ${albums.length-remaining().length}/${albums.length}</div><h1>${label}</h1></div>${wheelButton(true)}</header>
  <div class="teams">${clubs}</div><div class="specials">${special}</div></section>
  <div class="go">${button('Sortear time','dice','randomClub()')}<div id="start"></div>${old}</div>`);
  updateStart()
@@ -94,7 +94,7 @@ function pick(i){
  if(!teams[i]||i===firstClub)return;
  if(!playable(i))return lockedInfo(i);
  selected=i;
- document.querySelectorAll('.team').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.team)===selected));updateStart()
+ document.querySelectorAll('.team').forEach(el=>el.setAttribute('aria-pressed',el.dataset.team===String(selected)));updateStart()
 }
 function randomClub(){
  const list=teamOrder.filter(i=>i!==selected&&i!==firstClub&&playable(i));
@@ -116,7 +116,7 @@ function play(){
  startSelection()
 }
 function confirmNew(){
- dialog('<h2>Começar de novo?</h2><p>Você vai encerrar o jogo em andamento com o '+teams[career.player][0]+' neste modo.</p>'+action('NOVO JOGO','closeModal();startSelection()',false)+alt('VOLTAR','closeModal()'))
+ dialog('<h2>Começar de novo?</h2><p>Você vai encerrar o jogo em andamento com o '+(playable(career.player)?teams[career.player][0]:'time anterior')+' neste modo.</p>'+action('NOVO JOGO','closeModal();startSelection()',false)+alt('VOLTAR','closeModal()'))
 }
 function startSelection(){
  if(!playable(selected))return selectMode(gameType);

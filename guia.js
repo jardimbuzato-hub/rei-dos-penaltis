@@ -49,10 +49,10 @@ function abrirGuia(){
  <p><b>Placar</b> · Verde é gol. Vermelho é erro. Cada time bate até cinco vezes. A disputa acaba quando o time atrás já não pode empatar. Se empatar após cinco, vence quem terminar um par de cobranças na frente.</p>
  <p><b>Decisão</b> · A seta acelera e o coração dispara. Na competição, só a última cobrança tem replay.</p>
  <p><b>Leitura de jogo</b> · A máquina lê seus últimos dez chutes e saltos na campanha e escolhe antes de você agir. Varie os cantos.</p>
- <p><b>Clássico</b> · Após cada fase do mata-mata, os classificados voltam ao sorteio. O título libera o Fragmentado FC e dá um giro na roleta enquanto houver clubes para ganhar.</p>
- <p><b>Coleção</b> · Vila Nova, Juventude, Novorizontino e Fortaleza começam liberados. Cada giro rende um clube novo. Veja o nível e as dez faixas no balão Minha carreira.</p>
+ <p><b>Clássico</b> · Após cada fase do mata-mata, os classificados voltam ao sorteio. O primeiro título libera o time Especial e dá um giro na roleta enquanto houver clubes para ganhar.</p>
+ <p><b>Coleção</b> · Vila Nova, Juventude, Novorizontino e Fortaleza começam liberados. Cada giro pode revelar um novo time ou repetir um que você já possui. Repetidos não dão outro giro. Veja o nível e as dez faixas no balão Minha carreira.</p>
  <p><b>Multiplayer local</b> · Quem cobra mira em segredo e passa o aparelho a quem defende. O Jogador 1 fica com as estatísticas.</p>
- <p><b>Invencível</b> · Vença 20 seguidas para liberar o Brasil de raridade GOAT. Seu recorde anterior também conta. Escolha o Grêmio para poder encontrar o Inter. Os clássicos têm torcida e apresentação próprias.</p>
+ <p><b>Invencível</b> · Vença 20 seguidas para liberar o time GOAT. Seu recorde anterior também conta. Escolha o Grêmio para poder encontrar o Inter. Os clássicos têm torcida e apresentação próprias.</p>
  </details></section>`);
  guia={canvas:$('demoGuia'),pausa:reducedMotion,mouse:usaMouse()};
  trocarGuia(0)

@@ -1,6 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v8.5
+# Rei dos Pênaltis • Brasil 2027 • v8.6
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Coleção e roleta • 8.6
+
+A coleção tem 24 clubes e duas recompensas especiais. Botafogo e Internacional são Épicos. Sport e Ceará são Raros. A seleção mostra apenas o cadeado e a raridade dos times bloqueados.
+
+Cada giro pode repetir um clube e não dá uma tentativa extra. As chances são fixas em 60% para Incomum, 30% para Raro, 9% para Épico e 1% para Lendário.
 
 ## Cavadinha e finalizações • 8.5
 
@@ -116,7 +122,7 @@ Quando os rivais se encontram, a partida tem apresentação própria, mais barul
 | Clássico dos Milhões | Flamengo e Vasco |
 | Clássico da Saudade | Santos e Palmeiras |
 
-O Internacional participa como convidado entre os adversários do Grêmio no Invencível. Ele tem força neutra e fica fora da roleta e da coleção de 20 clubes.
+O Internacional participa como convidado entre os adversários do Grêmio no Invencível. Ele também pode ser desbloqueado pela roleta.
 
 ### Níveis de carreira
 
@@ -138,20 +144,20 @@ Abra **Minha carreira → Resumo → Ver níveis e pontuação** para conferir a
 
 ## Roleta de clubes
 
-Comece com **20. Vila Nova**, **19. Juventude**, **18. Novorizontino** e **17. Fortaleza**. A numeração nas cartas indica a ordem da coleção no jogo. Toque em um escudo com cadeado para consultar o desafio ou a chance individual de desbloqueio.
+Vila Nova, Juventude, Novorizontino e Fortaleza começam liberados. Toque em um cadeado para consultar a raridade e como liberar o time.
 
-Cada título no Clássico vale um giro até você ter giros suficientes para completar os 20 clubes. Vitórias nas fases anteriores, no multiplayer e no Invencível não dão giros. Acesse a roleta na festa do título, no menu inicial, na seleção de time ou em Minha carreira. Você pode guardar giros. O jogo registra o resultado antes da animação. Cada giro libera um dos 16 clubes restantes sem repetição. Os clubes bloqueados podem aparecer como adversários. No multiplayer local, os dois jogadores usam a coleção do aparelho e precisam escolher times diferentes.
+Cada título no Clássico vale um giro enquanto houver clubes por liberar. Vitórias nas fases anteriores, no multiplayer e no Invencível não dão giros. Acesse a roleta na festa do título, no menu inicial, na seleção de time ou em Minha carreira. Você pode guardar giros. O jogo registra o resultado antes da animação. Os 20 clubes da roleta continuam no sorteio mesmo após o desbloqueio. Os clubes bloqueados podem aparecer como adversários. No multiplayer local, os dois jogadores usam a coleção do aparelho e precisam escolher times diferentes.
 
-| Raridade | Clubes | Chance no primeiro giro |
+| Raridade | Clubes | Chance por giro |
 | --- | --- | --- |
 | Incomum | Coritiba, Mirassol, Vitória, RB Bragantino | 60% |
-| Raro | Grêmio, Athletico-PR, Bahia | 30% |
-| Épico | Cruzeiro, Fluminense, Vasco, Atlético-MG | 9% |
+| Raro | Grêmio, Athletico-PR, Bahia, Sport, Ceará | 30% |
+| Épico | Cruzeiro, Fluminense, Vasco, Atlético-MG, Botafogo, Internacional | 9% |
 | Lendário | Santos, São Paulo, Corinthians, Palmeiras, Flamengo | 1% |
 
-O [Ranking Nacional dos Clubes de 2027 da CBF](https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/RNC_2027_Masculino_Ranking_Nacional_dos_Clubes_4f2949c72a.pdf) fornece as posições e os pontos para a tabela **Ver ranking da CBF e chances**. As raridades e as probabilidades fazem parte do jogo. Fora dos quatro iniciais e do G5 personalizado, os clubes até a 7ª posição são épicos, do 8º ao 14º são raros e do 15º em diante são incomuns.
 
-Os clubes ainda bloqueados dentro de uma mesma raridade têm chances iguais. Cada lendário começa com 0,2%. Enquanto restar outro grupo, os lendários mantêm juntos 1% por giro. Os demais grupos dividem proporcionalmente os 99% restantes conforme seus pesos. Quando só faltarem lendários, todos os giros serão lendários. A tabela é atualizada depois de cada giro.
+
+Todos os clubes da mesma raridade têm chances iguais. Cada lendário tem 0,2% por giro.
 
 ## Times de desafio
 
@@ -243,7 +249,7 @@ Nos duelos simulados, cada cobrança tem chance base de 72% de gol e um ajuste d
 - `goleiro.js` anima o goleiro depois de uma defesa ou de um gol sofrido.
 - `reacoes.js` anima as jogadas e os desfechos da partida.
 - `decisao.css` ajusta os controles das cenas e os indicadores de carreira.
-- `colecao.js` contém as raridades, a tabela da CBF, as chances, a animação e as recompensas.
+- `colecao.js` contém as raridades, as chances, a animação e as recompensas.
 - `arcade.css` e a fonte original `arquibancada.woff` dão o visual em pixels à interface.
 - `clubes.js` contém os times, as paletas, os uniformes e os escudos.
 - `jogo.js` controla menus, sorteio, placar, sons e progresso.

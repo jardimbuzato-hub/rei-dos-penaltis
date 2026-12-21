@@ -22,9 +22,12 @@ const teams=[
  ['Vitória','VIT','181623','ec1330','ffffff','h'],
  ['Fragmentado FC','FFC','0a2860','ffce17','ffffff','v'],
  ['Brasil','BRA','ffe12f','008449','1254bc','s'],
- ['Internacional','INT','ce132c','ffffff','ffda6c','s']
+ ['Internacional','INT','ce132c','ffffff','ffda6c','s'],
+ ['Botafogo','BOT','141622','ffffff','bdc5db','v'],
+ ['Sport','SPT','d51c32','161321','ffca31','h'],
+ ['Ceará','CEA','ffffff','161925','adbace','v']
 ];
-const SPECIAL=20, BRAZIL=21, INTER=22;
+const SPECIAL=20, BRAZIL=21, INTER=22, BOTAFOGO=23, SPORT=24, CEARA=25;
 const starPath='M0 -10L2.6 -3.5L9.6 -3L4.1 1.5L6 8L0 4.3L-6 8L-4.1 1.5L-9.6 -3L-2.6 -3.5Z';
 const star=(x,y,z,col='#ffd231')=>'<path transform="translate('+x+' '+y+') scale('+z+')" fill="'+col+'" d="'+starPath+'"/>';
 const badgeShapes=[
@@ -40,7 +43,7 @@ function crest(i){
  if(+i===SPECIAL)return lionBadge();
  if(+i===BRAZIL)return brazilBadge();
  let [name,tag,...colors]=teams[i], [a,b,c]=colors.map(k=>'#'+k);
- const uid1='badge'+uid++, shape=i===INTER?badgeShapes[2]:badgeShapes[[1,0,2,3,2,2,0,3,4,2,2,0,1,2,5,0,4,3,3,0][i]];
+ const uid1='badge'+uid++, shape=badgeShapes[[1,0,2,3,2,2,0,3,4,2,2,0,1,2,5,0,4,3,3,0,null,null,2,3,0,1][i]];
  const rect=(x,y,w,h,col)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+col+'"/>';
  const disk=(x,y,r,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>';
  const txt=(s,y,size,col)=>'<text x="50" y="'+y+'" fill="'+col+'" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="bold" font-size="'+size+'">'+s+'</text>';
@@ -66,6 +69,9 @@ function crest(i){
  case 15:design=lines(b,false,8)+rect(0,0,100,45,a)+txt(tag,39,32,b);break;
  case 17:design='<path fill="white" d="M0 75L75 0H100V21L20 100H0Z"/><path fill="'+c+'" d="M37 24H63L59 41L76 37V63L59 59L63 76H37L41 59L24 63V37L41 41Z"/>';break;
  case 18:design=txt('V',75,72,b)+star(50,22,.72,b);break;
+ case BOTAFOGO:design='<path d="M17 28L50 14L83 28V56Q82 71 50 85Q18 71 17 56Z" fill="none" stroke="white" stroke-width="4"/>'+star(50,49,2.62,b);break;
+ case SPORT:design=rect(0,0,100,34,b)+txt('SPT',32,23,c)+rect(0,34,100,4,c)+'<path fill="#ffca31" d="M24 52L38 42H64L76 54L64 51L71 64L59 61L50 80L41 61L29 64L36 51ZM40 50L50 60L60 50L50 54Z" fill-rule="evenodd"/>';break;
+ case CEARA:design=lines(b,false,8)+rect(0,0,100,40,b)+txt('CEA',35,29,a)+rect(0,39,100,4,a);break;
  case INTER:design=disk(50,50,41,b)+disk(50,50,37,a)+txt('INT',62,35,b)+star(50,26,.7,b);break;
  case 19:design=lines(b,true,10)+rect(0,0,100,34,a)+txt(tag,34,29,c);break;
  }

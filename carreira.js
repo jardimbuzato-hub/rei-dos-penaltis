@@ -27,10 +27,10 @@ function achievements(){
   ['decisivo','O Predestinado','Ganhe a taça com uma defesa perfeita.',profile.predestinado,1],
   ['sniper','Cirúrgico','Converta 10 cobranças seguidas.',profile.bestShots,10],
   ['king','Rei dos Pênaltis','Vença 10 copas no Clássico.',titleCount(),10],
-  ['zebra','Zebra','Ganhe a copa com '+outsiders.map(i=>teams[i][0]).join(', ').replace(/, ([^,]+)$/,' ou $1')+'.',Number(outsiders.some(i=>titles[i]>0)),1],
-  ['lion','Fragmentado','Seja campeão com o Fragmentado FC.',titles[SPECIAL]||0,1],
+  ['zebra','Zebra','Ganhe a copa com '+outsiders.map(i=>playable(i)?teams[i][0]:'time '+labelTier(i)+' bloqueado').join(', ').replace(/, ([^,]+)$/,' ou $1')+'.',Number(outsiders.some(i=>titles[i]>0)),1],
+  ['lion',playable(SPECIAL)?'Fragmentado':'Especial',playable(SPECIAL)?'Seja campeão com o Fragmentado FC.':'Seja campeão com o time Especial.',titles[SPECIAL]||0,1],
   ['cold','Frio e calculista','Vença 5 disputas nas alternadas.',profile.extraWins,5],
-  ['goat','GOAT','Vença 20 partidas seguidas no Invencível para liberar a Seleção Brasileira.',profile.bestRun,20],
+  ['goat','GOAT','Vença 20 partidas seguidas no Invencível para liberar o time GOAT.',profile.bestRun,20],
   ['br','Rei do Brasileirão','Seja campeão com os 20 clubes da Série A.',baseClubs.filter(i=>titles[i]>0).length,20]
  ]
 }
@@ -97,7 +97,7 @@ function profileStats(){
 function profileBadges(){
  return `<div class="badgeProgress">${profile.badges.length} de ${achievements().length} conquistas</div>`+achievements().map(([id,name,task,n,total])=>{
   const earned=profile.badges.includes(id);
-  const missing=id==='br'&&!earned?`<details><summary>Times que faltam</summary>${baseClubs.filter(i=>!titles[i]).map(i=>teams[i][0]).join(' • ')}</details>`:'';
+  const missing=id==='br'&&!earned?`<details><summary>Times que faltam</summary>${baseClubs.filter(i=>!titles[i]).map(i=>playable(i)?teams[i][0]:'🔒 '+labelTier(i)).join(' • ')}</details>`:'';
   return `<div class="award ${earned?'earned':''}">${icon(earned?'medal':'lock')}<div><strong>${name}</strong><span>${task}</span>${missing}</div><b>${earned?'✓':n+' / '+total}</b></div>`
  }).join('')
 }
@@ -122,7 +122,6 @@ function showProfile(tab='stats',page=0){
  const area={stats:profileStats,badges:profileBadges,finals:profileFinals,gallery}[tab];
  dialog(`<section class="profile"><h2>Minha carreira</h2><div class="tabs">${nav}</div>${area(page)}${alt('VOLTAR','closeModal()')}</section>`)
 }
-updateBadges(false);
 
 // O histórico já salvo é a fonte única de XP. Rever uma partida não dá pontos.
 const classesCarreira=[

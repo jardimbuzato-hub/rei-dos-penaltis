@@ -23,7 +23,10 @@ const titulares=[
  ['a65dff','40faff','Provocador',2,2,2,0],  // VIT
  ['fe538e','38196b','Provocador',3,1,3,3],  // FFC
  ['fc7351','172977','Muralha',1,1,4,1],     // BRA
- ['46e9d4','252c80','Muralha',0,3,0,2]      // INT
+ ['46e9d4','252c80','Muralha',0,3,0,2],     // INT
+ ['ff9b27','3f236a','Frio',2,0,5,1],        // BOT
+ ['33e9c5','193178','Agitado',1,1,3,2],     // SPT
+ ['a254ff','fdec49','Provocador',0,1,1,0]  // CEA
 ];
 const reservas=['29dbfd','ff9220','bc68ff','bdfa2b','fd4996','20da92','595fff','ff5651'];
 const elencoGoleiros=new Map();
