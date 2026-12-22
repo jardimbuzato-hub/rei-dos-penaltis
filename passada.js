@@ -8,6 +8,7 @@ function desenharCobrador(r,t,voo,meio,bolaY,tamanho,team,raio,g=ctx){
  const x=meio+dx*un,base=bolaY+dy*un;
  oval(x,base+salto*un,tamanho*(.263-salto*.006),tamanho*.04,'#02102d6b',g);
  athlete(false,x,base-32*un,tamanho,inclina,0,0,null,null,act,g)
+ if(t>=r.total && voo<1 && !menosFlashes) faiscasChute(g,r,voo,meio,bolaY,raio,un)
 }
 // Os chutes controlados pelo usuário usam a mesma geometria de contato.
 // A aproximação e o contato compartilham o relógio do campo.
@@ -32,13 +33,14 @@ function contatoChuteira(tipo,raio){
  const {ang,sx,sy,nivel}=perfisChuteira[tipo];
  const y=raio*nivel+1;
  const a=Math.cos(ang),b=Math.sin(ang);
- let x=0;
+ let x=0,toqueY=0;
  for(let i=0;i<contornoPe.length;i+=2){
   const u=contornoPe[i]*sx,v=contornoPe[i+1]*sy;
   const h=y+u*b+v*a;
-  x=Math.max(x,u*a-v*b+Math.sqrt(Math.max(0,(raio+.92)**2-h*h)))
+  const limite=u*a-v*b+Math.sqrt(Math.max(0,(raio+.92)**2-h*h));
+  if(limite>x){x=limite;toqueY=h}
  }
- return {x,y}
+ return {x,y,toqueY}
 }
 function chuteiraCobrador(x,y,s,leg,cor){
  p.save();
@@ -123,4 +125,39 @@ function brilhoDefesa(pose){
   twinkle(x,y,Math.max(2,G*.012)*(1-t*.35))
  }
  ctx.restore()
+}
+
+// Desenho em pixels no ponto de tangência. O relógio da bola também controla o replay.
+const raiosChute=[[-.62,-1.14],[1.22,.42],[-.34,.99],[.67,-1.06],[-1.3,.06]];
+function faiscasChute(g,r,voo,meio,y,raio,un){
+ const tipo=r.batida?.tipo??(r.cava?'cavadinha':'meia');
+ const forte=tipo==='meia',leve=tipo==='cavadinha';
+ const p=voo*(r.batida?.duracao??(leve?615:410))/(forte?158:leve?105:135);
+ if(p>=1||p<0)return;
+ const pe=r.pe??(r.corrida<0?-1:1);
+ const dy=clamp(contatoChuteira(tipo,raio/un).toqueY*un/(raio+.92*un),-.95,.95);
+ const px=Math.max(1,Math.round(raio/7));
+ const alcance=raio/px*(forte?1:leve?.53:.8);
+ const n=Math.min(3+qualidade,forte?5:leve?2:tipo==='rasteira'?3:4);
+ g.save();
+ g.translate(Math.round(meio-pe*raio*Math.sqrt(1-dy*dy)),Math.round(y+raio*dy));
+ g.scale(pe*px,px);
+ g.globalAlpha*=clamp((1-p)*2.2)*(leve?.78:1);
+ for(let i=0;i<n;i++){
+  const [dx,dy]=raiosChute[i];
+  const inicio=alcance*(.06+1.57*p),fim=alcance*(.73+.9*(2*p-p*p));
+  const passos=Math.ceil((fim-inicio)*1.6);
+  for(let j=0;j<=passos;j++){
+   const u=j/passos,d=mix(inicio,fim,u);
+   const dobra=u>.48&&u<.76&&p<.65?1:0;
+   g.fillStyle=u>.82?'#ff9625':u>.35?'#ffdf44':'#fffbe1';
+   g.fillRect(Math.round(dx*d-dy*dobra),Math.round(dy*d+dx*dobra),1,1)
+  }
+ }
+ if(p<.35){
+  g.fillStyle='#fffde0';
+  const a=forte&&p<.2?2:1;
+  g.fillRect(-a,0,2*a+1,1);g.fillRect(0,-a,1,2*a+1)
+ }
+ g.restore()
 }

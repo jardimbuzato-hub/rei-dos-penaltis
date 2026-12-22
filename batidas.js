@@ -28,29 +28,39 @@ function tipoDeBatida(p,x,y,cava){
  if(y<.40||p.estilo82===3||Math.abs(x-.5)>.21&&(x-.5)*p.pe<0)return 'colocada';
  return 'meia'
 }
+// A duração é o relógio da defesa. O ponto apontado pela seta continua sendo
+// o ponto final. As duas amplitudes são frações da altura e largura da meta.
+const voosArcade={
+ // ms, elevação, efeito lateral máximo, giro (rad), desaceleração
+ rasteira:  [407,.015,.003, 8.6,.105],
+ meia:      [403,.060,.006, 6.3,.078],
+ colocada:  [447,.102,.031, 7.4,.108],
+ cavadinha: [615,.502,   0,-2.2,.144]
+};
 function vooDaBatida(p,x,y,cava){
  const tipo=tipoDeBatida(p,x,y,cava);
- // Curvatura lateral em frações da largura do gol. A bola sempre chega
- // ao alvo comprometido antes da defesa, mesmo com chuva e efeito.
- const valores={
-  rasteira:[407,.023,0,14],meia:[403,.14,0,10],
-  colocada:[447,.19,.092,14],
-  cavadinha:[615,.77,0,4]
- };
- const [base,arco,curva,giro]=valores[tipo];
- const molhado=climate==='rain';
+ const [base,arco,limite,giro,freio]=voosArcade[tipo];
+ const molhado=climate==='rain',desliza=molhado&&tipo==='rasteira';
  const ajuste=p.estilo82===1?-23:p.estilo82===3?12:0;
- const duracao=cava?base:base+ajuste-(molhado&&tipo==='rasteira'?24:0);
- return {...p,tipo,arco,curva:curva*p.pe,giro:giro*p.pe,duracao,cava,
-  fraca:cava||duracao>=447,chuva:molhado}
+ const duracao=cava?base:base+ajuste-(desliza?24:0);
+ // Evita o gancho no meio do gol e reduz o efeito na pancada.
+ const curva=Math.min(limite*(ajuste<0?.88:1),Math.abs(x-.5)*.18);
+ return {...p,tipo,arco,curva:curva*p.pe,giro:giro*(desliza?.8:1),
+  freio:desliza?.052:freio,duracao,cava,fraca:cava||duracao>=447,chuva:molhado}
 }
 function curvaDaBola(b,f,g,gh,profundidade=0){
- const arco=4*f*(1-f);
- const efeito=(b.curva??0)*arco*(.58+.84*f);
- const altura=b.cava?Math.max(b.arco*gh,.46*profundidade):gh*(b.arco??.14);
- // Na grama molhada, o chute baixo desliza mais perto do solo.
- const rasante=b.chuva&&b.tipo==='rasteira'?1-.54*f:1;
- return {x:g*efeito,y:-altura*arco*rasante,giro:f*(b.giro??10)*rasante}
+ // O avanço perde um pouco de velocidade. A sombra segue a profundidade
+ // sem alterar o tamanho do sprite. Não há integração por quadro.
+ const d=f+(b.freio??.09)*f*(1-f),arco=4*d*(1-d);
+ const altura=b.cava?Math.max(b.arco*gh,.338*profundidade):gh*(b.arco??.06);
+ const rasante=b.chuva&&b.tipo==='rasteira'?.52:1;
+ return {d,x:g*(b.curva??0)*arco,y:-altura*arco*rasante,
+  giro:(b.giro??6.3)*(f+.042*f*(1-f))}
+}
+// Uma só amostragem para o campo, demonstrações e replay.
+function posicaoBola(b,f,g,gh,cx,cy,tx,ty){
+ const {d,x,y,giro}=curvaDaBola(b,f,g,gh,cy-ty);
+ return {d,x:mix(cx,tx,d)+x,y:mix(cy,ty,d)+y,giro}
 }
 function acertarCorrida(r,perfil,cava){
  const [x,y]=r.xy;

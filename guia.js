@@ -118,7 +118,7 @@ function estadioGuia(g){
   line(66,21,286,21,cor,n,g)
  }
  line(0,94,352,94,'#fff9',2,g);line(0,116,352,116,'#fff9',2,g);
- oval(176,163,10,2,'#fff9',g)
+ oval(176,163,7,1.5,'#fff9',g)
 }
 function demonstrarDefesa(g,t){
  const segundo=t>=4.55,seg=t%4.55;
@@ -134,8 +134,11 @@ function demonstrarDefesa(g,t){
  oval(pose.x,95,19,2,'#04163387',g);
  athlete(true,pose.x,pose.y,pose.size,pose.rig.angle,pose.stretch,0,pose.rig,null,{team:18,oponente:10},g);
  const rebate=segundo?0:clamp(apos/550);
- football(mix(176,x,voo)-rebate*121,mix(155,y,voo)-12*Math.sin(voo*Math.PI)-rebate*31+(segundo?clamp(apos/480)*8:0),7-3*voo,voo*10,g);
- desenharCobrador(r,tempo,voo,176,155,58,10,7,g);
+ const b=vooDaBatida({pe:lado,estilo82:0},u,v,false);
+ const p=posicaoBola(b,voo,216,72,176,156,x,y);
+ const raio=desde<0?6:5;
+ football(p.x-rebate*121,p.y-rebate*31+(segundo?clamp(apos/480)*8:0),raio,.23+p.giro,g,lado,2*raio);
+ desenharCobrador(r,tempo,voo,176,156,58,10,6,g);
  if(!segundo&&desde<0&&desde>-1020){
   const cor=desde<-350?'#63fff1':'#ffe34b';
   destaqueCanto(g,x,y,14,cor,seg);target(x,y,cor,8,g);maoAula(g,x,y,seg+.2,1.7)
@@ -159,13 +162,14 @@ function quadroGuia(g,defesa,t){
  oval(pose.x,95,18+Math.abs(rig.angle)*5,2,'#04163387',g);
  athlete(true,pose.x,pose.y,size,rig.angle,stretch,0,rig,null,{team:10,oponente:18,slot:1,number:1,rivalGK:true},g);
  const b=vooDaBatida(perfilDoPe(18,0),u,v,false);
- const efeito=curvaDaBola(b,voo,216,72,156-y);
- football(mix(176,x,voo)+efeito.x,mix(156,y,voo)+efeito.y,7-3*voo,efeito.giro,g);
- batidaManual(corrida,voo,176,156,65,18,7,55,2,g,b,[u,v]);
+ const p=posicaoBola(b,voo,216,72,176,157,x,y);
+ const raio=corrida<1?6:5;
+ football(p.x,p.y,raio,.23+p.giro,g,b.pe,2*raio);
+ batidaManual(corrida,voo,176,157,65,18,6,55,2,g,b,[u,v]);
  if(desde<0){
   const fixo=t>=5.18,cor=fixo?'#44ff9c':'#ffe132';
   if(!segundo||fixo)destaqueCanto(g,68+(segundo?.11:.89)*216,y,10,cor,t);
-  desenharSeta(g,176,156,7,x,y,7,cor,t*1000);
+  desenharSeta(g,176,157,6,x,y,7,cor,t*1000);
   if(segundo&&t<5.18){
    indicarAltura(g,251,132,5,t);maoAula(g,251,132,t,1.65,t<4.98?'segure':'solte')
   }else if(desde>-.92)maoAula(g,251,130,1.38+desde,1.7)
@@ -184,14 +188,11 @@ function demonstrarCavadinha(g,t){
  const {rig,size,stretch}=pose;
  oval(pose.x,95,18+Math.abs(rig.angle)*5,2,'#04163387',g);
  athlete(true,pose.x,pose.y,size,rig.angle,stretch,0,rig,null,{team:10,oponente:18,slot:1,number:1,rivalGK:true},g);
- const pos=f=>{
-  const d=curvaDaBola(b,f,216,72,156-y);
-  return [mix(176,x,f)+d.x,mix(156,y,f)+d.y,d.giro]
- };
+ const pos=f=>posicaoBola(b,f,216,72,176,157,x,y);
  if(apos===0){
   const cor=t<1.03?'#ffdf36':'#5affdb';
   const ponta=x-101*easeKeeper(1-t/.72);
-  if(t<.8||reducedMotion)desenharSeta(g,176,156,7,ponta,y,6,cor,t*1000);
+  if(t<.8||reducedMotion)desenharSeta(g,176,157,6,ponta,y,6,cor,t*1000);
   else target(x,y,cor,t<1.03?13:8,g);
   if(t>=.72)destaqueCanto(g,x,y,14,cor,t);
   if(t>1.03||reducedMotion){
@@ -199,14 +200,15 @@ function demonstrarCavadinha(g,t){
    for(let i=1;i<14;i++){
     const f=i/14;
     if(f<voo)continue;
-    const [a,h]=pos(f);
+    const {x:a,y:h}=pos(f);
     g.fillRect(Math.round(a)-1,Math.round(h)-1,3,3)
    }
   }
  }
- const [bx,by,giro]=pos(voo);
- football(bx,by+clamp(apos/.56)*(89-y),7-3*voo,giro,g);
- batidaManual(corrida,voo,176,156,65,18,7,55,2,g,b,[u,v]);
+ const {x:bx,y:by,giro}=pos(voo);
+ const raio=corrida<1?6:5;
+ football(bx,by+clamp(apos/.56)*(88-y),raio,.23+giro,g,b.pe,2*raio);
+ batidaManual(corrida,voo,176,157,65,18,6,55,2,g,b,[u,v]);
  if(t>.45&&t<1.16){
   g.fillStyle='#051639';g.fillRect(x+19,y-13,36,23);
   g.font='700 17px Arquibancada';g.fillStyle='#ffe143';g.textAlign='center';

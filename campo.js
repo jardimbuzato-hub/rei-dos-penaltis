@@ -2,10 +2,16 @@
 const ctx=field.getContext('2d'), bg=new Image();
 bg.src='estadio.png';
 const clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),mix=(a,b,t)=>a+(b-a)*t;
-let jersey,W,H,G,L,T,B,GH,C,spot,R,pixel;
+let jersey,W,H,G,L,T,B,GH,C,spot,R,pixel,raioMarca,diametroMarca,diametroVoo;
 let mode='off',attacking,clock=0,elapsed=0,last=0,press=null,aimX,aimY,gloveX,gloveY,shotX,shotY,result,foe,loopId,hover=null,aiTarget,phase;
 const tapLimit=200;
 let stayCenter=false;
+// A bola em repouso é 20% maior. R continua sendo o raio em jogo.
+const fatorMarca=1.2;
+// A escala do goleiro equivale a cerca de 2/3 da do cobrador na tela vertical.
+function raioDaBola(larguraGol,alturaTela){
+ return Math.min(alturaTela*.032,Math.max(15,larguraGol*.035))*2/3
+}
 function layout(){
  W=innerWidth;H=innerHeight;C=W/2;// Uma grade para a bola, a trave, a mira e os personagens. O toque continua em pixels CSS.
  pixel=clamp((aula?815:[400,540,775][qualidade])/Math.min(W,H*1.35),[.32,.43,.52][qualidade],1);
@@ -17,7 +23,13 @@ function layout(){
   const livre=Math.min(.635*H-GH,topoPlacarAula()+104);
   if(T<livre){T=livre;B=T+GH}
  }
- spot=.804*H;R=Math.min(H*.032,Math.max(15,G*.035));
+ R=raioDaBola(G,H);
+ raioMarca=R*fatorMarca;
+ // A base permanece no mesmo ponto do gramado.
+ spot=.804*H+R*1.5-raioMarca;
+ // Medida da bola parada na grade do campo, inclusive na qualidade baixa.
+ diametroVoo=Math.max(1,Math.round(2*R*field.width/W));
+ diametroMarca=Math.max(1,Math.round(2*raioMarca*field.width/W));
 }
 window.addEventListener('resize',()=>{if(screen==='match'){layout();projectStadium()}});
 let decisive=false, replaying=false, woodwork=false, strikeClock=0, beatAt=0;
@@ -351,7 +363,7 @@ function stadium(){
  paintArena();
  line(0,B,W,B,'#efffdde0',Math.max(2,H*.004));
  line(0,B+.103*H,W,B+.103*H,'#eeffddd9',H*.005);
- oval(C,spot+R,G*.048,R*.24,'#ffffefa8');
+ oval(C,spot+raioMarca,Math.min(G*.048,1.35*R),R*.24,'#ffffefa8');
 }
 // Sprites articulados em uma grade de pixels, com paleta do clube.
 const sprite=document.createElement('canvas');sprite.width=sprite.height=112;
@@ -578,16 +590,6 @@ function pintarGoleiro(pose){
  athlete(true,x,y,size,rig.angle,stretch,0,rig,null,rig.reacao);
  return pose
 }
-function football(x,y,r,spin,g=ctx){
- g.save();g.translate(x,y);g.rotate(spin);g.scale(r,r);
- oval(0,0,1,1,'#fff',g);g.clip();g.strokeStyle=ink;g.lineWidth=.09;g.stroke();
- for(let i=0;i<5;i++){
-  g.rotate(2*Math.PI/5);line(0,-.35,0,-.78,ink,.045,g);
-  g.beginPath();g.moveTo(-.32,-1);g.lineTo(-.24,-.81);g.lineTo(0,-.71);g.lineTo(.24,-.81);g.lineTo(.32,-1);g.fillStyle=ink;g.fill()
- }
- g.beginPath();for(let i=0;i<5;i++)g.lineTo(Math.sin(i*1.257)*.394,-Math.cos(i*1.257)*.394);g.fill();
- let shade=g.createRadialGradient(-.33,-.45,.16,-.18,-.35,1.3);shade.addColorStop(0,'#ffffff33');shade.addColorStop(.55,'#a6d0ff00');shade.addColorStop(1,'#1021539c');oval(0,0,1,1,shade,g);g.restore()
-}
 // Vinheta do replay: letras do título, bola do jogo e chamas animadas.
 // A coordenada (0,0) é o centro da palavra. Os elementos laterais não deslocam o texto.
 let replayLetters;
@@ -667,7 +669,7 @@ function aimGuide(){
  const x=L+G*aimX,y=T+GH*aimY;
  let good=aimX>.026&&aimX<.974&&aimY>.069;
  let color=good?(mode==='locked'?'#40ff98':'#ffe228'):'#ff5b47';
- desenharSeta(ctx,C,spot,R,x,y,clamp(G*.018,9,17),color,clock)
+ desenharSeta(ctx,C,spot,raioMarca,x,y,clamp(G*.018,9,17),color,clock)
 }
 function desenharSeta(ctx,C,spot,R,x,y,r,color,clock){
  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(x-C,spot-y));
@@ -684,20 +686,20 @@ function placeBall(){
  const approach=easeKeeper(t/.25),back=easeKeeper((t-.59)/.41);
  const crouch=easeKeeper((t-.19)/.27)*(1-easeKeeper((t-.56)/.24));
  const size=Math.min(H*.272,G*.408)*.95,unit=size/67;
- const ground=spot+R;
- const reach=16+R/unit,walk=Math.sin(Math.PI*2*approach)+Math.sin(Math.PI*2*back);
+ const ground=spot+raioMarca;
+ const reach=16+raioMarca/unit,walk=Math.sin(Math.PI*2*approach)+Math.sin(Math.PI*2*back);
  const p=perfilNaMarca(),lado=p.pe;
- const x=C-lado*(reach*unit+(1-approach)*unit*14+back*(distanciaInicial(p,G,unit,R)-reach*unit));
- const y=ground-32*unit+R*.75*back-Math.abs(walk)*unit;
+ const x=C-lado*(reach*unit+(1-approach)*unit*14+back*(distanciaInicial(p,G,unit,raioMarca)-reach*unit));
+ const y=ground-32*unit+raioMarca*.75*back-Math.abs(walk)*unit;
  const by=t>=.46?spot:mix(y+unit*4,spot,crouch);
  const bx=t>=.46?C:x+lado*reach*unit;
  const release=easeKeeper((t-.54)/.24);
- const hand={crouch,lado,x:lado*mix(reach,12,release),y:mix((by-y-R*.63)/unit,7,release)};
- oval(x,ground+R*.75*back,size*.285,size*.042,'#06222b6b');
- oval(bx,ground,R*.93,R*.21,'#031e3659');
- football(bx,by,R,.23);
+ const hand={crouch,lado,x:lado*mix(reach,12,release),y:mix((by-y-raioMarca*.63)/unit,7,release)};
+ oval(x,ground+raioMarca*.75*back,size*.285,size*.042,'#06222b6b');
+ oval(bx,ground,raioMarca*.93,raioMarca*.21,'#031e3659');
+ football(bx,by,raioMarca,.23,ctx,lado,diametroMarca);
  athlete(false,x,y,size,-.075*back*lado,walk*.16*lado,0,null,hand);
- if(!release)oval(bx,by-R*.85,unit*2.6,unit*1.8,'#ffbd8f')
+ if(!release)oval(bx,by-raioMarca*.85,unit*2.6,unit*1.8,'#ffbd8f')
 }
 function draw(){
  if(mode==='entry')return drawEntrance();
@@ -720,8 +722,8 @@ function drawField(){
  const pose=goalie(flight);
  const h=Math.min(H*.272,G*.408),un=h*.95/67;
  const b=dadosNaMarca(),lado=b.pe;
- const distancia=distanciaInicial(b,G,un,R);
- const sX=C-lado*mix(distancia,R+eixoCobrador*un,approach),sY=spot+R*1.75-approach*R*.7;
+ const distancia=distanciaInicial(b,G,un,raioMarca);
+ const sX=C-lado*mix(distancia,raioMarca+eixoCobrador*un,approach),sY=spot+raioMarca*1.75-approach*raioMarca*.7;
  stadium();desenharMarcas();net(impactoRede);
  const atras=mode==='result'&&result==='goal'&&elapsed>32;
  if(!atras)pintarGoleiro(pose);
@@ -731,44 +733,40 @@ function drawField(){
   if(hover&&hover[0]>L&&hover[0]<L+G&&hover[1]>T&&hover[1]<B)target(...hover,'#44ffcf',16);
  }
  const reacting=mode==='result'&&reacao&&elapsed>=inicioDoGesto;
- let x=C,y=spot,r=R,ground=spot+R,giro=0;
- if(moving){
-  x=mix(C,L+shotX*G,flight);ground=mix(ground,B,flight);
-  const efeito=curvaDaBola(b,flight,G,GH,spot-T-shotY*GH);
-  x+=efeito.x;y=mix(spot,T+shotY*GH,flight)+efeito.y;giro=efeito.giro;
-  r=mix(R,G*.016,flight);
+ // O tamanho muda uma única vez, no primeiro quadro do chute.
+ const emJogo=mode==='fly'||mode==='result';
+ const r=emJogo?R:raioMarca;
+ let x=C,y=spot,ground=spot+raioMarca,giro=0,tx=L+shotX*G,ty=T+shotY*GH;
+ if(flight>0){
+  if(result==='goal')({x:tx,y:ty}=golNaLinha(tx,ty,r));
+  const ponto=posicaoBola(b,flight,G,GH,C,spot,tx,ty);
+  ({x,y,giro}=ponto);
+  ground=mix(ground,B,ponto.d);
   if(mode==='result'){
    if(impactoRede){
     const presa=bolaNaRede(impactoRede);
-    ({x,y,r,ground}=presa);giro+=presa.giro
-   }else if(result==='save'||result==='post'){
+    ({x,y,ground}=presa);giro+=presa.giro
+   }else if(!lance?.contato&&(result==='save'||result==='post')){
     x+=after*G*(shotX>.5?-.22:.22);ground+=after*H*.14;
-    y=mix(y,ground-r,after)-Math.sin(after*Math.PI)*GH*.27;r*=1+after*.52
-   }else{y-=after*GH*.43;x+=after*G*(shotX-.5)*.55;r*=1-.48*after}
+    y=mix(y,ground-r,after)-Math.sin(after*Math.PI)*GH*.27
+   }else if(result==='out'){y-=after*GH*.43;x+=after*G*(shotX-.5)*.55}
   }
  }
  if(flight>0&&lance?.contato&&!impactoRede){
-  ({x,y,r,ground}=bolaNaDefesa(pose,flight,{x,y,r,ground}))
+  ({x,y,ground}=bolaNaDefesa(pose,flight,{x,y,r,ground}))
  }
- if(mode==='fly'&&result==='goal'&&flight>.92){
-  const alvo=golNaLinha(x,y,r),peso=easeKeeper((flight-.92)/.08);
-  x=mix(x,alvo.x,peso);y=mix(y,alvo.y,peso)
- }
+ y=Math.min(y,ground-r);
  oval(x,ground,r*.93,r*.21,'#031e3659');
- if(mode==='fly'&&!reducedMotion){
-  const anterior=Math.max(0,flight-.065),a=curvaDaBola(b,anterior,G,GH,spot-T-shotY*GH);
-  line(mix(C,L+shotX*G,anterior)+a.x,mix(spot,T+shotY*GH,anterior)+a.y,x,y,'#ffffff77',r*.82)
- }
- football(x,y,r,giro+(impactoRede||lance?.tipo==='encaixe'?0:after*4)+.23);
+ football(x,y,r,giro+(impactoRede||lance?.tipo==='encaixe'?0:after*4)+.23,ctx,lado,emJogo?diametroVoo:diametroMarca);
  if(atras)pintarGoleiro(pose);
- // A câmera está atrás do cobrador. Bola, sombra e rastro passam
+ // A câmera está atrás do cobrador. Bola e sombra passam
  // sempre ao fundo, inclusive quando o chute cruza a silhueta.
  if(!reacting){
   const time=attacking?career.player:foe;
   if(leitura&&mode!=='licao'){
-   desenharCobrador(leitura.r,tempoVisual(),flight,C,spot,h*.95,time,R)
+   desenharCobrador(leitura.r,tempoVisual(),flight,C,spot,h*.95,time,raioMarca)
   }else if(moving){
-   batidaManual(approach,flight,C,spot,h*.95,time,R,distancia,R*.75,ctx,b,[shotX,shotY])
+   batidaManual(approach,flight,C,spot,h*.95,time,raioMarca,distancia,raioMarca*.75,ctx,b,[shotX,shotY])
   }else{
    oval(sX,sY,h*.285,h*.042,'#06222b6b');
    athlete(false,sX,sY-h*.47,h*.95,-.075*lado,0,0,null,null,deepBreath())

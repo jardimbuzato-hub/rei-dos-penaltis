@@ -86,7 +86,7 @@ function respingo(x,y,t,u,lado,semente){
 }
 function rastroDeChute(pe,n){
  const u=Math.min(H*.272,G*.408)*.95/67;
- const x=C-pe*(R+(eixoCobrador+6)*u),y=spot+R;
+ const x=C-pe*(raioMarca+(eixoCobrador+6)*u),y=spot+raioMarca;
  const chuva=climate==='rain';
  for(let i=0;i<3;i++){
   const a=Math.sin(n*13.1+i);
@@ -122,6 +122,6 @@ function desenharMarcas(){
  if(mode==='fly'){
   const pe=dadosNaMarca().pe;
   rastroDeChute(pe,career.kicks[0].length+career.kicks[1].length+(replaying?0:1));
-  respingo(C-pe*R,spot+R,elapsed/280,Math.min(H*.272,G*.408)/76,-pe,jersey)
+  respingo(C-pe*raioMarca,spot+raioMarca,elapsed/280,Math.min(H*.272,G*.408)/76,-pe,jersey)
  }
 }

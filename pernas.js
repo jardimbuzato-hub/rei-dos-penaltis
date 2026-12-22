@@ -161,12 +161,11 @@ function recuoDaPerna(pose,ms,impacto){
 function desvioDaPerna(ms,inicial){
  if(!ms)return inicial;
  const {potencia,prof,horizontal,gol}=lance.impacto;
- const x0=L+shotX*G,y0=T+shotY*GH,r=.016*G;
+ const x0=L+shotX*G,y0=T+shotY*GH,raio=R;
  const velocidade=.33+.67*potencia;
  const t=clamp(ms/(gol?570:720)),f=t*(1.6-.6*t);
  const lateral=lance.dir*G*velocidade*(.10+.19*Math.abs(horizontal)+.12*prof);
  const ground=B+(gol?0:H*.145*f*velocidade);
- const raio=r*(gol?1-.15*f:1+.62*f*velocidade);
  const x=gol?clamp(x0+lateral*f*.42,L+raio,L+G-raio):x0+lateral*f;
  const arco=GH*(gol?.035:.075+.21*prof)*velocidade;
  const y=mix(y0,ground-raio,t*t)-4*t*(1-t)*arco;

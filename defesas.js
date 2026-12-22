@@ -209,37 +209,42 @@ function bolaNaDefesa(pose,flight,inicial){
  const ms=mode==='result'?elapsed:0;
  if(lance.impacto)return desvioDaPerna(ms,inicial);
  const segura=tipo==='encaixe';
- const impacto=segura||ms===0?pose:keeperPose(1,0);
+ // Antes do contato, as luvas em movimento não arrastam a bola.
+ if(ms===0&&flight<=.78)return inicial;
+ const impacto=(ms===0?flight===1:segura)?pose:keeperPose(1,0);
  const [u,v]=pontoDeContato(impacto.rig,tipo,dir);
  const x0=impacto.x+u*impacto.size/67,y0=impacto.y+v*impacto.size/67;
- const raio=.016*G;
+ const raio=R;
  if(ms===0){
   const fim=easeKeeper((flight-.78)/.22);
-  const x=mix(inicial.x,x0,fim),y=mix(inicial.y,y0,fim);
-  return {...inicial,x,y}
+  const x=L+shotX*G,y=T+shotY*GH;
+  const alvo=tipo==='raspao'?golNaLinha(x,y,raio):{x,y};
+  const toque=tipo==='raspao'?golNaLinha(x0,y0,raio):{x:x0,y:y0};
+  return {...inicial,x:inicial.x+(toque.x-alvo.x)*fim,y:inicial.y+(toque.y-alvo.y)*fim}
  }
  if(segura)return {x:x0,y:y0,r:raio,ground:B};
- let x=x0,y=y0,r=raio,ground=B;
+ const r=raio;
+ let x=x0,y=y0,ground=B;
  if(tipo==='raspao'){
   const f=clamp(ms/680);
   x=mix(x0,clamp(x0+dir*G*.065,L+raio,L+G-raio),1-(1-f)**2);
-  y=mix(y0,B-r,f**1.6)-Math.abs(Math.sin(f*Math.PI*2))*GH*.062;r*=1-.13*f
+  y=mix(y0,B-r,f**1.6)-Math.abs(Math.sin(f*Math.PI*2))*GH*.062
  }else if(tipo==='trave'){
   const posteX=traves?L+shotX*G:L+(dir>0?G-raio:raio);
   const posteY=traves?T+raio:clamp(y0-GH*.09,T+raio,B-raio);
   const f=clamp(ms/180),volta=clamp((ms-180)/575);
   x=mix(x0,posteX,f)-dir*G*.27*volta;
-  ground+=H*.17*volta;r*=1+.66*volta;
+  ground+=H*.17*volta;
   y=mix(y0,posteY,f)+volta**1.65*(ground-posteY-r)-Math.sin(volta*Math.PI)*GH*.16
  }else{
   const f=clamp(ms/610);
   const cima=tipo==='dedos'&&shotY<.54||tipo==='espalma'&&shotY<.37;
   if(cima){
-   x+=dir*G*f*.23;y-=GH*(1.85*f-.65*f*f);r*=1-.52*f;
+   x+=dir*G*f*.23;y-=GH*(1.85*f-.65*f*f);
   }else{
    const saida=dir>0?W+G*.12:-G*.12;
    x=mix(x0,saida,f*(1.42-.42*f));ground+=f*H*.105;
-   r*=1+.54*f;y=mix(y0,ground-r,f*f)-Math.sin(f*Math.PI)*GH*.39
+   y=mix(y0,ground-r,f*f)-Math.sin(f*Math.PI)*GH*.39
   }
  }
  return {x,y,r,ground}

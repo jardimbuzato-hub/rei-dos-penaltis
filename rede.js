@@ -20,7 +20,7 @@ function contatoDaRede(ms=elapsed){
  if(mode!=='result'||result!=='goal')return null;
  const b=dadosNaMarca(),q=quadroDaRede();
  const [tempo,impulso,vida,angulo,quique]=fibras[b.tipo]||fibras.meia;
- const r=.016*G;
+ const r=R;
  let x=L+shotX*G,y=T+shotY*GH;
  if(lance?.tipo==='raspao'){
   const pose=keeperPose(1,0);
@@ -39,8 +39,8 @@ function contatoDaRede(ms=elapsed){
  const energia=impulso*clamp(410/(lance?.duracao||410),.82,1.17)*
   (woodwork?.8:lance?.contato?.65:fraco?.82:1);
  const atraso=tempo+(woodwork?21:lance?.contato?32:0);
- const u=clamp((inicio.x+dir*G*.064-q.x)/q.w,.034,.966);
- const v=clamp((inicio.y+vertical*GH*.105-q.y)/q.h,.088,.928);
+ const u=clamp((inicio.x+dir*G*.064-q.x)/q.w,r/q.w,1-r/q.w);
+ const v=clamp((inicio.y+vertical*GH*.105-q.y)/q.h,r/q.h,1-r/q.h);
  return {...q,inicio,u,v,dir,vertical,energia,vida,atraso,quique,idade:ms-atraso}
 }
 // O deslocamento chega às cordas vizinhas com um atraso proporcional
@@ -64,7 +64,7 @@ function ondular(a,b,p,out){
 function bolaNaRede(p){
  const f=clamp(1+p.idade/p.atraso);
  const age=Math.max(0,p.idade),u=clamp(age/560);
- const r=.016*G*(1-.125*f);
+ const r=R;
  const [cx,cy]=ondular(p.u,p.v,p,[0,0]);
  const piso=p.y+p.h;
  const contatoY=clamp(cy,p.y+r,piso-r);
