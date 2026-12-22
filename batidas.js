@@ -1,3 +1,7 @@
+// Aproximação a 90% da velocidade anterior. O gesto de contato mantém 132 ms.
+const ritmoAproximacao=.90;
+const percursoManual=Math.round(278/ritmoAproximacao);
+const duracaoCorrida=percursoManual+132;
 // Cada posição da fila tem seu pé e sua corrida. Os mesmos jogadores
 // reaparecem com a mesma técnica nas fases seguintes e nas alternadas.
 const corridas82=[
@@ -65,7 +69,7 @@ function distanciaInicial(p,g,un,raio){
  return Math.max(raio+un*22,g*.235*corridas82[p.estilo82][1])
 }
 // O relógio e os alvos são locais à cobrança. O primeiro toque dispara
-// a corrida de imediato. O segundo ainda cabe antes do contato aos 410 ms.
+// a corrida de imediato. O segundo ainda cabe antes do contato com a bola.
 let batidaManualAtual=null,parDeToques=null;
 const intervaloCava=280;
 // A seta é a única fonte de direção. Medimos só a distância do toque

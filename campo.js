@@ -190,7 +190,7 @@ function launch(){
  finalizarChute(false)
 }
 function finalizarChute(emMovimento){
- strikeClock=clock-(emMovimento?410:0);
+ strikeClock=clock-(emMovimento?duracaoCorrida:0);
  if(decisive||plano.pressao)pulse();
  mode=emMovimento?'fly':'run';elapsed=0;hover=null;
  $('hint').style.visibility='hidden';field.style.cursor='default';
@@ -319,7 +319,7 @@ function advance(dt){
    press.holding=true;hint('<b>Solte</b> para fixar a altura')
   }
  }
- if(mode==='run'&&elapsed>=410){mode='fly';elapsed=0;if(!replaying)kickSound()}
+ if(mode==='run'&&elapsed>=duracaoCorrida){mode='fly';elapsed=0;if(!replaying)kickSound()}
  if(mode==='fly'&&elapsed>=(lance?.duracao||435)){
   if(replaying){mode='result';elapsed=0}
   else record()
@@ -464,7 +464,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
  let hy=Math.round(4+idle*(1-crouch)+14*crouch),sy=hy-15+Math.round(4*crouch);
  if(act){hy=4+Math.round(act.hip||0);sy=hy-15-Math.round(act.chest||0)}
  let stride=Math.sin(move*7)*Math.sin(move*3.14159);
- for(let s of [-1,1]){
+ for(let s of (act?.peDeChute===-1?[1,-1]:[-1,1])){
   const leg=(rig?.parts??act?.legs)?.[s===-1?0:1];
   const kneeX=leg?leg.kx:s*(6+stride*2+crouch*5)+follow*3;
   const kneeY=leg?leg.ky:hy+12-Math.max(0,s*stride)*6-(s===1?follow*9+crouch*11:crouch*3);
@@ -486,7 +486,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
  px(-8,hy-2,16,7,shorts);px(-8,hy,16,2,'#06072944');
  for(let s of [-1,1]){
   const arm=(rig?.parts??act?.arms)?.[s===-1?0:1];
-  const ax=s*8,ay=sy+2,elbowX=arm?arm.ex:s*(13+follow*3);
+  const ax=s*8+(act?.ombroX||0),ay=sy+2,elbowX=arm?arm.ex:s*(13+follow*3);
   const elbowY=arm?arm.ey:ay+9-stride*s*3-follow*6;
   const wristX=arm?arm.wx:placing&&s===(placing.lado??1)?placing.x:s*(12+stride*s*2+follow*11);
   const wristY=arm?arm.wy:placing&&s===(placing.lado??1)?placing.y:elbowY+7-follow*6;
@@ -501,6 +501,8 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
    px(-2,-1,4,4,skin);px(-2,2,4,1,'#31112b55');p.restore()
   }
  }
+ const ombroX=act?.ombroX||0;
+ if(ombroX){p.save();const shear=ombroX/(sy-hy-1);p.transform(1,0,shear,1,-shear*(hy+1),0)}
  poly([-10,sy,-5,sy-2,5,sy-2,10,sy,8,hy+1,-8,hy+1],a,2.5);
  if(style==='h'||style==='b'){px(-9,sy+3,18,4,b);px(-8,sy+(style==='h'?11:7),16,4,style==='b'?c:b)}
  if(style==='v'){for(let k=-1;k<=1;k++){px(k*7-2,sy,4,16,b);if(c==='#ffffff'&&!special)px(k*7+2,sy,1,15,c)}}
@@ -519,19 +521,20 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
   const n=act?.number??(isGK?1:(special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]);
   kitNumber(n,hy-2,id,isGK||act?.goalie)
  }
+ if(ombroX)p.restore();
  // A nuca gira sobre a gola e acompanha o movimento dos ombros.
  const neck=sy-4+crouch*5+Math.round(clamp((act?.nod||0)*.48,-1,2));
+ const headX=ombroX+Math.round(act?.cabeca||0);
  if(act) {
-  const offset=Math.round(act.cabeca||0);
-  limb(0,sy-1,offset,neck,5,skin)
+  limb(ombroX,sy-1,headX,neck,5.7,skin)
  }
- if(act?.cabeca){p.save();p.translate(Math.round(act.cabeca),0)}
+ if(headX){p.save();p.translate(headX,0)}
  head(frente,neck,skin,hair,styleID,rig?.gesture??act?.look??rig?.expressao,kit);
  if(Math.abs(act?.olhar)>.45){
   const s=Math.sign(act.olhar);
   px(s*8-1,neck-8,3,5,skin);px(s*8-1,neck-8,3,2,'#fff');px(s*9-1,neck-8,2,2,ink)
  }
- if(act?.cabeca)p.restore();
+ if(headX)p.restore();
  if(act)detailsPlayer(act,skin,neck,sy);
  if(isGK){
   if(rig.reacao)detalhesGoleiro(rig,a);
@@ -644,7 +647,7 @@ function drawReplayMark(t){
  ctx.globalAlpha=1;oval(0,0,58,58,'#fff89a');football(0,0,53,t*1.7+.28);ctx.restore()
 }
 function replayOverlay(){
- // O relógio do lance pausa junto com o jogo. A faixa sai do centro antes do contato aos 410 ms.
+ // O relógio do lance pausa junto com o jogo. A faixa sai do centro antes do contato.
  const ms=clock-strikeClock;
  const up=reducedMotion?Number(ms>=350):easeKeeper((ms-280)/118);
  const intro=Math.min(W*.91/810,H*.68/254,1.06);
@@ -712,7 +715,7 @@ function drawField(){
  const impactoRede=contatoDaRede();
 
  let moving=mode==='run'||mode==='fly'||mode==='result',flight=mode==='result'?1:mode==='fly'?clamp(elapsed/(lance?.duracao||435)):0;
- let approach=mode==='run'?clamp(elapsed/410):moving?1:0;
+ let approach=mode==='run'?clamp(elapsed/duracaoCorrida):moving?1:0;
  let after=mode==='result'?clamp(elapsed/650):0;
  const pose=goalie(flight);
  const h=Math.min(H*.272,G*.408),un=h*.95/67;

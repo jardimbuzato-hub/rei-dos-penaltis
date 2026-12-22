@@ -123,7 +123,7 @@ function estadioGuia(g){
 function demonstrarDefesa(g,t){
  const segundo=t>=4.55,seg=t%4.55;
  const lado=segundo?1:-1;
- const r={total:3050,preparo:1500,percurso:1200,final:350,estilo:'Técnico',
+ const r={total:3050,preparo:2700-Math.round(1200/ritmoAproximacao),percurso:Math.round(1200/ritmoAproximacao),final:350,estilo:'Técnico',
   amplitude:1,olhar:lado,quadril:lado,corrida:lado,apoio:lado,altura:lado};
  const tempo=Math.min(3050,seg*1100);
  const u=segundo?.81:.18,v=segundo?.82:.32;
@@ -147,8 +147,8 @@ function quadroGuia(g,defesa,t){
  if(t>=8.8)return demonstrarCavadinha(g,t-8.8);
  const segundo=t>=3.6;
  const disparo=segundo?7.05:1.86;
- const desde=t-disparo,corrida=clamp(desde/.41);
- const voo=clamp((desde-.41)/.435),apos=Math.max(0,desde-.845);
+ const desde=t-disparo,tempoCorrida=duracaoCorrida/1000,corrida=clamp(desde/tempoCorrida);
+ const voo=clamp((desde-tempoCorrida)/.435),apos=Math.max(0,desde-tempoCorrida-.435);
  const altura=segundo?.88-.58*clamp((t-4.45)/.73):.88;
  const mira=.5+(segundo?-.39:.39)*Math.cos(Math.min(desde,0)*2.25);
  const u=mira,v=altura;

@@ -35,13 +35,16 @@ function achievements(){
  ]
 }
 let toastTimer;
-function updateBadges(announce=true){
+function updateBadges(announce=true,dailyRewards=[]){
  const earned=achievements().filter(([id,,,count,target])=>count>=target&&!profile.badges.includes(id));
  profile.badges.push(...earned.map(item=>item[0]));
  put('perfil',profile);
- if(!announce||!earned.length)return;
+ if(!announce||(!earned.length&&!dailyRewards.length))return;
  const notice=$('toast');
- notice.innerHTML=icon('medal')+'<div><small>CONQUISTA LIBERADA</small>'+earned.map(item=>item[1]).join(' • ')+'</div>';
+ const reward=dailyRewards.length?'DESAFIO DIÁRIO • +'+dailyRewards.reduce((sum,t)=>sum+t.xp,0)+' XP':'';
+ const medals=earned.map(item=>item[1]).join(' • ');
+ notice.innerHTML=icon(dailyRewards.length?'daily':'medal')+'<div><small>'+(reward||'CONQUISTA LIBERADA')+'</small>'+
+  (dailyRewards.length?dailyRewards.map(t=>t.name).join(' • '):medals)+(reward&&medals?' • '+medals:'')+'</div>';
  notice.hidden=false;
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{notice.hidden=true},2900)
 }
@@ -68,7 +71,7 @@ function trackKick(ours,outcome){
    profile.bestSaves=Math.max(profile.bestSaves,career.saves)
   }
  }
- updateBadges()
+ updateBadges(true,dailyKick(ours,outcome))
 }
 function trackMatch(team,other,kicks,score,win,final){
  gravarConfronto(team,other,score,win,final);
@@ -79,7 +82,7 @@ function trackMatch(team,other,kicks,score,win,final){
   if(kicks[1].length>5)profile.extraWins++
  }else{profile.loss++;profile.streak=0}
  if(final)profile.finals.unshift({team,other,score,win,day:Date.now()});
- updateBadges()
+ updateBadges(true,dailyMatch(team,other,win,final))
 }
 function profileStats(){
  const games=profile.win+profile.loss;
@@ -130,7 +133,7 @@ const classesCarreira=[
  [21,'Promessa','#77b4ff'],[31,'Craque da bola','#dc9cff'],[41,'Ídolo','#ffabce'],
  [51,'Lenda','#ff966b'],[66,'Fenômeno','#ffbd49'],[86,'Rei dos Pênaltis','#ffdc47'],[100,'Goat','#fff289']
 ];
-const currentXP=()=>profile.win*70+profile.loss*30+profile.goals*5+profile.saves*10+titleCount()*150;
+const currentXP=()=>profile.win*70+profile.loss*30+profile.goals*5+profile.saves*10+titleCount()*150+Math.max(0,Number(profile.dailyXP)||0);
 // 100 XP para passar do primeiro nível. Cada degrau seguinte custa mais 4 XP.
 const neededXP=n=>(n-1)*(100+2*(n-2));
 function careerRank(xp=currentXP()){
@@ -160,7 +163,7 @@ function rankPanel(){
  }).join('');
  return `<section class="myRank" style="--spark:${r.color}"><div class="rankLine">${medal(r.n,r.color)}<div><small>NÍVEL ${r.n}</small><strong>${r.name}</strong></div><b>${r.xp.toLocaleString('pt-BR')} XP</b></div>
  <div class="xpBar"><i style="width:${(100*r.progress).toFixed(2)}%"></i></div><div class="xpNext">${text}</div>
- <details><summary>Ver níveis e pontuação</summary><p>Ganhe 30 XP por partida, mais 40 por vitória, 5 por gol, 10 por defesa e 150 por título. O histórico salvo também conta.</p><ol>${ranges}</ol></details></section>`
+ <details><summary>Ver níveis e pontuação</summary><p>Ganhe 30 XP por partida, mais 40 por vitória, 5 por gol, 10 por defesa e 150 por título. Desafios diários dão XP extra. O histórico salvo também conta.</p><ol>${ranges}</ol></details></section>`
 }
 let lastXP='';
 function matchXP(cup){

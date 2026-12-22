@@ -53,7 +53,7 @@ function movimentoGK(flight,ms,jogada){
  const s=leitura?.escolha;
  const inicio=C+G*(s?.ms?(.047*(s.x*2-1)*easeKeeper(s.ms/150)):desvio);
  if(!flight){
-  const q=gesturePose(),run=mode==='run'?clamp(elapsed/410):mode==='fly'?1:0;
+  const q=gesturePose(),run=mode==='run'?clamp(elapsed/duracaoCorrida):mode==='fly'?1:0;
   const passos=(1-easeKeeper(run/.72))*(reducedMotion?.24:1);
   const agitado=perfil==='Agitado';
   const amplitude={Agitado:.046,Frio:.010,Muralha:.017,Provocador:.024}[perfil];

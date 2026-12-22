@@ -1,6 +1,12 @@
-# Rei dos Pênaltis • Brasil 2027 • v9.0.1 revisada
+# Rei dos Pênaltis • Brasil 2027 • v9.1
 
 Jogo independente em pixel art para computador e celular. Entre no [jogo publicado](https://jardimbuzato-hub.github.io/rei-dos-penaltis/) ou extraia o ZIP completo e abra `index.html` no navegador. Mantenha todos os arquivos na mesma pasta. Os escudos são ilustrações próprias.
+
+## Desafios diários e movimentação do cobrador • 9.1
+
+Três desafios se renovam à meia-noite de Brasília. Jogue no Clássico ou no Invencível para ganhar XP automático na carreira. O progresso fica salvo no navegador.
+
+A corrida do cobrador ficou cerca de 10% mais lenta na aproximação. Os sete estilos têm gestos próprios de braços, tronco e pernas. A seta, a cavadinha de dois toques e o prazo para defender permanecem iguais.
 
 ## A Emoção da Decisão • 9.0.1 revisada
 

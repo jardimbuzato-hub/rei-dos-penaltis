@@ -42,9 +42,12 @@ function montarCorrida(xy,rand=Math.random,manualCava=false){
  const olhar=finta==='olhar'?(lado?-lado:1):pista(lado,.55);
  const corrida=pista(lado,.60),quadril=pista(lado,.75),apoio=pista(lado,.80);
  const altura=cava?1:pista(vertical,.7);
- const preparo=guiado?1450:1500+(decisive?240:0);
+ const espera=guiado?1450:1500+(decisive?240:0);
  const ritmo={Técnico:0,Potente:-115,Frio:40,Malandro:35,Nervoso:170,Ousado:55,Explosivo:-75};
- const percurso=guiado?1200:Math.round(1200+ritmo[estilo]+(finta==='freio'?245:0)+(rand()-.5)*100);
+ const trecho=guiado?1200:Math.round(1200+ritmo[estilo]+(finta==='freio'?245:0)+(rand()-.5)*100);
+ // Inicia a corrida um pouco antes para preservar o prazo de defesa e o último passo.
+ const percurso=Math.round(trecho/ritmoAproximacao);
+ const preparo=espera-(percurso-trecho);
  const final=350;
  const fraca=cava||estilo!=='Potente'&&estilo!=='Explosivo'&&rand()<(estilo==='Nervoso'?.31:.15);
  const voo=cava?500:fraca?480:estilo==='Potente'?315:estilo==='Explosivo'?335:estilo==='Técnico'?395:370;

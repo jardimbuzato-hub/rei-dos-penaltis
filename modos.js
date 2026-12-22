@@ -62,7 +62,7 @@ function menu(){
    <span class="modeCopy"><strong>${name}</strong><span>${sub}</span>
    <small class="${save?'resume':''}">${flag}</small></span></button>`
  }).join('');
- show('home',brand()+'<h1>Escolha o modo</h1><div class="playModes">'+cards+'</div>'+wheelButton());
+ show('home',brand()+'<h1>Escolha o modo</h1><div class="playModes">'+cards+'</div><div class="homeExtras">'+wheelButton()+dailyButton()+'</div>');
  for(const key of Object.keys(modes))modeArt(key)
 }
 function selectMode(key){
