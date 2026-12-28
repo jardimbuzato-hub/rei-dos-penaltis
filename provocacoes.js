@@ -138,26 +138,26 @@ function animateGesture(rig,q){
  })
 }
 function paintGlove(a){
- const x=a.wx,y=a.wy;
+ const x=a.wx,y=a.wy,bordaLuva=genteNova?bordaAtleta:ink;
  if(a.point){
   const s=a.point;
-  px(s>0?x:x-11,y-4,12,5,ink);px(s>0?x:x-10,y-3,11,3,'#fff');
-  px(x-3,y-6,5,4,ink);px(x-2,y-5,3,3,'#fff')
+  px(s>0?x:x-11,y-4,12,5,bordaLuva);px(s>0?x:x-10,y-3,11,3,'#fff');
+  px(x-3,y-6,5,4,bordaLuva);px(x-2,y-5,3,3,'#fff')
  }
  // Dedos acolchoados, polegar, palma e cinta. As luvas acompanham o antebraço.
  const lado=Math.sign(x)||1;
  p.save();p.translate(Math.round(x),Math.round(y));
  if(a.baixa)p.rotate(Math.PI);
  p.scale(lado,1);
- px(-5,-5,10,10,ink);px(-4,-6,8,3,ink);px(-3,-7,5,2,ink);
- px(-7,-1,4,5,ink);px(-6,0,3,3,'#a7d5ff');
+ px(-5,-5,10,10,bordaLuva);px(-4,-6,8,3,bordaLuva);px(-3,-7,5,2,bordaLuva);
+ px(-7,-1,4,5,bordaLuva);px(-6,0,3,3,'#a7d5ff');
  px(-4,-4,8,7,'#d6eeff');px(-3,-5,6,7,'#fff');px(-2,-6,4,2,'#fff');
  for(let j=-2;j<=2;j+=2)px(j,-4,1,3,'#92c1ed');
- px(-3,1,6,2,'#5493d2');px(-4,3,8,3,ink);px(-3,3,6,2,'#ffcb24');px(-3,3,3,1,'#fff');
+ px(-3,1,6,2,'#5493d2');px(-4,3,8,3,bordaLuva);px(-3,3,6,2,'#ffcb24');px(-3,3,3,1,'#fff');
  p.restore();
  if(a.curl!=null){
   const d=Math.round(5*(1-a.curl));
-  px(x-4,y-4-d,8,5+d,ink);px(x-3,y-3-d,6,4+d,'#fff');
+  px(x-4,y-4-d,8,5+d,bordaLuva);px(x-3,y-3-d,6,4+d,'#fff');
   px(x-2,y-2-d,1,2+d,'#86b8ed');px(x,y-2-d,1,2+d,'#86b8ed');
   if(a.curl>.6)px(x-3,y-1,6,2,'#6396cc')
  }

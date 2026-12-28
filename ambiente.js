@@ -48,6 +48,7 @@ function montarAtlas(){
  cacheTorcida={atlas,fans}
 }
 function torcidaViva(t){
+ if(genteNova)return torcidaNova(t);
  if(!cacheTorcida||cacheTorcida.fans!==fans)montarAtlas();
  const total=[17,28,40][qualidade],fileiras=qualidade===2?3:2;
  const passo=W/(2*total),h=Math.min(horizon*.075,passo*1.7);

@@ -369,6 +369,8 @@ function stadium(){
 const sprite=document.createElement('canvas');sprite.width=sprite.height=112;
 const p=sprite.getContext('2d');
 const ink='#0a1431';
+// A borda recebe transparência própria, sem desbotar as cores internas.
+const bordaAtleta='#0a1431ad';
 function px(x,y,w,h,c){p.fillStyle=c;p.fillRect(Math.round(x),Math.round(y),w,h)}
 // Emblema de 5 pixels no lado esquerdo de quem veste a camisa.
 // Usa a paleta do clube mesmo no uniforme alternativo do goleiro.
@@ -409,11 +411,11 @@ function kitNumber(n,bottom,id,gk=false){
 }
 function poly(coords,c,border=0){
  p.beginPath();for(let i=0;i<coords.length;i+=2)p.lineTo(Math.round(coords[i]),Math.round(coords[i+1]));
- p.closePath();if(border){p.lineJoin='round';p.lineWidth=border;p.strokeStyle=ink;p.stroke()}p.fillStyle=c;p.fill()
+ p.closePath();if(border){p.lineJoin='round';p.lineWidth=genteNova?border*.62:border;p.strokeStyle=genteNova?bordaAtleta:ink;p.stroke()}p.fillStyle=c;p.fill()
 }
 function limb(x,y,u,v,w,c){
  p.lineCap='round';
- for(let [color,d,ax] of [[ink,w+2.6,0],[c,w,0],['#030a373d',w*.34,w*.24]]){
+ for(let [color,d,ax] of [[genteNova?bordaAtleta:ink,w+(genteNova?1.55:2.6),0],[c,w,0],['#030a373d',w*.34,w*.24]]){
  p.beginPath();p.moveTo(x+ax,y);p.lineTo(u+ax,v);p.lineWidth=d;p.strokeStyle=color;p.stroke()
  }
 }
@@ -470,6 +472,8 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
  if(kit){
   ({a,b,skin,hair}=kit);style='g';socks=a;shorts=ink
  }
+ const identidade=genteNova?perfilAtleta(id,act?.slot??jersey??0,kit):null;
+ if(identidade)({skin,hair}=identidade);
  const idle=rig?rig.gesture?.bob||0:act?0:Math.sin(clock*.005)*1.15*(1-move);
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  const crouch=placing?.crouch||0;
@@ -484,10 +488,10 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
   const footY=leg?leg.fy:29-Math.max(0,stride*s)*12-(s===1?follow*19:0);
   limb(s*4,hy,kneeX,kneeY,6,skin);limb(kneeX,kneeY,footX,footY,5,socks);
   px(kneeX-3,kneeY,6,2,isGK?ink:b);if(special)px(kneeX-3,kneeY+4,6,1,b);px(kneeX-2,kneeY+2,5,1,'#fff7');
-  if(leg?.plantado!=null)chuteiraCobrador(footX,footY,s,leg,special?'white':'#fc5731');
+  if(leg?.plantado!=null)chuteiraCobrador(footX,footY,s,leg,special?'white':(identidade?.calcado??'#fc5731'));
   else{
   poly([footX-3,footY-2,footX+3,footY-2,footX+3+s*3,footY+1,footX+3+s*3,footY+3,footX-3+s*2,footY+3,footX-3,footY+2],ink,2);
-  px(footX-2,footY,5,2,isGK?'#ffdf22':special?'white':'#fc5731');px(footX-3,footY+2,7,1,'#eeeefa');
+  px(footX-2,footY,5,2,isGK?'#ffdf22':special?'white':(identidade?.calcado??'#fc5731'));px(footX-3,footY+2,7,1,'#eeeefa');
   }
   limb(s*4,hy-1,mix(s*4,kneeX,.54),mix(hy,kneeY,.5),8,shorts)
  }
@@ -503,6 +507,10 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
   const wristX=arm?arm.wx:placing&&s===(placing.lado??1)?placing.x:s*(12+stride*s*2+follow*11);
   const wristY=arm?arm.wy:placing&&s===(placing.lado??1)?placing.y:elbowY+7-follow*6;
   limb(ax,ay,elbowX,elbowY,6,a);
+  if(identidade&&act?.captain&&s===-1){
+   p.save();p.translate(mix(ax,elbowX,.68),mix(ay,elbowY,.68));p.rotate(Math.atan2(ay-elbowY,ax-elbowX));
+   px(-1,-3,3,6,'#ffc124');px(-1,-2,3,1,'#fff593');p.restore()
+  }
   limb(elbowX,elbowY,wristX,wristY,4.5,isGK||act?.kitGloves?a:skin);
   if(isGK){
    if(!arm.front)paintGlove(arm)
@@ -515,7 +523,7 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
  }
  const ombroX=act?.ombroX||0;
  if(ombroX){p.save();const shear=ombroX/(sy-hy-1);p.transform(1,0,shear,1,-shear*(hy+1),0)}
- poly([-10,sy,-5,sy-2,5,sy-2,10,sy,8,hy+1,-8,hy+1],a,2.5);
+ const ombro=identidade?.ombro??10;poly([-ombro,sy,-5,sy-2,5,sy-2,ombro,sy,8,hy+1,-8,hy+1],a,2.5);
  if(style==='h'||style==='b'){px(-9,sy+3,18,4,b);px(-8,sy+(style==='h'?11:7),16,4,style==='b'?c:b)}
  if(style==='v'){for(let k=-1;k<=1;k++){px(k*7-2,sy,4,16,b);if(c==='#ffffff'&&!special)px(k*7+2,sy,1,15,c)}}
  if(style==='d')poly([-8,sy,-4,sy-1,9,hy-3,8,hy+1,5,hy+1,-9,sy+4],b);
@@ -541,8 +549,8 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
   limb(ombroX,sy-1,headX,neck,5.7,skin)
  }
  if(headX){p.save();p.translate(headX,0)}
- head(frente,neck,skin,hair,styleID,rig?.gesture??act?.look??rig?.expressao,kit);
- if(Math.abs(act?.olhar)>.45){
+ if(identidade)retrato(frente,neck,identidade,rig?.gesture??act?.look??rig?.expressao,act,isGK);else head(frente,neck,skin,hair,styleID,rig?.gesture??act?.look??rig?.expressao,kit);
+ if((!identidade||!frente)&&Math.abs(act?.olhar)>.45){
   const s=Math.sign(act.olhar);
   px(s*8-1,neck-8,3,5,skin);px(s*8-1,neck-8,3,2,'#fff');px(s*9-1,neck-8,2,2,ink)
  }
@@ -586,6 +594,7 @@ function goalie(flight){
 function pintarGoleiro(pose){
  const {x,y,size,rig,stretch,clearance}=pose;
  const spread=Math.abs(Math.sin(rig.angle)),lift=clamp(clearance/45);
+ sombraDoAtleta(x,B+2,size,lift,ctx);
  oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
  athlete(true,x,y,size,rig.angle,stretch,0,rig,null,rig.reacao);
  return pose
@@ -680,7 +689,10 @@ function desenharSeta(ctx,C,spot,R,x,y,r,color,clock){
  }
  ctx.beginPath();ctx.moveTo(0,.55*r);ctx.lineTo(1.24*r,2.5*r);ctx.lineTo(.54*r,2.26*r);ctx.lineTo(.54*r,3.98*r);ctx.lineTo(-.54*r,3.98*r);ctx.lineTo(-.54*r,2.26*r);ctx.lineTo(-1.24*r,2.5*r);ctx.closePath();
  ctx.lineJoin='round';ctx.strokeStyle='#07132a';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff8ad';ctx.lineWidth=1.7;ctx.stroke();ctx.restore();
- target(x,y,color,r*.72,ctx)
+ target(x,y,color,r*.72,ctx);
+ if(arteNova&&mode==='locked'&&ctx===field.getContext('2d'))for(const lado of [-1,1]){
+   line(x+lado*1.2*r,y,x+lado*2*r,y,'#091530',5,ctx);line(x+lado*1.2*r,y,x+lado*2*r,y,color,2,ctx)
+ }
 }
 function placeBall(){
  const t=elapsed/placeTime;
@@ -760,7 +772,10 @@ function drawField(){
  const alpha=livre?.opacidade??1;
  if(alpha>0){
   const sombra=livre?.sombra??1;
-  if(sombra>0)oval(x,ground,r*.93*sombra,r*.21*sombra,'#031e3659');
+  if(sombra>0){
+   const z=arteNova?clamp((ground-y-r)/GH):0;
+   oval(x,ground,r*.93*sombra*(1-.24*z),r*.21*sombra,arteNova?'rgba(1,18,32,'+(.58-.43*z)+')':'#031e3659')
+  }
   const spin=giro+(livre?.giro??(impactoRede||lance?.tipo==='encaixe'?0:after*4))+.23;
   if(alpha<1){ctx.save();ctx.globalAlpha*=alpha}
   if(livre?.escala!=null&&livre.escala<1){
@@ -779,6 +794,7 @@ function drawField(){
   }else if(moving){
    batidaManual(approach,flight,C,spot,h*.95,time,raioMarca,distancia,raioMarca*.75,ctx,b,[shotX,shotY])
   }else{
+   sombraDoAtleta(sX,sY,h,0,ctx);
    oval(sX,sY,h*.285,h*.042,'#06222b6b');
    athlete(false,sX,sY-h*.47,h*.95,-.075*lado,0,0,null,null,deepBreath())
   }

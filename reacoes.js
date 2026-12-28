@@ -8,8 +8,8 @@ function deepBreath(){
  return {chest:h,nod:-h*.47,arms:bothSides(s=>armPose(s,13+h,-1-h,12+h*.7,6-h))}
 }
 function detailsPlayer(act,skin,y,sy){
- const {face}=act;
- if(act.captain){px(-15,sy+4,7,3,'#ffcf27');px(-15,sy+4,7,1,'#ffffb2')}
+ const face=genteNova?null:act.face;
+ if(act.captain&&!genteNova){px(-15,sy+4,7,3,'#ffcf27');px(-15,sy+4,7,1,'#ffffb2')}
  if(face==='joy'){
   p.save();p.translate(Math.round(act.cabeca||0),0);
   for(let s of [-1,1]){

@@ -123,14 +123,16 @@ function stand(g,width){
 // Em telas verticais isso evita redesenhar as laterais fora do enquadramento.
 let painelArena=null;
 function estadioVisivel(){
- if(painelArena?.original===panorama&&painelArena.w===field.width&&painelArena.h===field.height&&painelArena.linha===horizon)return painelArena.canvas;
+ if(painelArena?.original===panorama&&painelArena.teto===T&&painelArena.arte===arteNova&&painelArena.clima===climate&&painelArena.nivel===qualidade&&painelArena.w===field.width&&painelArena.h===field.height&&painelArena.linha===horizon)return painelArena.canvas;
  const canvas=document.createElement('canvas');
  const w=canvas.width=field.width,h=canvas.height=field.height;
  const g=canvas.getContext('2d',{alpha:false});g.setTransform(w/W,0,0,h/H,0,0);
  g.imageSmoothingEnabled=false;
+ if(arteNova)pintarPanorama(g,w,h);else{
  g.drawImage(panorama,0,0,1672,672,C-arenaWidth/2,0,arenaWidth,horizon+1);
  g.drawImage(panorama,0,672,1672,269,C-arenaWidth/2,horizon,arenaWidth,H-horizon);
- painelArena={original:panorama,w,h,linha:horizon,canvas};return canvas
+ }
+ painelArena={arte:arteNova,teto:T,nivel:qualidade,clima:climate,original:panorama,w,h,linha:horizon,canvas};return canvas
 }
 function paintArena(){
  const t=reducedMotion?0:tempoAmbiente;
@@ -146,7 +148,7 @@ function paintArena(){
   const y=horizon*(.86-.26*edge**3.25+.08*((i*13)%31)/31);
   ctx.fillStyle='#e9faffb0';ctx.fillRect(x-1,y-3,2,6);ctx.fillRect(x-3,y-1,6,2)
  }
- if(level>=2)spotlights(t);
+ if(arteNova)reflexoTorres(t);else if(level>=2)spotlights(t);
  const count=Math.max(2,quantidade(2+level));
  for(const s of [-1,1])for(let j=0;j<count;j++){
   const u=.94-.85*j/count;

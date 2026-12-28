@@ -233,6 +233,10 @@ function poseCobrador(gesto,t){
  pos.front=pos.frente&&t>=.125;
  if(pos.frente)pos.turn=1-.58*arco(.015,.235);
  if(!pos.front)pos.face=null;
+ if(genteNova&&pos.front&&!reducedMotion){
+  if(pos.face==='joy'){pos.nod-=1.8*arco(.2,.48);pos.chest+=.78*arco(.22,.61)}
+  if(pos.face==='frustrado'){if(t<.53)pos.face='susto';pos.nod+=1.55*ease(.36,.95);pos.chest-=.78*ease(.45,1)}
+ }
  const juntar=ease(.025,pos.frente ? .31 : .26);
  pos.angulo=mix(-.086,pos.angulo,ease(0,.19));
  for(const [i,m] of pos.arms.entries()){

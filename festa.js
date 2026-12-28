@@ -64,10 +64,12 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK,oponente){
  let [,,a,b,c,style]=teams[id];a='#'+a;b='#'+b;c='#'+c;
  let special=id===SPECIAL,shorts=id===BRAZIL?c:special?'#091f51':id===15?'#fff':a==='#ffffff'||b==='#ffffff'?b:ink;
  const keeper=index===-2,kit=keeper?kitGoleiro(id,oponente):null;
+ const pessoa=genteNova?perfilAtleta(id,[4,10,5,0,1,2,3][index+3],kit):null;
  if(keeper){
   special=false;({a,b,skin,hair}=kit);
   style='g';shorts=ink
  }
+ if(pessoa)({skin,hair}=pessoa);
  p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
  for(let s of [-1,1]){
   let foot=s*(8+Math.round(jump*.6)),fy=29-Math.round((s===Math.sign(index)?jump*.7:0));
@@ -100,6 +102,7 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK,oponente){
  px(-4,-13,8,3,special?'#fff':b);
  if(keeper){desenhoCamisa(kit,-12);sujarKit(id,-12,4,null,null)}
  escudoNoPeito(id,-9);
+ if(pessoa)retrato(true,-16,pessoa,null,{face:'joy'},keeper);else{
  head(true,-16,skin,hair,which%4,null,kit);
  // Olhos sorrindo, bochechas e boca aberta.
  for(let s of [-1,1]){
@@ -111,6 +114,7 @@ function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK,oponente){
  px(-2,-18,4,1,'white');if(open)px(-2,-16,4,2,'#fc5475');
  if(which===1||which===5){px(-7,-29,14,2,b);px(-6,-31,12,2,a)}
  if(cap&&special){px(-6,-33,12,1,'#4e3b40');px(-3,-37,6,3,hair)}
+ }
  g.drawImage(sprite,x-Math.round(56*z),y-Math.round(56*z),Math.round(112*z),Math.round(112*z));
  if(cap)goldCup(g,x,y+trophyBottom,skin,phase)
 }
