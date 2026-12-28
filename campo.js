@@ -54,7 +54,7 @@ function startMatch(){
  if(screen==='match'){last=performance.now();loopId=requestAnimationFrame(frame)}
 }
 function board(){
- if(aula){$('board').hidden=true;return}
+ if(aula||foiPraLua()){$('board').hidden=true;return}
  if(replaying){
   $('board').innerHTML='<span role="status" style="position:absolute;clip-path:inset(50%)">REPLAY • 0,4×</span>';
   return
@@ -649,6 +649,7 @@ function drawReplayMark(t){
  ctx.globalAlpha=1;oval(0,0,58,58,'#fff89a');football(0,0,53,t*1.7+.28);ctx.restore()
 }
 function replayOverlay(){
+ if(mode==='result'&&foiPraLua())return;
  // O relógio do lance pausa junto com o jogo. A faixa sai do centro antes do contato.
  const ms=clock-strikeClock;
  const up=reducedMotion?Number(ms>=350):easeKeeper((ms-280)/118);
@@ -718,7 +719,7 @@ function drawField(){
 
  let moving=mode==='run'||mode==='fly'||mode==='result',flight=mode==='result'?1:mode==='fly'?clamp(elapsed/(lance?.duracao||435)):0;
  let approach=mode==='run'?clamp(elapsed/duracaoCorrida):moving?1:0;
- let after=mode==='result'?clamp(elapsed/650):0;
+ let after=mode==='result'?clamp(elapsed/650):0,livre=null;
  const pose=goalie(flight);
  const h=Math.min(H*.272,G*.408),un=h*.95/67;
  const b=dadosNaMarca(),lado=b.pe;
@@ -746,18 +747,28 @@ function drawField(){
    if(impactoRede){
     const presa=bolaNaRede(impactoRede);
     ({x,y,ground}=presa);giro+=presa.giro
-   }else if(!lance?.contato&&(result==='save'||result==='post')){
-    x+=after*G*(shotX>.5?-.22:.22);ground+=after*H*.14;
-    y=mix(y,ground-r,after)-Math.sin(after*Math.PI)*GH*.27
-   }else if(result==='out'){y-=after*GH*.43;x+=after*G*(shotX-.5)*.55}
+   }else if(!lance?.contato){
+    livre=depoisDaLinha(elapsed,x,y,b)
+   }
   }
  }
  if(flight>0&&lance?.contato&&!impactoRede){
-  ({x,y,ground}=bolaNaDefesa(pose,flight,{x,y,r,ground}))
+  livre=bolaNaDefesa(pose,flight,{x,y,r,ground})
  }
+ if(livre)({x,y,ground}=livre);
  y=Math.min(y,ground-r);
- oval(x,ground,r*.93,r*.21,'#031e3659');
- football(x,y,r,giro+(impactoRede||lance?.tipo==='encaixe'?0:after*4)+.23,ctx,lado,emJogo?diametroVoo:diametroMarca);
+ const alpha=livre?.opacidade??1;
+ if(alpha>0){
+  const sombra=livre?.sombra??1;
+  if(sombra>0)oval(x,ground,r*.93*sombra,r*.21*sombra,'#031e3659');
+  const spin=giro+(livre?.giro??(impactoRede||lance?.tipo==='encaixe'?0:after*4))+.23;
+  if(alpha<1){ctx.save();ctx.globalAlpha*=alpha}
+  if(livre?.escala!=null&&livre.escala<1){
+   football(x,y,r*livre.escala,spin,ctx,lado)
+  }else football(x,y,r,spin,ctx,lado,emJogo?diametroVoo:diametroMarca);
+  if(alpha<1)ctx.restore()
+ }
+ if(livre?.estrela>=0)estrelaDaLua(x,y,livre.estrela);
  if(atras)pintarGoleiro(pose);
  // A câmera está atrás do cobrador. Bola e sombra passam
  // sempre ao fundo, inclusive quando o chute cruza a silhueta.

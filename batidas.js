@@ -32,9 +32,9 @@ function tipoDeBatida(p,x,y,cava){
 // o ponto final. As duas amplitudes são frações da altura e largura da meta.
 const voosArcade={
  // ms, elevação, efeito lateral máximo, giro (rad), desaceleração
- rasteira:  [407,.015,.003, 8.6,.105],
- meia:      [403,.060,.006, 6.3,.078],
- colocada:  [447,.102,.031, 7.4,.108],
+ rasteira:  [407,.015,.001, 8.6,.105],
+ meia:      [403,.060,.003, 6.3,.078],
+ colocada:  [447,.102,.020, 7.4,.108],
  cavadinha: [615,.502,   0,-2.2,.144]
 };
 function vooDaBatida(p,x,y,cava){
@@ -44,7 +44,7 @@ function vooDaBatida(p,x,y,cava){
  const ajuste=p.estilo82===1?-23:p.estilo82===3?12:0;
  const duracao=cava?base:base+ajuste-(desliza?24:0);
  // Evita o gancho no meio do gol e reduz o efeito na pancada.
- const curva=Math.min(limite*(ajuste<0?.88:1),Math.abs(x-.5)*.18);
+ const curva=Math.min(limite*(ajuste<0?.88:1),Math.abs(x-.5)*.115);
  return {...p,tipo,arco,curva:curva*p.pe,giro:giro*(desliza?.8:1),
   freio:desliza?.052:freio,duracao,cava,fraca:cava||duracao>=447,chuva:molhado}
 }

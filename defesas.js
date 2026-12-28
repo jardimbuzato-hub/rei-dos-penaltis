@@ -72,7 +72,7 @@ function movimentoGK(flight,ms,jogada){
  if(jogada?.emX)return guardaX(flight,ms,mx,my,inicio,perfil,tempo);
  const maos=jogada?.contato&&!jogada.impacto;
  return mergulho(flight,ms,maos?shotX:mx,maos?shotY:my,C,B,G,GH,inicio,mode==='result'&&career.decisao?.tipo==='sofrido',
-  {tipo:maos?jogada.tipo:'livre',tempo,perfil,molhado:climate==='rain',duracao:jogada?.duracao})
+  {posturaInicial:s&&flight<1?posicaoAntecipada().rig:null,tipo:maos?jogada.tipo:'livre',tempo,perfil,molhado:climate==='rain',duracao:jogada?.duracao})
 }
 // Um ponto do esqueleto, em coordenadas de tela, serve tanto ao atleta
 // quanto à bola nas defesas com as mãos.
@@ -101,7 +101,7 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
  const baixo=easeKeeper((ty-.5)/.38),alto=easeKeeper((.56-ty)/.29);
  const alcance=mix(easeKeeper((.46-ty)/.24),1,lado);
  const ang=dir*lado*(.83+.86*ty);
- const impulso=prepararPostura(0,info.perfil,0,.89);
+ const impulso=info.posturaInicial||prepararPostura(0,info.perfil,0,.89);
  const alvo=keeperRig(ang,alcance,0,baixo*(1-lado)*1.45,0,0);
  const guarda=prepararPostura(0,info.perfil,0,.32);
  const abaixa=baixo*(1-lado);
@@ -144,11 +144,13 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
  const alvoH=Math.max(alvo.support,(1-ty)*GH/unit+my);
  const t=clamp((flight-.084-(info.tempo||0))/(.916-(info.tempo||0)));
  const arranque=easeKeeper(t/.28);
- const estica=easeKeeper((t-.08)/.92);
+ const estica=easeKeeper((t-.05+.05*baixo)/(.95+.05*baixo));
+ // A inclinação começa pelo tronco. As luvas ganham altura depois da saída lateral.
+ const maos=easeKeeper((t-.24)/.76);
  // Trajetória balística em unidades do sprite, com tempo de voo em segundos.
  const segundos=(info.duracao||435)*.001*(.916-(info.tempo||0));
  const gravidade=500;
- const salto=.5*gravidade*segundos**2*t*(1-t)*baseGK(info.perfil).forca*(lado*(1.04-.82*ty)+alto*.27);
+ const salto=.5*gravidade*segundos**2*t*(1-t)*baseGK(info.perfil).forca*(lado*(1.04-.82*ty)+alto*.27)*(1-.84*baixo+.14*alto);
  const chao=150+lado*72+Math.max(0,alvoH-alvo.support)*2.3;
  const queda=clamp(ms/chao);
  const rola=lado*(ficaCaido||reducedMotion?0:1);
@@ -163,6 +165,13 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
   // A perna de impulso se estende antes dos braços alcançarem a bola.
   for(const [i,a] of saltoRig.parts.entries()){
    const f=arranque*(1-estica);
+   const inicio=impulso.parts[i],destino=alvo.parts[i];
+   a.ey=mix(inicio.ey,destino.ey,mix(estica,maos,.55*lado));
+   a.wy=mix(inicio.wy,destino.wy,mix(estica,maos,.88*lado));
+   // Em bola baixa a luva desce para a grama no referencial da tela.
+   const baixa=lado*baixo*8*Math.sin(Math.PI*t);
+   const vx=baixa*Math.sin(saltoRig.angle),vy=baixa*Math.cos(saltoRig.angle);
+   a.wx+=vx;a.wy+=vy;a.ex+=vx*.47;a.ey+=vy*.47;
    a.fy=mix(a.fy,31,f);a.ky=mix(a.ky,16,f);a.kx=mix(a.kx,i?7:-7,f)
   }
   rig=apoioDaPose(saltoRig)
@@ -192,7 +201,7 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
   rig.largura=1-.25*giro
  }
  pernasSalto(rig,t,ms,chao,dir,lado,info.perfil,levanta);
- const progresso=t*(1.46-.46*t);
+ const progresso=t*(1+(.39+.34*baixo)*(1-t));
  // Atrito menor no gramado molhado. O deslizamento começa no pouso.
  const deslize=clamp((ms-chao)/(info.molhado?400:280));
  const distancia=(info.molhado?14:8)*deslize*(2-deslize);
@@ -229,23 +238,6 @@ function bolaNaDefesa(pose,flight,inicial){
   const f=clamp(ms/680);
   x=mix(x0,clamp(x0+dir*G*.065,L+raio,L+G-raio),1-(1-f)**2);
   y=mix(y0,B-r,f**1.6)-Math.abs(Math.sin(f*Math.PI*2))*GH*.062
- }else if(tipo==='trave'){
-  const posteX=traves?L+shotX*G:L+(dir>0?G-raio:raio);
-  const posteY=traves?T+raio:clamp(y0-GH*.09,T+raio,B-raio);
-  const f=clamp(ms/180),volta=clamp((ms-180)/575);
-  x=mix(x0,posteX,f)-dir*G*.27*volta;
-  ground+=H*.17*volta;
-  y=mix(y0,posteY,f)+volta**1.65*(ground-posteY-r)-Math.sin(volta*Math.PI)*GH*.16
- }else{
-  const f=clamp(ms/610);
-  const cima=tipo==='dedos'&&shotY<.54||tipo==='espalma'&&shotY<.37;
-  if(cima){
-   x+=dir*G*f*.23;y-=GH*(1.85*f-.65*f*f);
-  }else{
-   const saida=dir>0?W+G*.12:-G*.12;
-   x=mix(x0,saida,f*(1.42-.42*f));ground+=f*H*.105;
-   y=mix(y0,ground-r,f*f)-Math.sin(f*Math.PI)*GH*.39
-  }
- }
+ }else return aposLuva(ms,x0,y0,tipo,dir,traves)
  return {x,y,r,ground}
 }

@@ -132,12 +132,12 @@ const raiosChute=[[-.62,-1.14],[1.22,.42],[-.34,.99],[.67,-1.06],[-1.3,.06]];
 function faiscasChute(g,r,voo,meio,y,raio,un){
  const tipo=r.batida?.tipo??(r.cava?'cavadinha':'meia');
  const forte=tipo==='meia',leve=tipo==='cavadinha';
- const p=voo*(r.batida?.duracao??(leve?615:410))/(forte?158:leve?105:135);
+ const p=voo*(r.batida?.duracao??(leve?615:410))/(forte?90:leve?55:72);
  if(p>=1||p<0)return;
  const pe=r.pe??(r.corrida<0?-1:1);
  const dy=clamp(contatoChuteira(tipo,raio/un).toqueY*un/(raio+.92*un),-.95,.95);
  const px=Math.max(1,Math.round(raio/7));
- const alcance=raio/px*(forte?1:leve?.53:.8);
+ const alcance=raio/px*(forte?.89:leve?.48:.69);
  const n=Math.min(3+qualidade,forte?5:leve?2:tipo==='rasteira'?3:4);
  g.save();
  g.translate(Math.round(meio-pe*raio*Math.sqrt(1-dy*dy)),Math.round(y+raio*dy));

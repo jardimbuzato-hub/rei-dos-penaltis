@@ -37,13 +37,14 @@ function passoGK(m,s,t,p,carga,passos){
 function pernasSalto(rig,t,ms,chao,dir,lado,perfil,levanta){
  const b=baseGK(perfil),impulso=Math.sin(Math.PI*clamp(t/.55));
  const atraso=Math.sin(Math.PI*t)*lado;
+ const recolhe=Math.sin(Math.PI*clamp((t-.1)/.55));
  const carga=Math.sin(Math.PI*clamp((ms-chao+45)/207));
  const livre=1-levanta;
  for(let i=0;i<2;i++){
   const m=rig.parts[i],s=i?1:-1;
   const apoio=s===-dir;
-  m.fy+=impulso*(apoio?2.4:-3.7)*b.forca;
-  m.fx+=dir*atraso*(apoio?-4:6);
+  m.fy+=(apoio?impulso*2.7:-4.3*mix(impulso,recolhe,lado))*b.forca;
+  m.fx+=dir*atraso*(apoio?-5:5);
   m.fy-=atraso*(apoio?1:6);
   m.fy-=carga*livre*(apoio?3:5);
   m.fx+=s*livre*carga*2;
@@ -163,11 +164,9 @@ function desvioDaPerna(ms,inicial){
  const {potencia,prof,horizontal,gol}=lance.impacto;
  const x0=L+shotX*G,y0=T+shotY*GH,raio=R;
  const velocidade=.33+.67*potencia;
- const t=clamp(ms/(gol?570:720)),f=t*(1.6-.6*t);
  const lateral=lance.dir*G*velocidade*(.10+.19*Math.abs(horizontal)+.12*prof);
- const ground=B+(gol?0:H*.145*f*velocidade);
- const x=gol?clamp(x0+lateral*f*.42,L+raio,L+G-raio):x0+lateral*f;
- const arco=GH*(gol?.035:.075+.21*prof)*velocidade;
- const y=mix(y0,ground-raio,t*t)-4*t*(1-t)*arco;
- return {x,y,r:raio,ground}
+ if(!gol)return bolaSolta(ms,x0,y0,lateral*1.77,GH*(.53+1.28*prof)*velocidade,GH*1.22*velocidade);
+ const t=clamp(ms/570),f=t*(1.6-.6*t);
+ const x=clamp(x0+lateral*f*.42,L+raio,L+G-raio);
+ return {x,y:mix(y0,B-raio,t*t)-4*t*(1-t)*GH*.035*velocidade,r:raio,ground:B}
 }
