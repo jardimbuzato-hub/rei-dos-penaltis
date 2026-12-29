@@ -69,7 +69,20 @@ function surface(coords,fill){
  for(let i=0;i<coords.length;i+=2)ctx.lineTo(Math.round(coords[i]),Math.round(coords[i+1]));
  ctx.closePath();ctx.fill()
 }
+// A fumaça, a neblina e os sinalizadores reutilizam a mesma luz por cor.
+const luzesSuaves=new Map();
 function glow(x,y,r,color){
+ if(automatico&&r>0){
+  let spriteLuz=luzesSuaves.get(color);
+  if(!spriteLuz){
+   if(luzesSuaves.size>=20)luzesSuaves.delete(luzesSuaves.keys().next().value);
+   spriteLuz=document.createElement('canvas');spriteLuz.width=spriteLuz.height=96;
+   const alvo=spriteLuz.getContext('2d'),l=alvo.createRadialGradient(48,48,0,48,48,48);
+   l.addColorStop(0,color);l.addColorStop(1,color.slice(0,7)+'00');
+   alvo.fillStyle=l;alvo.fillRect(0,0,96,96);luzesSuaves.set(color,spriteLuz)
+  }
+  ctx.drawImage(spriteLuz,x-r,y-r,r*2,r*2);return
+ }
  const g=ctx.createRadialGradient(x,y,0,x,y,r);
  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
  box(x-r,y-r,r*2,r*2,g)

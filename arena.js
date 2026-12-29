@@ -15,7 +15,9 @@ function prepareArena(){
  if(gameType==='copa'&&level===1&&career.bye?.includes(career.player))climate='day';
  projectStadium();
  fans=[sectorColor(career.player),sectorColor(foe)];
- panorama=null;
+ panorama=null;fundoMovel=null;painelArena=null;
+ // Na arte nova, a imagem grande com tratamento de luz só aparece no túnel.
+ if(arteNova&&(aula||reducedMotion||!needsEntrance())){panorama=bg;return}
  if(!bg.naturalWidth){bg.onload=()=>{if(screen==='match')prepareArena()};return}
  const pic=document.createElement('canvas');pic.width=bg.width;pic.height=bg.height;
  const g=pic.getContext('2d');
@@ -123,7 +125,7 @@ function stand(g,width){
 // Em telas verticais isso evita redesenhar as laterais fora do enquadramento.
 let painelArena=null;
 function estadioVisivel(){
- if(painelArena?.original===panorama&&painelArena.teto===T&&painelArena.arte===arteNova&&painelArena.clima===climate&&painelArena.nivel===qualidade&&painelArena.w===field.width&&painelArena.h===field.height&&painelArena.linha===horizon)return painelArena.canvas;
+ if(painelArena?.original===panorama&&painelArena.teto===T&&painelArena.arte===arteNova&&painelArena.clima===climate&&painelArena.w===field.width&&painelArena.h===field.height&&painelArena.linha===horizon)return painelArena.canvas;
  const canvas=document.createElement('canvas');
  const w=canvas.width=field.width,h=canvas.height=field.height;
  const g=canvas.getContext('2d',{alpha:false});g.setTransform(w/W,0,0,h/H,0,0);
@@ -134,7 +136,35 @@ function estadioVisivel(){
  }
  painelArena={arte:arteNova,teto:T,nivel:qualidade,clima:climate,original:panorama,w,h,linha:horizon,canvas};return canvas
 }
+// Um único quadro de fundo reutilizável. Os atores, a bola, a mira, as marcas,
+// a chuva próxima e a rede continuam sendo desenhados em todo quadro.
+let fundoMovel=null;
 function paintArena(){
+ if(!automatico||aula||mode==='entry'||mode==='scene'||!panorama)return pintarEstadio();
+ const w=field.width,h=field.height;
+ if(!fundoMovel||fundoMovel.w!==w||fundoMovel.h!==h){
+  const tela=document.createElement('canvas');tela.width=w;tela.height=h;
+  const g=tela.getContext('2d',{alpha:false});
+  if(!g)return pintarEstadio();
+  g.imageSmoothingEnabled=false;
+  fundoMovel={tela,g,w,h,tempo:-Infinity}
+ }
+ const f=fundoMovel;
+ const t=mode==='result'?elapsed:tempoAmbiente*1000;
+ const intervalo=1000/[15,20,30][qualidade];
+ if(f.modo!==mode||f.nivel!==qualidade||f.flashes!==menosFlashes||f.topo!==T||
+    f.vez!==attacking||f.tempo>t||t-f.tempo>=intervalo-.6){
+  const principal=ctx;
+  try{
+   ctx=f.g;
+   ctx.setTransform(w/W,0,0,h/H,0,0);
+   pintarEstadio()
+  }finally{ctx=principal}
+  f.tempo=t;f.nivel=qualidade;f.modo=mode;f.flashes=menosFlashes;f.topo=T;f.vez=attacking
+ }
+ ctx.drawImage(f.tela,0,0,W,H)
+}
+function pintarEstadio(){
  const t=reducedMotion?0:tempoAmbiente;
  if(panorama){
   ctx.drawImage(estadioVisivel(),0,0,W,H)

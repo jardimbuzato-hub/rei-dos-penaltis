@@ -219,12 +219,18 @@ function retrato(front,y,m,q,act,isGK){
 let bancada;
 function atlasSetores(){
  if(bancada?.cores===fans)return bancada.img;
- const img=document.createElement('canvas');img.width=9*20;img.height=48*24;
- const g=img.getContext('2d'),box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ // Oito blocos pequenos mantêm as 432 combinações no mesmo total de pixels.
+ const img=Array.from({length:8},()=>{
+  const tela=document.createElement('canvas');tela.width=9*20;tela.height=6*24;
+  return tela
+ });
+ let g;
+ const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  for(let r=0;r<48;r++)for(let pose=0;pose<9;pose++){
   const k=r>=24?1:0,n=r%24,pele=tonsElenco[(n*3+k*5)%8],cabelo=n%11===1?'#c7b9aa':n%7===0?'#ea984c':coresCabelo[(n+k)%8];
   const [a,b]=fans[k],camisa=n%3===0?b:a,faixa=n%3===0?a:b;
-  g.save();g.translate(pose*20+10,24*(r+1));
+  if(!pose)g=img[Math.floor(r/6)].getContext('2d');
+  g.save();g.translate(pose*20+10,24*(r%6+1));
   const h=pose===7?2:n%7===2?1:0;
   box(-5,-9,10,9,ink);box(-4,-8,8,8,camisa);
   if(n%4===0)box(-2,-8,3,8,faixa);
@@ -291,7 +297,7 @@ function fileiraElenco(k,t,x0,base,largura,total,filas,h,vitrine=false){
   const jump=reducedMotion?0:Math.max(0,Math.sin(batida)*.77+onda*.23)*(ms>=0?(venceu?.15:0):vibra*.07);
   const x=x0+passo*(i+.5),y=base-(filas-row-1)*h*(vitrine?.92:.54)-jump*h;
   const hh=Math.floor(h*(.95+.08*seed)),ww=Math.min(Math.round(hh*20/24),Math.ceil(passo*1.04));
-  ctx.drawImage(img,pose*20,(k*24+r)*24,20,24,Math.round(x-ww/2),Math.round(y)-hh,ww,hh)
+  ctx.drawImage(img[4*k+Math.floor(r/6)],pose*20,(r%6)*24,20,24,Math.round(x-ww/2),Math.round(y)-hh,ww,hh)
  }
 }
 function torcidaNova(t){

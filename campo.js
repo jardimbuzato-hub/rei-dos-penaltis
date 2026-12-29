@@ -1,5 +1,6 @@
 // As coordenadas dos chutes são proporcionais à largura e à altura da meta.
-const ctx=field.getContext('2d'), bg=new Image();
+let ctx=field.getContext('2d');
+const bg=new Image();
 bg.src='estadio.png';
 const clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),mix=(a,b,t)=>a+(b-a)*t;
 let jersey,W,H,G,L,T,B,GH,C,spot,R,pixel,raioMarca,diametroMarca,diametroVoo;
@@ -15,7 +16,10 @@ function raioDaBola(larguraGol,alturaTela){
 function layout(){
  W=innerWidth;H=innerHeight;C=W/2;// Uma grade para a bola, a trave, a mira e os personagens. O toque continua em pixels CSS.
  pixel=clamp((aula?815:[400,540,775][qualidade])/Math.min(W,H*1.35),[.32,.43,.52][qualidade],1);
- field.width=Math.round(W*pixel);field.height=Math.round(H*pixel);ctx.setTransform(field.width/W,0,0,field.height/H,0,0);ctx.imageSmoothingEnabled=false;
+ const largura=Math.round(W*pixel),altura=Math.round(H*pixel);
+ if(field.width!==largura)field.width=largura;
+ if(field.height!==altura)field.height=altura;
+ ctx.setTransform(field.width/W,0,0,field.height/H,0,0);ctx.imageSmoothingEnabled=false;
  G=Math.min(W*(W<H?.9:.77),H*1.065)*(aula?1:.91);GH=G*.345;L=C-G/2;B=Math.max(.49*H,.572*H-(H-G)*.16);T=B-GH;
  if(T<Math.min(150,H*.223)){T=Math.min(150,H*.223);B=T+GH}
  // Preserve o espaço de leitura acima da trave em tablets e janelas quase quadradas.
@@ -40,14 +44,15 @@ function startMatch(){
  derby=rivalry(career.player,foe);tension=false;replaying=false;press=null;gesture=null;
  result=lance=leitura=batidaManualAtual=parDeToques=null;plano={tipo:'normal'};
  clock=elapsed=0;decisive=false;attacking=true;jersey=0;
- show('match',`<header class="scoreboard" id="board"></header>
+ desempenho.interromper();desempenho.fps=null;
+ show('match',`<div id="contadorFPS" aria-hidden="true" hidden></div><header class="scoreboard" id="board"></header>
  <div class="instructions box" role="status" id="hint"></div>
  <div id="cartazClassico" hidden></div>
  <div id="handoff" hidden></div>
  <button id="sceneSkip" class="alt" onclick="skipScene()" hidden>PULAR</button>
  <button id="skip" class="alt" onclick="skipReplay()" hidden>PULAR REPLAY</button>${aula?controlesAula():''}`);
  clearMatchSelection();
- layout();prepareArena();cancelAnimationFrame(loopId);
+ atualizarContador();layout();prepareArena();cancelAnimationFrame(loopId);
  if(won(career.kicks)!==-1)endKick();
  else if(!aula&&needsEntrance())openScene('entry');
  else turn();
@@ -81,6 +86,7 @@ function hint(label,ico='mouse'){
  h.innerHTML=(ico?icon(ico):'')+'<span>'+label+'</span>';h.style.visibility='';h.style.color='';h.hidden=false
 }
 function turn(){
+ if(automatico&&!aula){layout();projectStadium()}
  marcaAtual=null;
  plano={tipo:'normal'};lance=null;parDeToques=null;batidaManualAtual=null;
  gesture=null;reacao=null;reacaoGoleiro=null;
@@ -349,10 +355,17 @@ function advance(dt){
 function frame(now){
  if(screen!=='match')return;
  const dt=clamp(now-last,0,60);last=now;
- if(modal.open||document.hidden||mode==='handoff'){loopId=requestAnimationFrame(frame);return}
+ if(modal.open||document.hidden||mode==='handoff'){
+  desempenho.interromper();loopId=requestAnimationFrame(frame);return
+ }
+ const medir=!aula&&(automatico||mostrarFPS);
+ const inicio=medir?performance.now():0;
  advance(dt*(replaying?.4:1));
  if(screen!=='match')return;
- if(mode!=='handoff')draw();
+ if(mode!=='handoff'){
+  adaptarImagem();draw();
+  if(medir&&desempenho.amostrar(now,performance.now()-inicio,qualidade,automatico))atualizarContador()
+ }
  loopId=requestAnimationFrame(frame)
 }
 function line(x,y,u,v,color,width,g=ctx){

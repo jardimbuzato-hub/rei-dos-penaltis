@@ -120,3 +120,7 @@
  .tournament .picks button{min-width:0;width:49%;font-size:14px;gap:4px;overflow-wrap:anywhere}
  .tournament .picks .badge{width:23px;flex:none}
 }
+#qualidade .weatherOptions button{min-width:0;padding-inline:2px;font-size:clamp(13px,3.7vw,17px)}
+#contadorFPS{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:3;pointer-events:none;color:#abffe1;background:#031329df;font:13px Arquibancada,monospace;padding:3px 6px;line-height:1.1;text-transform:uppercase}
+#contadorFPS[hidden],body:has(#handoff:not([hidden])) #contadorFPS{display:none}
+@media(max-height:540px){#qualidade .flashes{display:inline-flex;width:49%;padding:3px 5px;font-size:13px;gap:4px}#qualidade small{margin:3px}#contadorFPS{bottom:18%;font-size:11px}}

@@ -107,7 +107,7 @@ function tecerRede(q,p){
 function net(p=null){
  if(p&&p.idade>=0&&p.idade<1380)return desenharRede(ctx,p);
  const f=field.width/W,d=field.height/H;
- const chave=[W,H,f,d,qualidade,arteNova,climate].join('/');
+ const chave=[W,H,G,T,B,f,d,qualidade,arteNova,climate].join('/');
  if(redeEmRepouso?.chave!==chave){
   const borda=Math.ceil(G*.018+5),canvas=document.createElement('canvas');
   const x=Math.floor((L-borda)*f)/f,y=Math.floor((T-borda)*d)/d;
