@@ -64,33 +64,51 @@ function passada(r,t,voo=0,raio=8){
  // Os ombros torcem em sentido contrário à bacia. A cabeça acompanha a
  // gola e compensa parte da inclinação, sem denunciar a direção da bola.
  const inclina=lado*(-.075*parado+.085*passo-.045*carrega-.175*peso*flexao-.066*peso*rotacao+.118*passa+.035*retorno)+.066*pista;
- const ombroX=lado*(.96*passo-2.25*flexao*torso-.83*carrega+3.15*peso*passa);
+ // O pé segue a curva original. O ombro oposto antecipa a passada,
+ // freia antes da batida e só então acompanha o giro do tronco.
+ const acento=reducedMotion?.36:1;
+ const pulsacao=smooth(0,.13,c)*(1-ultimo);
+ const avanco=Math.sin(rit+.29)*pulsacao,balanco=Math.sin(rit-.49)*pulsacao;
+ const golpe=onda(.32,1.27,1.42,1+fim/150,u);
+ const freada=onda(.64,1.07,1.16,1+fim*.43/150,u);
+ const ombroX=lado*(.96*passo-2.25*flexao*torso-.83*carrega+3.15*peso*passa+
+  acento*(.69*avanco-.95*recuo+.62*golpe-.65*retorno));
  // A face interna pede mais abertura de quadril, com o joelho ainda perto do eixo.
  const abertura=tipo==='colocada'?.51*onda(.24,.93,1.09,1.99,u):0;
  const quadril=.93*pista+lado*(.34*passo+.85*recuo-.89*rotacao-.31*passa+abertura);
  const largura=1-.096*Math.abs(quadril)-.052*passa;
  const hip=-1.65*passo**2+3.9*flexao-1.8*passa+.9*retorno+.42*vertical;
- const chest=2.4*respiracao-.65*passo**2-1.12*vertical-1.08*flexao-(tipo==='cavadinha'?-.9:2.1*peso)*passa;
- const sy=4+Math.round(hip)-15-Math.round(chest);
+ const chest=2.4*respiracao-.65*passo**2-1.12*vertical-1.08*flexao-
+  (tipo==='cavadinha'?-.9:2.1*peso)*passa+acento*(.78*recuo-.98*freada+.6*retorno);
+ // A clavícula percorre o arco sem esperar o arredondamento do uniforme.
+ const sy=hip-11-chest;
  const cos=Math.cos(inclina),sin=Math.sin(inclina);
  const local=(x,y)=>{const X=x-dx,Y=y-dy+32;return [(X*cos+Y*sin)/largura,Y*cos-X*sin]};
- // Levar primeiro o ombro de apoio para fora, depois o cotovelo e o punho.
- // O braço de chute fica dobrado e abre só quando a perna passa pela bola.
- const abrir=(atras,soltar)=>smooth(-1.0-cedo+atras,.25-cedo+atras,u)*(1-smooth(.7+soltar/150,1+fim*.72/150+soltar/240,u));
+ // Primeiro a clavícula, depois o cotovelo, depois o punho.
+ // O braço de apoio abre no recuo e amortece a rotação. No lado de chute
+ // o cotovelo se recolhe, o antebraço encurta em perspectiva e volta a abrir.
+ const abrir=(atras,volta)=>onda(-.92-cedo+atras,.22-cedo+atras,.57+volta,1+fim*.61/150+volta,u);
+ const alavanca=abrir(0,0),distal=abrir(.26,.34),dedos=abrir(.42,.46);
+ const recuoBraco=onda(-.34,.46,.72,1.52,u);
+ const desacelera=onda(g.pico*.61,fim*.52,fim*.64,fim,ms);
  const arms=bothSides(s=>{
-  const apoioLateral=s!==lado,contra=s*lado;
-  const oscilacao=contra*bracos*passo;
-  const punho=contra*bracos*Math.sin(rit-.48)*smooth(0,.25,c)*(1-ultimo);
-  const alavanca=abrir(0,0),distal=abrir(.34,52);
-  const sup=apoioLateral?
-    .5+.28*oscilacao+alavanca*(.99*g.abre+.24*cotovelo-.15*vertical)-.23*retorno:
-    .5+.28*oscilacao+.66*recuo+.73*passa*cotovelo-.24*flexao;
-  const inf=apoioLateral?
-    -.13+.91*punho+distal*(1.49*g.abre+.28+pulso-.2*vertical)-.36*retorno:
-    -.13+.87*punho-.39*flexao-.24*rotacao+1.02*passa+.59*retorno;
-  const ex=8+9.3*Math.sin(sup),ey=sy+2+9.3*Math.cos(sup);
-  const arm=armPose(s,ex,ey,ex+8.1*Math.sin(inf),ey+8.1*Math.cos(inf));
+  const lateral=s!==lado,contra=s*lado;
+  const puxa=contra*avanco*bracos,oscila=contra*balanco*bracos;
+  const cargaAtras=Math.max(0,puxa),cargaFrente=Math.max(0,-puxa);
+  const sup=.49+.48*cargaAtras-.22*cargaFrente-.13*respiracao+(lateral?
+   alavanca*(.92*g.abre+.21*cotovelo-.12*vertical)-.26*retorno:
+   .68*recuoBraco+.87*passa*cotovelo-.22*flexao);
+  const inf=-.13+.24*oscila-.62*cargaFrente-.09*respiracao+(lateral?
+   distal*(1.35*g.abre+.42+pulso-.17*vertical)+.14*freada-.47*retorno:
+   -.38*flexao-.47*recuoBraco+.82*golpe+.64*desacelera);
+  const alto=9.35-1.48*cargaFrente-.8*cargaAtras;
+  const baixo=8.24-2.38*cargaAtras-2.55*cargaFrente-(lateral?0:1.64*recuoBraco);
+  const ex=8+alto*Math.sin(sup),ey=sy+2+alto*Math.cos(sup)-1.68*cargaFrente;
+  const arm=armPose(s,ex,ey,ex+baixo*Math.sin(inf),ey+baixo*Math.cos(inf));
   arm.ex+=ombroX;arm.wx+=ombroX;
+  const atraso=acento*(.23*(puxa-oscila)+(lateral?.83*(dedos-distal)-.28*desacelera:-.24*freada+.19*retorno));
+  arm.direcao=Math.PI*.5-s*(inf+atraso);
+  arm.mao=lateral&&dedos>.65?'aberta':!lateral&&recuoBraco>.72?'punho':'relaxada';
   return arm
  });
  const legs=bothSides(s=>{
@@ -132,8 +150,15 @@ function passada(r,t,voo=0,raio=8){
   return {fx,fy,kx,ky,tecnica:bate?tipo:null,angulo:inclina,largura,
    plantado:bate?0:apoio,angChute:ang,sxChute:sx,syChute:sy}
  });
- const act={peDeChute:lado,front:false,hip,chest,quadril,largura,ombroX,arms,legs,
-  look:{tilt:-.53*inclina+.04*olhar},cabeca:olhar*1.14+.45*passo,
-  nod:1.7*flexao+.76*passa-1.5*respiracao+vertical,olhar:.4*olhar};
+ // Olhar independente da rotação do tronco. Só segue a perna após a batida,
+ // sem usar o destino da bola, o resultado ou números aleatórios.
+ const espiada=.87*olhar+lado*acento*(.31*avanco+.44*freada+.26*passa);
+ const giroRosto=(espiada<0?-1:1)*(Math.PI-Math.min(1.05,Math.abs(espiada)));
+ const act={peDeChute:lado,front:false,hip,chest,quadril,largura,ombroX,arms,legs,giroRosto,
+  face:r.estilo==='Nervoso'&&c<.25?'nervoso':'determinado',
+  look:{tilt:-.64*inclina+.04*olhar+lado*.047*(recuo-golpe)*acento},
+  cabeca:olhar*1.14+lado*acento*(.47*balanco+.75*flexao-.64*passa),
+  nod:1.7*flexao+.76*passa-1.5*respiracao+vertical+acento*(1.17*freada-.93*retorno),
+  olhar:.4*olhar};
  return {act,dx,dy,inclina,salto}
 }

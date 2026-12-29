@@ -141,7 +141,10 @@ function estadioVisivel(){
 let fundoMovel=null;
 function paintArena(){
  if(!automatico||aula||mode==='entry'||mode==='scene'||!panorama)return pintarEstadio();
- const w=field.width,h=field.height;
+ // O estádio ao fundo tem uma grade de pixels própria em telas grandes.
+ // A bola, a rede, os atletas e a mira continuam na resolução do campo.
+ const k=Math.min(1,Math.sqrt([166400,218400,298600][qualidade]/(field.width*field.height)));
+ const w=Math.round(field.width*k),h=Math.round(field.height*k);
  if(!fundoMovel||fundoMovel.w!==w||fundoMovel.h!==h){
   const tela=document.createElement('canvas');tela.width=w;tela.height=h;
   const g=tela.getContext('2d',{alpha:false});

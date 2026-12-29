@@ -6,6 +6,7 @@ function desenharCobrador(r,t,voo,meio,bolaY,tamanho,team,raio,g=ctx){
  act.team=team;
  if(g!==ctx){act.slot=0;act.number=10}
  const x=meio+dx*un,base=bolaY+dy*un;
+ if(g===ctx&&mode==="result"&&voo===1)fimDaBatida={act,inclina,dx,dy,raio:raio/un};
  sombraDoAtleta(x,base+salto*un,tamanho,clamp(salto/6),g);
  oval(x,base+salto*un,tamanho*(.263-salto*.006),tamanho*.04,'#02102d6b',g);
  athlete(false,x,base-32*un,tamanho,inclina,0,0,null,null,act,g)

@@ -56,13 +56,14 @@ function gloveAudio(dt){
  src.onended=()=>src.disconnect();src.start()
 }
 // t começa quando o cobrador recebe a mira. No arranque, o gesto dá lugar à defesa.
+const tempoProvocacao={chamar:1570,apontar:1510,luvas:1270,pulinhos:1180,sorriso:1530,danca:1900,ouvido:1840};
 function gesturePose(){
  if(!gesture||!['aim','defend','rise','locked','run'].includes(mode))return null;
  const {kind,dir,start}=gesture;
  const run=mode==='run';
  const t=(run?strikeClock:clock)-start;
- const duration={chamar:1570,apontar:1510,luvas:1270,pulinhos:1180,sorriso:1530,danca:1900,ouvido:1840}[kind];
- const fade=easeKeeper(t/185)*easeKeeper((duration-t)/260)*(run?1-easeKeeper(elapsed/240):1);
+ const duration=tempoProvocacao[kind];
+ const fade=easeKeeper(t/(kind==='danca'?305:214))*easeKeeper((duration-t)/283)*(run?1-easeKeeper(elapsed/240):1);
  if(fade<=0)return null;
  const pose={kind,dir,t,fade,shift:0,lift:0,bend:0,tilt:0,grin:0,bob:0,flash:0};
  if(kind==='ouvido'){
@@ -75,7 +76,7 @@ function gesturePose(){
   pose.reach=easeKeeper((t-105)/160);
   pose.shift=dir*3.4*pose.reach;pose.tilt=dir*.16
  }else if(kind==='luvas'){
-  const dt=Math.min(...clapTimes.map(ms=>Math.abs(t-ms)));
+  const dt=Math.min(Math.abs(t-clapTimes[0]),Math.abs(t-clapTimes[1]));
   pose.close=1-easeKeeper((dt-29)/157);
   pose.flash=1-easeKeeper(dt/112);
   pose.bend=.13*pose.close
@@ -101,72 +102,75 @@ function gesturePose(){
 function animateGesture(rig,q){
  rig.gesture=q;
  const {kind,dir,t,fade}=q;
- rig.parts.forEach((a,i)=>{
-  const s=i?1:-1,lead=s===dir;
-  function arm(ex,ey,wx,wy){
-   a.ex=mix(a.ex,s*ex,fade);a.ey=mix(a.ey,ey,fade);
-   a.wx=mix(a.wx,s*wx,fade);a.wy=mix(a.wy,wy,fade)
-  }
-  // Os pés de apoio ficam sobre a linha mesmo quando o tronco balança.
-  a.fx-=q.shift;a.kx-=q.shift*.45;
+ const ciclo=Math.sin(t*.009),batida=Math.sin((t-60)*Math.PI*2/770);
+ q.faseGesto=clamp(t/tempoProvocacao[kind]);
+ q.hip=q.bob;q.chest=.58*fade*ciclo;
+ if(kind==='ouvido'){
+  q.giroRosto=-dir*.35*fade;q.ombroX=1.2*dir*fade;
+  q.nod=-1.21*fade;q.face=fade>.32?'deboche':null
+ }else if(kind==='chamar'){
+  q.chest+=.9*fade*q.curl;q.nod=1.35*fade*(1-2*q.curl);
+  q.face=fade>.32?'confianca':null
+ }else if(kind==='apontar'){
+  q.giroRosto=dir*.52*fade*(1-easeKeeper((t-590)/295));
+  q.ombroX=dir*fade*(1.12*q.reach-.74*(1-q.reach));
+  q.face=fade>.38?'confianca':null
+ }else if(kind==='luvas'){
+  q.nod=fade*(1.9*q.close-.6);q.chest-=1.3*q.close*fade;
+  q.face=fade>.32?'determinado':null
+ }else if(kind==='pulinhos'){
+  q.nod=2.3*q.bend-.14*q.lift;
+  q.chest+=.14*q.lift-1.5*q.bend
+ }else if(kind==='sorriso'){
+  q.ombroX=dir*1.26*fade;q.nod=-1.55*fade;
+  q.face=fade>.32?'deboche':null
+ }else{
+  q.face=fade>.35?'alegria':null;
+  q.giroRosto=-.35*dir*batida*fade;q.ombroX=-1.6*q.beat*fade;
+  q.nod=1.7*Math.sin(t*.016)*fade
+ }
+ for(let i=0;i<2;i++){
+  const a=rig.parts[i],s=i?1:-1,lead=s===dir;
+  const arm=(A,D,mao,pulso,frente=false,l1,l2)=>articulaLuva(a,s,q,fade,A,D,mao,pulso,frente,l1,l2);
+  // Compensa o deslocamento do quadril na perna de apoio.
+  a.fx-=q.shift;a.kx-=q.shift*.48;
   if(kind==='ouvido'){
-   if(lead){arm(22,-11,14,-20);a.front=true}
-   else arm(19,-8,24,-15-6*q.beat)
+   if(lead)arm(-2+4*q.beat,119,'concha',115,true,10.8,11.2);
+   else arm(9+9*q.beat,26+22*q.beat,'aberta',53+24*q.beat)
   }else if(kind==='chamar'){
    if(lead){
-    arm(18,-7,22-6*q.curl,-17-5*q.curl);
-    if(fade>.56)a.curl=q.curl
-   }else arm(16,-2,10,3)
+    arm(-11+18*q.curl,47+53*q.curl,'chamar',63+62*q.curl,true);
+    if(fade>.55)a.curl=q.curl
+   }else arm(-47,-127,'punho',-100,true,10,7)
   }else if(kind==='apontar'){
    if(lead){
-    arm(15+4*q.reach,-8,14+15*q.reach,-9+Math.sin(t*.012));
-    if(fade>.55&&q.reach>.72)a.point=dir
-   }else arm(16,-3,10,1)
+    arm(-32+35*q.reach,-75+78*q.reach+3*ciclo,'apontar',-43+43*q.reach);
+    if(fade>.58&&q.reach>.72)a.point=dir;
+    else a.mao='concha'
+   }else arm(-42,-136,'punho',-120,true,10,7.1)
   }else if(kind==='luvas'){
-   arm(17-4*q.close,-3,20-16*q.close,-8);
-   a.front=fade>.1
+   arm(-30-13*q.close,48+105*q.close,'palma',81+7*q.close,true,9.75,11.8);
   }else if(kind==='pulinhos'){
-   arm(14+q.lift*.35,-2-q.lift*.55,18+q.lift*.71,3-1.02*q.lift);
-   a.fx-=s*q.lift*.32;a.kx+=s*q.lift*.14
+   const h=q.lift/10;
+   arm(-58+49*h,-19+79*h,'punho',19+65*h);
+   a.fx-=s*q.lift*.32;a.kx+=s*q.lift*.14;
+   a.fy-=Math.max(0,s*dir)*q.lift*.24
   }else if(kind==='sorriso'){
-   arm(17,-5,10,1);a.front=true
+   arm(-41+4*dir*s*ciclo,-138,'punho',-120,true,10,7.2)
   }else if(kind==='danca'){
    const step=Math.max(0,-s*q.beat)*fade;
-   a.ky-=step*10;a.kx+=s*step*2;a.fy-=step*12;a.fx+=s*step*2.6;
-   arm(16,-8-s*q.beat*6,20-5*s*q.beat,-11-14*s*q.beat)
+   a.ky-=step*7.8;a.kx+=s*step*2;a.fy-=step*10;a.fx+=s*step*2.6;
+   const balanco=s*dir*batida;
+   arm(-9+41*s*q.beat,55+58*balanco,balanco>.31?'apontar':'punho',56+51*balanco)
   }
- })
-}
-function paintGlove(a){
- const x=a.wx,y=a.wy,bordaLuva=genteNova?bordaAtleta:ink;
- if(a.point){
-  const s=a.point;
-  px(s>0?x:x-11,y-4,12,5,bordaLuva);px(s>0?x:x-10,y-3,11,3,'#fff');
-  px(x-3,y-6,5,4,bordaLuva);px(x-2,y-5,3,3,'#fff')
- }
- // Dedos acolchoados, polegar, palma e cinta. As luvas acompanham o antebraço.
- const lado=Math.sign(x)||1;
- p.save();p.translate(Math.round(x),Math.round(y));
- if(a.baixa)p.rotate(Math.PI);
- p.scale(lado,1);
- px(-5,-5,10,10,bordaLuva);px(-4,-6,8,3,bordaLuva);px(-3,-7,5,2,bordaLuva);
- px(-7,-1,4,5,bordaLuva);px(-6,0,3,3,'#a7d5ff');
- px(-4,-4,8,7,'#d6eeff');px(-3,-5,6,7,'#fff');px(-2,-6,4,2,'#fff');
- for(let j=-2;j<=2;j+=2)px(j,-4,1,3,'#92c1ed');
- px(-3,1,6,2,'#5493d2');px(-4,3,8,3,bordaLuva);px(-3,3,6,2,'#ffcb24');px(-3,3,3,1,'#fff');
- p.restore();
- if(a.curl!=null){
-  const d=Math.round(5*(1-a.curl));
-  px(x-4,y-4-d,8,5+d,bordaLuva);px(x-3,y-3-d,6,4+d,'#fff');
-  px(x-2,y-2-d,1,2+d,'#86b8ed');px(x,y-2-d,1,2+d,'#86b8ed');
-  if(a.curl>.6)px(x-3,y-1,6,2,'#6396cc')
  }
 }
+function paintGlove(a){maoPixel(a,Math.sign(a.wx)||1,null,false,true)}
 function keeperDetails(rig,gloveColor){
  const q=rig.gesture;
  for(const arm of rig.parts){
   if(!arm.front)continue;
-  limb(arm.ex,arm.ey,arm.wx,arm.wy,4.5,gloveColor);
+  limb(arm.ex,arm.ey,arm.wx,arm.wy,4.8,gloveColor);
   paintGlove(arm)
  }
  if(!q)return;

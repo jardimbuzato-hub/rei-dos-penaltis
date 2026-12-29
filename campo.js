@@ -43,6 +43,7 @@ function startMatch(){
  foe=rival();career.kicks??=[[],[]];career.xpStart??=currentXP();iniciarGramado();saveGame();
  derby=rivalry(career.player,foe);tension=false;replaying=false;press=null;gesture=null;
  result=lance=leitura=batidaManualAtual=parDeToques=null;plano={tipo:'normal'};
+ fimDaBatida=null;
  clock=elapsed=0;decisive=false;attacking=true;jersey=0;
  desempenho.interromper();desempenho.fps=null;
  show('match',`<div id="contadorFPS" aria-hidden="true" hidden></div><header class="scoreboard" id="board"></header>
@@ -89,7 +90,7 @@ function turn(){
  if(automatico&&!aula){layout();projectStadium()}
  marcaAtual=null;
  plano={tipo:'normal'};lance=null;parDeToques=null;batidaManualAtual=null;
- gesture=null;reacao=null;reacaoGoleiro=null;
+ gesture=null;reacao=null;reacaoGoleiro=null;fimDaBatida=null;
  stayCenter=false;leitura=null;
  attacking=career.kicks[0].length===career.kicks[1].length;
  jersey=career.kicks[attacking?0:1].length;hover=null;press=null;clock=0;elapsed=0;phase=Math.random()>.5?0:Math.PI;
@@ -239,7 +240,7 @@ function record(){
 function startReplay(){
  parDeToques=null;
  // Reutiliza chute, defesa e relógio do lance. Nenhum novo sorteio ou registro.
- replaying=true;mode='run';elapsed=0;clock=strikeClock;
+ replaying=true;fimDaBatida=null;mode='run';elapsed=0;clock=strikeClock;
  $('hint').hidden=true;$('skip').hidden=false;board()
 }
 function endKick(){
@@ -428,9 +429,13 @@ function poly(coords,c,border=0){
 }
 function limb(x,y,u,v,w,c){
  p.lineCap='round';
- for(let [color,d,ax] of [[genteNova?bordaAtleta:ink,w+(genteNova?1.55:2.6),0],[c,w,0],['#030a373d',w*.34,w*.24]]){
- p.beginPath();p.moveTo(x+ax,y);p.lineTo(u+ax,v);p.lineWidth=d;p.strokeStyle=color;p.stroke()
- }
+ // Reutiliza o traçado da borda no preenchimento. Só a sombra tem outro eixo.
+ p.beginPath();p.moveTo(x,y);p.lineTo(u,v);
+ p.lineWidth=w+(genteNova?1.55:2.6);p.strokeStyle=genteNova?bordaAtleta:ink;p.stroke();
+ p.lineWidth=w;p.strokeStyle=c;p.stroke();
+ const dx=w*.24;
+ p.beginPath();p.moveTo(x+dx,y);p.lineTo(u+dx,v);
+ p.lineWidth=w*.34;p.strokeStyle='#030a373d';p.stroke()
 }
 function head(front,y,skin,hair,style,q=null,visual=null){
  p.save();p.translate(0,Math.round(y));
@@ -470,111 +475,6 @@ function head(front,y,skin,hair,style,q=null,visual=null){
  }
  p.restore()
 }
-function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,destino=ctx){
- const id=act?.team??(isGK?(attacking?foe:career.player):(attacking?career.player:foe));
- let [name,abbr,a,b,c,style]=teams[id];a='#'+a;b='#'+b;c='#'+c;
- let styleID=(id+(act?.slot??jersey))%4;
- let skin=['#ec925a','#a95836','#75402d','#f3ad7d'][styleID],hair=['#372036','#20182d','#20182d','#d9963e'][styleID];
- let shorts=a==='#ffffff'?b:b==='#ffffff'?b:'#131932';
- if(id===15)shorts='#ffffff';
- const kit=isGK||act?.goalie?kitGoleiro(id,act?.oponente):null;
- const special=id===SPECIAL&&!kit;
- if(special)shorts='#081c47';
- let socks=attacking||!isGK?a:b;
- if(id===BRAZIL){shorts=c;socks='#ffffff'}
- if(kit){
-  ({a,b,skin,hair}=kit);style='g';socks=a;shorts=ink
- }
- const identidade=genteNova?perfilAtleta(id,act?.slot??jersey??0,kit):null;
- if(identidade)({skin,hair}=identidade);
- const idle=rig?rig.gesture?.bob||0:act?0:Math.sin(clock*.005)*1.15*(1-move);
- p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
- const crouch=placing?.crouch||0;
- let hy=Math.round(4+idle*(1-crouch)+14*crouch),sy=hy-15+Math.round(4*crouch);
- if(act){hy=4+Math.round(act.hip||0);sy=hy-15-Math.round(act.chest||0)}
- let stride=Math.sin(move*7)*Math.sin(move*3.14159);
- for(let s of (act?.peDeChute===-1?[1,-1]:[-1,1])){
-  const leg=(rig?.parts??act?.legs)?.[s===-1?0:1];
-  const kneeX=leg?leg.kx:s*(6+stride*2+crouch*5)+follow*3;
-  const kneeY=leg?leg.ky:hy+12-Math.max(0,s*stride)*6-(s===1?follow*9+crouch*11:crouch*3);
-  const footX=leg?leg.fx:s*(8-stride*2+crouch*4)+follow*(s===1?11:0);
-  const footY=leg?leg.fy:29-Math.max(0,stride*s)*12-(s===1?follow*19:0);
-  limb(s*4,hy,kneeX,kneeY,6,skin);limb(kneeX,kneeY,footX,footY,5,socks);
-  px(kneeX-3,kneeY,6,2,isGK?ink:b);if(special)px(kneeX-3,kneeY+4,6,1,b);px(kneeX-2,kneeY+2,5,1,'#fff7');
-  if(leg?.plantado!=null)chuteiraCobrador(footX,footY,s,leg,special?'white':(identidade?.calcado??'#fc5731'));
-  else{
-  poly([footX-3,footY-2,footX+3,footY-2,footX+3+s*3,footY+1,footX+3+s*3,footY+3,footX-3+s*2,footY+3,footX-3,footY+2],ink,2);
-  px(footX-2,footY,5,2,isGK?'#ffdf22':special?'white':(identidade?.calcado??'#fc5731'));px(footX-3,footY+2,7,1,'#eeeefa');
-  }
-  limb(s*4,hy-1,mix(s*4,kneeX,.54),mix(hy,kneeY,.5),8,shorts)
- }
- if(act?.quadril){
-  p.save();p.translate(0,hy);p.rotate(act.quadril*.25);
-  px(-10,-2,20,8,ink);px(-9,-1,18,6,shorts);px(-9,3,18,2,'#fff6');p.restore()
- }
- px(-8,hy-2,16,7,shorts);px(-8,hy,16,2,'#06072944');
- for(let s of [-1,1]){
-  const arm=(rig?.parts??act?.arms)?.[s===-1?0:1];
-  const ax=s*8+(act?.ombroX||0),ay=sy+2,elbowX=arm?arm.ex:s*(13+follow*3);
-  const elbowY=arm?arm.ey:ay+9-stride*s*3-follow*6;
-  const wristX=arm?arm.wx:placing&&s===(placing.lado??1)?placing.x:s*(12+stride*s*2+follow*11);
-  const wristY=arm?arm.wy:placing&&s===(placing.lado??1)?placing.y:elbowY+7-follow*6;
-  limb(ax,ay,elbowX,elbowY,6,a);
-  if(identidade&&act?.captain&&s===-1){
-   p.save();p.translate(mix(ax,elbowX,.68),mix(ay,elbowY,.68));p.rotate(Math.atan2(ay-elbowY,ax-elbowX));
-   px(-1,-3,3,6,'#ffc124');px(-1,-2,3,1,'#fff593');p.restore()
-  }
-  limb(elbowX,elbowY,wristX,wristY,4.5,isGK||act?.kitGloves?a:skin);
-  if(isGK){
-   if(!arm.front)paintGlove(arm)
-  }else if(!act?.kitGloves){
-   // A mão acompanha o antebraço, sem traços soltos no punho e no cotovelo.
-   p.save();p.translate(wristX,wristY);
-   p.rotate(Math.atan2(elbowX-wristX,wristY-elbowY));
-   px(-2,-1,4,4,skin);px(-2,2,4,1,'#31112b55');p.restore()
-  }
- }
- const ombroX=act?.ombroX||0;
- if(ombroX){p.save();const shear=ombroX/(sy-hy-1);p.transform(1,0,shear,1,-shear*(hy+1),0)}
- const ombro=identidade?.ombro??10;poly([-ombro,sy,-5,sy-2,5,sy-2,ombro,sy,8,hy+1,-8,hy+1],a,2.5);
- if(style==='h'||style==='b'){px(-9,sy+3,18,4,b);px(-8,sy+(style==='h'?11:7),16,4,style==='b'?c:b)}
- if(style==='v'){for(let k=-1;k<=1;k++){px(k*7-2,sy,4,16,b);if(c==='#ffffff'&&!special)px(k*7+2,sy,1,15,c)}}
- if(style==='d')poly([-8,sy,-4,sy-1,9,hy-3,8,hy+1,5,hy+1,-9,sy+4],b);
- const frente=isGK?!(act?.costas||rig?.costas):!!act?.front;
- if(kit&&frente)desenhoCamisa(kit,sy);
- px(-8,hy-2,16,3,'#01173b47');px(6,sy+1,2,13,'#02154647');px(-8,sy+1,2,12,'#ffffff42');
- px(-4,sy-2,8,3,special?'white':b);
- if(special){
-  px(-9,hy+1,1,6,b);px(8,hy+1,1,6,b);
-  for(let s of [-1,1])px(s*7-2,sy-1,4,1,'white')
- }
- if(kit) sujarKit(id,sy,hy,rig,act);
- if(frente)escudoNoPeito(id,sy+3);
- else{
-  const n=act?.number??(isGK?1:(special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[jersey%11]);
-  kitNumber(n,hy-2,id,isGK||act?.goalie)
- }
- if(ombroX)p.restore();
- // A nuca gira sobre a gola e acompanha o movimento dos ombros.
- const neck=sy-4+crouch*5+Math.round(clamp((act?.nod||0)*.48,-1,2));
- const headX=ombroX+Math.round(act?.cabeca||0);
- if(act) {
-  limb(ombroX,sy-1,headX,neck,5.7,skin)
- }
- if(headX){p.save();p.translate(headX,0)}
- if(identidade)retrato(frente,neck,identidade,rig?.gesture??act?.look??rig?.expressao,act,isGK);else head(frente,neck,skin,hair,styleID,rig?.gesture??act?.look??rig?.expressao,kit);
- if((!identidade||!frente)&&Math.abs(act?.olhar)>.45){
-  const s=Math.sign(act.olhar);
-  px(s*8-1,neck-8,3,5,skin);px(s*8-1,neck-8,3,2,'#fff');px(s*9-1,neck-8,2,2,ink)
- }
- if(headX)p.restore();
- if(act)detailsPlayer(act,skin,neck,sy);
- if(isGK){
-  if(rig.reacao)detalhesGoleiro(rig,a);
-  else keeperDetails(rig,a)
- }
- destino.save();destino.translate(x,y);destino.rotate(angle);destino.scale((act?.largura??rig?.largura??1)*size/67,size/67);destino.imageSmoothingEnabled=false;destino.drawImage(sprite,-56,-56);destino.restore()
-}
 // Posições das articulações no espaço do sprite (67 unidades de altura).
 // A projeção da chuteira, do joelho ou do braço mais baixo define o apoio.
 function easeKeeper(t){t=clamp(t);return t*t*(3-2*t)}
@@ -609,7 +509,8 @@ function pintarGoleiro(pose){
  const spread=Math.abs(Math.sin(rig.angle)),lift=clamp(clearance/45);
  sombraDoAtleta(x,B+2,size,lift,ctx);
  oval(x,B+2,size*(.34+.19*spread-.075*lift),size*.043,'rgba(3,18,34,'+(.49-.29*lift)+')');
- athlete(true,x,y,size,rig.angle,stretch,0,rig,null,rig.reacao);
+ const desenho=posturaDeDefesa(pose);
+ athlete(true,x,y,size,rig.angle,stretch,0,desenho.rig,null,desenho.act);
  return pose
 }
 // Vinheta do replay: letras do título, bola do jogo e chamas animadas.

@@ -1,19 +1,23 @@
-// Reações pós-cobrança. O resultado já foi calculado quando este sorteio ocorre.
-const repertorio={
- gol:['pulo','bracos','torcida','marra','ouvido','aviao','deslize','samba','soco','coracao'],
- erro:['cabeca','rosto','cintura','incredulo','grama','curvado']
+// Durações em segundos. A escolha ocorre uma vez após o resultado, jamais no desenho.
+const temposGesto={
+ pulo:1.66,bracos:1.49,torcida:1.65,marra:1.61,ouvido:1.68,aviao:1.85,
+ deslize:1.89,samba:1.85,soco:1.57,coracao:1.65,silencio:1.59,escudo:1.65,
+ beijo:1.79,apontar:1.57,ceu:1.63,alivio:1.68,grupo:1.92,
+ cabeca:1.48,rosto:1.52,cintura:1.44,incredulo:1.52,grama:1.4,curvado:1.53,desaba:1.74
 };
-// A cobrança tem uma única decisão de mostrar ou pular os gestos.
-// As quatro filas são independentes e ficam salvas junto com a sequência.
+function duracaoGesto(gesto){return temposGesto[gesto]||1.55}
+const repertorio={
+ gol:['pulo','bracos','torcida','marra','ouvido','aviao','deslize','samba','soco','coracao','silencio','escudo','beijo','apontar','ceu','alivio','grupo'],
+ erro:['cabeca','rosto','cintura','incredulo','grama','curvado','desaba']
+};
 let reacao=null,reacaoGoleiro=null;
 const inicioDoGesto=185;
-const tempoDoGestoGoleiro=850;
+const tempoDoGestoGoleiro=1120;
 function tempoDeResultado(){
- // Dá ao goleiro a mesma janela de reação depois de saltos altos ou baixos.
- if(reacaoGoleiro)return reacaoGoleiro.inicio+tempoDoGestoGoleiro;
- if(replaying)return 1030;
- if(!reacao)return 1180;
- return result==='save'||woodwork?1780:1450
+ const fimGoleiro=reacaoGoleiro?reacaoGoleiro.inicio+tempoDoGestoGoleiro:0;
+ if(replaying)return Math.max(1030,fimGoleiro);
+ if(!reacao)return Math.max(1180,fimGoleiro);
+ return Math.max(inicioDoGesto+1000*duracaoGesto(reacao),fimGoleiro)
 }
 function proximoGesto(memoria,tipo,opcoes){
  const fila=memoria[tipo]??={restantes:[],ultimo:null};
@@ -33,8 +37,19 @@ function sortearReacoes(resultado){
  let cobrador=null,goleiro=null;
  if(animar){
   const tipo=gol?'gol':'erro';
-  const animacoes=gol?['silencio','escudo','ouvido','deslize','torcida']:['desaba','cabeca','incredulo','rosto'];
-  cobrador=derby?proximoGesto(memoria,'classico-'+tipo,animacoes):proximoGesto(memoria,tipo,repertorio[tipo]);
+  // A fila original continua consumindo exatamente os mesmos sorteios.
+  // Um rodízio de variações visuais não interfere no próximo adversário ou na roleta.
+  const classicos=gol?['silencio','escudo','ouvido','deslize','torcida']:['desaba','cabeca','incredulo','rosto'];
+  const base=derby?classicos:repertorio[tipo].slice(0,gol?10:6);
+  const chave=derby?'classico-'+tipo:tipo;
+  const sorteado=proximoGesto(memoria,chave,base);
+  const lista=derby?(gol?[...base,'beijo','apontar','marra','grupo']:[...base,'grama']):repertorio[tipo];
+  const vezes=memoria.variantes??={};
+  const indice=vezes[chave]||0;
+  const deslocamento=Math.floor(indice/base.length)*base.length;
+  let j=(base.indexOf(sorteado)+deslocamento)%lista.length;
+  if(lista[j]===memoria.ultimoCobrador)j=(j+1)%lista.length;
+  cobrador=lista[j];vezes[chave]=indice+1;
   const opcoes=derby?(gol?['indignado','gramado','rosto','cabeca']:['desafia','muralha','dedo','salto']):repertorioGoleiro[resultado];
   if(opcoes&&lance?.tipo!=='encaixe'){
    const nome=proximoGesto(memoria,derby?'classico-gk-'+(gol?'gol':'erro'):resultado,opcoes);
@@ -42,261 +57,317 @@ function sortearReacoes(resultado){
    goleiro={nome,inicio}
   }
  }
+ if(decisive){
+  const opcoes=gol?['alivio','grupo','ceu','beijo','pulo','deslize']:['desaba','rosto','curvado','cabeca'];
+  const chave=gol?'decisivosGol':'decisivosErro';
+  let i=memoria[chave]||0;
+  if(opcoes[i%opcoes.length]===memoria.ultimoCobrador)i++;
+  cobrador=opcoes[i%opcoes.length];memoria[chave]=i+1
+ }
+ if(cobrador)memoria.ultimoCobrador=cobrador;
  put('reacoes71',memoria);
  return [cobrador,goleiro]
 }
 
-
-// Coordenadas locais dos jogadores. O gesto parte do fim da passada de chute.
-// Todos os tempos vêm do lance gravado, inclusive no replay a 0,4×.
+// As rotações são em torno do eixo vertical. O olhar parte primeiro, o apoio por último.
+// Os tempos de giro são absolutos para que uma dança mais longa não adie a virada.
 function poseCobrador(gesto,t){
- const ease=(inicio,fim)=>easeKeeper((t-inicio)/(fim-inicio));
- const arco=(inicio,fim)=>{const v=clamp((t-inicio)/(fim-inicio));return 4*v*(1-v)};
- const a=ease(.04,.35),b=ease(.22,.5);
- const pos={x:0,salto:0,angulo:0,hip:0,chest:0,nod:0,frente:false};
- const pernas=(faz)=>pos.legs=bothSides(faz);
- const bracos=(faz)=>pos.arms=bothSides(faz);
- const abrir=(ex,ey,wx,wy,frente=false)=>bracos(s=>armPose(s,ex,ey,wx,wy,frente));
- const passo=(s,kx,ky,fx,fy)=>({kx:s*kx,ky,fx:s*fx,fy});
- const sorrir=()=>{pos.frente=true;pos.face='joy'};
- const balanco=(periodo,atraso=0)=>Math.sin(2*Math.PI*(t-atraso)/periodo);
-
+ const tempo=duracaoGesto(gesto),u=clamp(t/tempo),pi=Math.PI;
+ const ease=(a,b,x=u)=>easeKeeper((x-a)/(b-a));
+ const janela=(a,b,c,d,x=u)=>ease(a,b,x)*(1-ease(c,d,x));
+ const pulso=(a,b,c,x=u)=>janela(a,b,b,c,x);
+ const voo=(a,b)=>{const w=clamp((u-a)/(b-a));return 4*w*(1-w)};
+ const balanco=(n,fase=0)=>Math.sin(2*pi*(u*n+fase));
+ const costas=gesto==='torcida'||gesto==='grama';
+ const erro=repertorio.erro.includes(gesto);
+ const lado=(jersey||0)%2?-1:1;
+ const ativa=janela(.20,.40,.70,.97),retorno=ease(.77,1);
+ const pose={
+  gesto,faseGesto:u,x:0,hip:0,chest:0,angulo:0,salto:0,nod:0,cabeca:0,ombroX:0,
+  face:erro?'frustrado':'alegria',
+  giroRosto:lado*pi*(costas?1:1-ease(.012,.348,t)),
+  giroCorpo:lado*pi*(costas?1:1-ease(.054,.46,t)),
+  giroQuadril:lado*pi*(costas?1:1-ease(.095,.52,t))
+ };
+ const pivota=costas?0:pulso(.02,.22,.51,t),pisa=costas?0:pulso(.34,.42,.55,t);
+ pose.angulo=-.064*(1-ease(0,.16,t))+lado*.048*pivota;
+ pose.hip=2*pivota+1.15*pisa;
+ pose.ombroX=lado*1.6*pivota;pose.cabeca=lado*.8*pivota;
+ pose.x=lado*2.6*pivota;pose.nod=-1.4*pivota;
+ const respira=.42*Math.sin(t*5.1)*janela(.16,.35,.88,1);
+ pose.chest=respira;
+ const passo=(kx,ky,fx,fy)=>({kx,ky,fx,fy});
+ pose.legs=bothSides(s=>{
+  const livre=s===lado;
+  const alto=costas?0:livre?pulso(.072,.246,.374,t):pulso(.32,.418,.528,t);
+  return passo(s*(6+alto*1.5),16+pose.hip*.44-3*alto,s*(8+1.7*alto),29-(livre?9:5.5)*alto)
+ });
+ // Ângulos dos dois segmentos medidos da vertical, para fora do corpo.
+ // Interpolar os ângulos preserva o comprimento e desenha arcos, inclusive no retorno.
+ const rad=pi/180;
+ const braco=(s,a,b,forca,mao='relaxada',direcao=null,frente=false,superior=9.35,inferior=8.65)=>{
+  const peso=clamp(forca),gira=s*lado*pivota;
+  const A=rad*mix(21+19*pivota-9*gira,a,peso);
+  const B=rad*mix(-7-28*gira,b,peso);
+  const l1=mix(9.35,superior,peso),l2=mix(8.65,inferior,peso);
+  const ex=8+l1*Math.sin(A),ey=-9+l1*Math.cos(A);
+  const m=armPose(s,ex,ey,ex+l2*Math.sin(B),ey+l2*Math.cos(B),frente&&peso>.18);
+  m.mao=peso>.34?mao:'relaxada';
+  const natural=pi*.5-s*B;
+  m.direcao=natural;
+  if(direcao!==null){
+   const d=direcao-natural;
+   m.direcao+=Math.atan2(Math.sin(d),Math.cos(d))*ease(.34,.88,peso)
+  }
+  return m
+ };
+ const par=fn=>{pose.arms=bothSides(fn)};
+ // Pequeno passo de apoio. Desloca só a perna que está sem carga.
+ const pisar=(s,w,altura=6,abertura=2)=>{
+  const perna=pose.legs[s>0?1:0];
+  perna.fx+=s*abertura*w;perna.fy-=altura*w;perna.ky-=altura*.62*w;perna.kx+=s*1.3*w
+ };
  switch(gesto){
-  case 'silencio':{
-   pos.frente=true;
-   const fala=ease(.2,.51),caminha=arco(.07,.44);
-   pos.x=5*a;pos.angulo=.045*a;pos.chest=1.4*a;pos.silencio=fala;
-   pos.look={tilt:.08*fala,grin:.55*fala,dir:-1};
-   pernas(s=>passo(s,6,16-(s>0?6*caminha:0),9,29-(s>0?8*caminha:0)));
-   bracos(s=>s>0?armPose(s,13,-3,12-12*fala,5-16*fala,true):armPose(s,18,-7,28,-11-8*b));
-   break
-  }
-  case 'escudo':{
-   sorrir();
-   const bate=arco(.25,.53)+arco(.57,.85),pisa=arco(.03,.34);
-   pos.hip=-2*pisa;pos.chest=1.8*b-1.6*bate;pos.nod=-2*b;
-   pos.angulo=-.065*bate;pos.x=-5*a;
-   bracos(s=>s>0?armPose(s,15,-5,10-6*bate,-11+5*bate,true):armPose(s,17,-12-7*b,21,-12-21*b));
-   pernas(s=>passo(s,7,16,s>0?7:11,29-(s<0?7*pisa:0)));
-   break
-  }
-  case 'desaba':{
-   pos.frente=true;pos.face='frustrado';pos.baixo=true;
-   const cai=ease(.11,.54),balanca=balanco(.42,.47)*cai;
-   pos.hip=11*cai;pos.chest=-4*cai;pos.nod=5*cai;
-   pos.cabeca=1.8*balanca;pos.angulo=.048*balanca;
-   pernas(s=>passo(s,7,16+13*cai,10,29-6*cai));
-   abrir(14,-7-6*cai,6,-4-16*cai,true);
-   break
-  }
   case 'pulo':{
-   // Agacha, salta com impulso das duas pernas e amortece a aterrissagem.
-   sorrir();
-   const voo=arco(.28,.83),flex=arco(.06,.28)+arco(.83,1.08);
-   const alto=ease(.13,.42)-.72*ease(.77,1.09);
-   pos.salto=14*voo;pos.hip=5*flex;pos.chest=1.5*voo;
-   pos.x=7*ease(.22,.83);pos.angulo=.09*voo;
-   pernas(s=>passo(s,6+flex*4+voo*6,16+flex*2-voo*(s===1?10:5),8+7*voo,29-voo*(s===1?12:7)));
-   abrir(15+3*alto,-2-15*alto,16+8*alto,7-36*alto);
+   const carga=pulso(.22,.33,.405),ar=voo(.402,.688),chegada=pulso(.686,.748,.935);
+   const impulso=janela(.30,.48,.645,.93);
+   pose.salto=14.2*ar;pose.hip+=5.6*carga+5*chegada-1.2*ar;
+   pose.chest+=1.7*ar-2*carga-1.3*chegada;pose.nod+=3*carga-2*ar+2*chegada;
+   pose.angulo+=lado*(.08*ar-.034*chegada);pose.face=ar>.07?'euforia':'alegria';
+   pose.x+=lado*4*ease(.402,.688);
+   for(const s of [-1,1]){
+    const perna=pose.legs[s>0?1:0];
+    perna.kx+=s*(3.2*(carga+chegada)+ar*3);perna.ky+=3*(carga+chegada);
+    pisar(s,ar,s===lado?10:6,3)
+   }
+   par(s=>braco(s,145+s*9,169-s*9,impulso,'punho'));
    break
   }
   case 'bracos':{
-   sorrir();
-   const estica=ease(.05,.49),respira=balanco(.65,.31);
-   pos.chest=1.6*estica;pos.nod=-1.5*estica;
-   abrir(14,-16-7*estica,12+3*respira,-32-7*estica+respira);
-   pernas(s=>passo(s,7,16,8+3*a,29));
+   const peito=janela(.24,.45,.69,.93),onda=balanco(3.1)*peito;
+   pose.chest+=1.8*peito;pose.nod-=1.85*peito;pose.ombroX+=.85*onda;
+   pose.face=peito>.67?'euforia':'alegria';
+   par(s=>braco(s,147+s*5*onda,163+s*7*onda,janela(.20+.025*s,.436+.025*s,.70+.038*s,.95+.025*s),'aberta',-pi/2+s*.18));
    break
   }
   case 'torcida':{
-   // De costas para a câmera, pede mais barulho às arquibancadas com as duas palmas.
-   const onda=.5+.5*balanco(.43,.18);
-   pos.hip=3*(1-onda)*a;pos.x=3*balanco(.86)*a;
-   pos.angulo=.07*balanco(.86)*a;pos.nod=-2*onda*a;
-   abrir(18,-5-13*onda,29-10*onda,-6-25*onda);
-   pos.palmas=onda*a;
+   const chama=janela(.025,.23,.74,.993),onda=.5+.5*balanco(2.8,.32);
+   pose.hip+=2.5*(1-onda)*chama;pose.angulo+=.068*balanco(1.55)*chama;
+   pose.chest+=1.6*onda*chama;pose.nod-=1.7*onda*chama;pose.giroRosto-=lado*.72*chama;
+   pose.palmas=chama*onda;
+   par(s=>braco(s,56+63*onda,84+75*onda,chama,'palma',-pi/2+.34*s));
    break
   }
   case 'marra':{
-   pos.frente=true;
-   const cruzar=ease(.2,.52);
-   pos.nod=-2*cruzar;pos.chest=1.8*cruzar;
-   pos.look={tilt:-.10*cruzar,grin:.55*cruzar,dir:1,wink:t>.56&&t<.72};
-   pos.angulo=-.048*b;
-   pernas(s=>passo(s,7+s*2,16,8+b*(s>0?5:1),29));
-   bracos(s=>armPose(s,14,-2+s*1.5,13-21*cruzar,4-(10-s*2)*cruzar,true));
+   const cruza=janela(.26,.46,.735,.962);
+   pose.chest+=1.5*cruza;pose.nod-=2*cruza;pose.angulo-=.035*cruza;
+   pose.giroRosto+=.26*cruza;pose.giroCorpo-=.135*cruza;
+   pose.face=cruza>.64?'deboche':'confianca';
+   pose.look={tilt:-.054*cruza,grin:.74*cruza,dir:1,wink:u>.565&&u<.646};
+   par(s=>braco(s,3+s*4,-109-s*8,janela(.265+s*.032,.456+s*.032,.743-s*.023,.95-s*.023),'peito',s>0?pi:0,true,s<0?9:7.6,9.7));
    break
   }
   case 'ouvido':{
-   // Mantém o olhar no goleiro. A mão direita fica em concha junto à orelha.
-   const escuta=ease(.12,.41),inclina=escuta*(.16+.043*balanco(.57));
-   pos.angulo=inclina;pos.look={tilt:inclina*.4};
-   pos.hip=1.7*b;pos.x=4*escuta;
-   bracos(s=>s>0?armPose(s,20,-11,10,-20,true):armPose(s,14,-1,8,4,true));
-   pos.escuta=escuta;pos.pulso=.5+.5*balanco(.41);
+   const escuta=janela(.225,.445,.715,.95),espera=pulso(.48,.605,.79);
+   pose.angulo+=.126*escuta+.048*espera;pose.ombroX+=1.7*escuta;
+   pose.nod+=1.3*espera;pose.giroRosto-=.3*escuta;
+   pose.hip+=2*escuta;pose.face=escuta>.5?'deboche':'confianca';
+   pose.escuta=escuta;pose.pulso=espera;
+   par(s=>s>0?braco(s,86+7*espera,217-5*espera,escuta,'concha',-pi/2,true,8.8,8.55):
+    braco(s,49,-58,janela(.26,.44,.71,.915),'punho',.19,true));
    break
   }
   case 'aviao':{
-   sorrir();
-   const curva=balanco(1.02,.19),corrida=balanco(.38);
-   pos.x=-7*arco(0,.35)+32*ease(.17,1.32);
-   pos.angulo=.24*curva*a;
-   pos.hip=-1.2*Math.abs(corrida)*a;
-   pernas(s=>{
-    const passoAlto=Math.max(0,s*corrida)*a;
-    return passo(s,6+3*passoAlto,16-6*passoAlto,8+4*passoAlto,29-12*passoAlto)
-   });
-   abrir(20,-10,32,-11-2*balanco(.61));
+   const corre=janela(.245,.36,.78,.95),onda=balanco(1.12,-.30);
+   pose.angulo+=.164*onda*corre;pose.chest+=.84*corre;
+   pose.giroCorpo+=.32*corre;pose.giroRosto+=.38*onda*corre;
+   pose.x+=lado*16*ease(.26,.87);pose.nod-=.72*corre;
+   const passada=balanco(3.45,.04);
+   for(const s of [-1,1]){
+    const alto=Math.max(0,s*passada)*corre;
+    pisar(s,alto,9,1);pose.legs[s>0?1:0].fx+=s*2.4*Math.cos(2*pi*(u*3.45+.04))*corre
+   }
+   pose.hip-=1.9*Math.abs(passada)*corre;
+   par(s=>braco(s,92+8*onda*s,98+5*onda*s,janela(.17,.368,.74,.965),'aberta',s>0?0:pi));
    break
   }
-  case 'deslize':{
-   sorrir();
-   const cai=ease(.12,.47),pista=clamp((t-.25)/.88);
-   pos.hip=13*cai;pos.x=6*a+33*(1-(1-pista)**2);
-   pos.angulo=-.16*cai;pos.chest=cai;pos.nod=-1.3*cai;
-   pernas(s=>passo(s,6+3*cai,16+13*cai,8+7*cai,29-(s<0?8:5)*cai));
-   abrir(18,-6-7*cai,27,-1-20*cai);
-   pos.relva=clamp((t-.32)/.74);pos.rastro=true;
+  case 'deslize':
+  case 'desaba':{
+   const feliz=gesto==='deslize',cai=janela(.245,.415,.697,.966),choque=pulso(.386,.448,.54);
+   const distancia=clamp((u-.34)/.38),inicio=1-(1-distancia)**2;
+   pose.hip+=11.3*cai+1.5*choque;pose.nod+=(feliz?-2:4)*cai+1.4*choque;
+   pose.chest+=(feliz?1.5:-3.5)*cai-choque;pose.angulo+=(feliz?-.113:.046)*cai;
+   pose.face=feliz?'euforia':'tristeza';pose.baixo=!feliz&&cai>.4;
+   if(feliz){pose.x+=18*inicio;pose.relva=distancia;pose.rastro=true}
+   for(const s of [-1,1]){
+    const dobra=janela(.249+.019*s,.415+.011*s,.715-.027*s,.94-.027*s);
+    const m=pose.legs[s>0?1:0];
+    m.kx+=s*1.5*dobra;m.ky=mix(m.ky,29,dobra);
+    m.fx+=s*6*dobra;m.fy-=6*dobra*pulso(.27,.55,.884)
+   }
+   if(feliz)par(s=>braco(s,104+s*3,136+s*7,janela(.25,.46,.695,.94),'punho'));
+   else par(s=>braco(s,55,211,janela(.30,.49,.725,.97),'aberta',-pi/2,true));
    break
   }
   case 'samba':{
-   sorrir();
-   const gingado=balanco(.54,.12)*a,batida=Math.abs(gingado);
-   pos.x=6*gingado;pos.angulo=-.145*gingado;pos.hip=3*(1-batida)*a;
-   bracos(s=>armPose(s,16,-7+s*gingado*5,18-6*s*gingado,-17+8*s*gingado));
-   pernas(s=>{const joelho=Math.max(0,s*gingado);return passo(s,6+4*joelho,16-10*joelho,9-4*joelho,29-11*joelho)});
-   pos.ritmo=a;pos.pulso=gingado;
+   const base=janela(.22,.34,.78,.978),gingado=balanco(2.72,.34)*base;
+   const resposta=balanco(2.72,.22)*base;
+   pose.ombroX+=1.6*resposta;pose.x+=3.3*gingado;pose.angulo-=.13*resposta;
+   pose.hip+=2.3*(base-Math.abs(gingado));pose.giroCorpo+=.29*gingado;
+   pose.giroQuadril-=.34*resposta;pose.nod-=1.35*Math.abs(gingado);
+   for(const s of [-1,1])pisar(s,Math.max(0,s*gingado),9,-2);
+   par(s=>braco(s,69+s*17*gingado,146+s*31*resposta,base,'punho'));
+   pose.ritmo=base;pose.pulso=gingado;
    break
   }
   case 'soco':{
-   sorrir();
-   const punho=ease(.15,.39)-.8*ease(.44,.64)+.8*ease(.65,.86)-.38*ease(.9,1.2);
-   const impulso=arco(.15,.52)+arco(.65,1.02);
-   pos.x=4*punho;pos.angulo=.11*punho;pos.chest=2*punho;
-   bracos(s=>s===1?armPose(s,14,-5-18*punho,11+6*punho,-12-26*punho,true):armPose(s,14,-2,9,3,true));
-   pernas(s=>s<0?passo(s,7,16-9*impulso,8,29-10*impulso):passo(s,6,16,9,29));
+   const soco=pulso(.26,.399,.538)+pulso(.53,.659,.855);
+   pose.ombroX+=1.5*soco;pose.angulo-=.076*soco;pose.nod-=1.9*soco;
+   pose.chest+=2*soco;pose.face=soco>.22?'euforia':'determinado';
+   pisar(-1,soco,6);
+   par(s=>s===1?braco(s,74+56*soco,190-15*soco,ativa,'punho'):
+    braco(s,56,-70,ativa,'punho',0,true));
    break
   }
   case 'coracao':{
-   sorrir();
-   const junta=ease(.17,.44);
-   pos.chest=b;pos.nod=1.3*b;
-   abrir(14,-2,12-9*junta,6-13*junta,true);
-   pos.coracao=ease(.36,.5);pos.pulso=arco(.46,.69)+arco(.76,.99);
+   const junta=janela(.23,.466,.713,.94),batida=pulso(.464,.53,.62)+pulso(.628,.697,.762);
+   pose.chest+=.98*junta+.56*batida;pose.nod+=.89*junta;
+   pose.coracao=junta;pose.pulso=batida;
+   par(s=>{
+    const m=braco(s,19,-107,junta,'coracao',-pi/2,true);
+    const pega=ease(.76,1,junta);
+    m.wx=mix(m.wx,s*3,pega);m.wy=mix(m.wy,-3,pega);return m
+   });
+   break
+  }
+  case 'silencio':{
+   const pede=janela(.245,.45,.721,.962);pose.silencio=pede;
+   pose.chest+=.95*pede;pose.face=pede>.45?'deboche':'confianca';
+   pose.angulo-=.028*pede;pose.nod+=1.2*pede;
+   par(s=>s===1?braco(s,-7,-136,pede,'silencio',-pi/2,true,5,8.85):
+    braco(s,82,112,ativa,'aberta',-pi+.22));
+   break
+  }
+  case 'escudo':{
+   const bate=pulso(.30,.423,.546)+pulso(.533,.652,.797);
+   pose.chest+=1.3*ativa-1.8*bate;pose.angulo+=.049*bate;
+   pose.nod-=1.6*ativa-1.7*bate;pose.face=bate>.27?'euforia':'determinado';
+   par(s=>s>0?braco(s,58,-51-63*bate,janela(.22,.34,.73,.965),'peito',-pi,true):
+    braco(s,125,166,janela(.27,.485,.73,.968),'punho'));
+   break
+  }
+  case 'beijo':{
+   const segura=janela(.20,.39,.759,.96),beija=janela(.37,.502,.657,.814);
+   pose.beijo=beija;pose.nod+=4.9*beija;pose.cabeca+=1.6*beija;
+   pose.chest-=1.56*beija;pose.face=beija>.25?'alivio':'alegria';
+   par(s=>s>0?braco(s,48+25*beija,-110,segura,'beijo',-2.68,true,8.4,8.1):
+    braco(s,37,-58,segura,'peito',-.49,true));
+   break
+  }
+  case 'apontar':{
+   const alvo=janela(.205,.432,.73,.982),destaca=pulso(.482,.582,.717);
+   pose.face=alvo>.54?'confianca':'alegria';
+   pose.giroRosto+=.43*alvo;pose.giroCorpo+=.22*alvo;
+   pose.ombroX+=1.44*alvo;pose.nod-=1.6*alvo;pose.angulo+=.062*destaca;
+   par(s=>s>0?braco(s,108+7*destaca,115+5*destaca,alvo,'apontar',-.44):
+    braco(s,47,-66,ativa,'punho',.18,true));
+   break
+  }
+  case 'ceu':{
+   const alto=janela(.26,.48,.77,.96);
+   pose.face=alto>.47?'alivio':'confianca';pose.chest+=1.58*alto;pose.nod-=2.25*alto;
+   par(s=>braco(s,142-7*s,179-3*s,janela(.20+.044*s,.44+.031*s,.711+.039*s,.938+.029*s),'apontar',-pi/2));
+   break
+  }
+  case 'alivio':{
+   const folego=janela(.192,.38,.408,.659),solta=pulso(.39,.67,.947);
+   pose.hip+=2.55*solta;pose.chest+=2.8*folego-1.4*solta;pose.nod+=3*solta-2*folego;
+   pose.angulo+=.037*solta;pose.face=folego>.55?'nervoso':'alivio';
+   par(s=>s>0?braco(s,52,-112,ativa,'peito',-pi,true):
+    braco(s,67-18*solta,-39-38*solta,ativa,'palma',.23,true));
+   break
+  }
+  case 'grupo':{
+   const abraco=janela(.224,.416,.735,.959),pula=voo(.46,.58)+voo(.58,.70);
+   pose.face=abraco>.52?'euforia':'alegria';
+   pose.chest+=1.15*abraco;pose.salto=3.5*pula;pose.hip+=1.26*(pulso(.37,.453,.50)+pulso(.69,.731,.84));
+   pose.nod-=1.12*pula;pose.giroRosto+=.33*abraco*balanco(1.27,-.167);
+   par(s=>braco(s,113,89,abraco,'aberta',s>0?.38:pi-.38));
    break
   }
   case 'cabeca':{
-   pos.nod=3*a;pos.hip=2*a;pos.angulo=-.065*b;
-   abrir(19,-14,7,-26,true);
+   const ergue=janela(.18,.417,.704,.96);pose.nod+=3*ergue;pose.chest-=1.42*ergue;
+   pose.angulo-=.037*ergue;pose.face=u<.51?'susto':'frustrado';
+   par(s=>braco(s,124,219,ergue,'aberta',-pi/2-.53*s,true));
    break
   }
   case 'rosto':{
-   pos.frente=true;pos.face='susto';
-   pos.hip=2*b;pos.nod=4*b;pos.angulo=.047*balanco(.7)*b;
-   abrir(11,-6,4,-17,true);pos.cobre=b;
+   const cobre=janela(.24,.434,.674,.935),respira=balanco(3.25)*cobre;
+   pose.face=u<.36?'susto':'tristeza';
+   pose.cobre=cobre;pose.nod+=4.6*cobre;pose.chest-=2*cobre;pose.hip+=2*cobre+.45*respira;
+   par(s=>braco(s,21,-143,cobre,'aberta',-pi/2,true,6.7,9));
    break
   }
   case 'cintura':{
-   pos.frente=true;pos.face='frustrado';
-   pos.nod=3*b;pos.angulo=.063*b;
-   pos.cabeca=2.5*b*balanco(.55);
-   abrir(16,-3,9,3,true);
-   pernas(s=>passo(s,7,17,8+4*a,29));
+   const baixa=janela(.23,.39,.71,.94);
+   pose.nod+=3.4*baixa;pose.ombroX+=.78*baixa;pose.cabeca+=1.5*balanco(2.17)*baixa;
+   pose.giroRosto+=.37*balanco(2.17)*baixa;pose.hip+=1.32*baixa;
+   pose.angulo+=.067*baixa;
+   par(s=>braco(s,63,-56,baixa,'peito',s>0?2.53:.61,true));
    break
   }
   case 'incredulo':{
-   pos.frente=true;pos.face='susto';
-   const ombros=arco(.22,.63)+arco(.64,1.12)*.65;
-   pos.chest=2.2*ombros;pos.nod=-a;pos.angulo=-.08*b;
-   abrir(17,-4,25,-11-5*ombros);
-   pos.duvida=b;
+   const pergunta=pulso(.232,.39,.538)+.74*pulso(.524,.663,.82);
+   pose.face=u<.67?'susto':'frustrado';pose.nod-=1.8*pergunta;
+   pose.chest+=1.67*pergunta;pose.angulo-=.04*ativa;
+   pose.giroRosto+=.51*balanco(1.48)*ativa;
+   par(s=>braco(s,61+23*pergunta,102+14*pergunta,ativa,'palma',s>0?-.32:-pi+.32));
    break
   }
   case 'grama':{
-   const recuo=arco(.05,.37),chute=arco(.37,.81);
-   pos.nod=2.7*a;pos.angulo=-.1*chute;
-   pernas(s=>s<0?passo(s,7,16,8,29):passo(s,6-recuo*4+chute*8,16-6*chute,8-recuo*9+15*chute,29-11*recuo-8*chute));
-   bracos(s=>armPose(s,14+chute*3,-2,14+8*chute,6-13*chute));
-   pos.relva=clamp((t-.39)/.43);
+   const recua=pulso(.112,.32,.557),chuta=pulso(.326,.55,.824);
+   pose.face='raiva';pose.angulo+=-.097*recua+.092*chuta;pose.x-=1.5*recua;
+   pose.giroRosto-=lado*1.25*ativa;pose.giroCorpo-=lado*.65*ativa;
+   pose.nod+=3.3*ativa;pose.ombroX+=1.4*chuta;
+   const m=pose.legs[1];m.fx+=-5*recua+9*chuta;m.fy-=9*recua+4*chuta;
+   m.ky-=3*chuta;m.kx+=5*chuta;pose.relva=clamp((u-.448)/.35);
+   par(s=>braco(s,33+s*13*recua,8-s*41*chuta,ativa,'punho'));
    break
   }
-  case 'curvado':{
-   pos.frente=true;pos.face='frustrado';
-   const abaixa=ease(.18,.59);
-   pos.hip=6*abaixa;pos.chest=-6*abaixa;pos.nod=6*abaixa;
-   pernas(s=>passo(s,6+4*abaixa,16-abaixa,8+5*abaixa,29));
-   abrir(13,1,10,5,true);
-   break
+  default:{
+   const baixa=janela(.225,.429,.689,.964);
+   pose.chest-=4.27*baixa;pose.nod+=5.66*baixa;pose.hip+=5.75*baixa;
+   pose.angulo+=.057*baixa;pose.face='frustrado';
+   for(const s of [-1,1])pose.legs[s>0?1:0].kx+=s*3*baixa;
+   par(s=>braco(s,40,-34,baixa,'peito',pi/2,true));
   }
  }
- // O corpo gira no eixo dos pés. Os braços partem da postura do chute.
- pos.front=pos.frente&&t>=.125;
- if(pos.frente)pos.turn=1-.58*arco(.015,.235);
- if(!pos.front)pos.face=null;
- if(genteNova&&pos.front&&!reducedMotion){
-  if(pos.face==='joy'){pos.nod-=1.8*arco(.2,.48);pos.chest+=.78*arco(.22,.61)}
-  if(pos.face==='frustrado'){if(t<.53)pos.face='susto';pos.nod+=1.55*ease(.36,.95);pos.chest-=.78*ease(.45,1)}
+ pose.front=Math.cos(pose.giroCorpo)>0;
+ if(!pose.front&&!costas)pose.face=erro?'susto':'determinado';
+ if(retorno>.76)pose.face=erro?'frustrado':'confianca';
+ for(const m of pose.arms){
+  m.ex+=pose.ombroX;m.wx+=pose.ombroX;
+  m.ey+=pose.hip-pose.chest;m.wy+=pose.hip-pose.chest
  }
- const juntar=ease(.025,pos.frente ? .31 : .26);
- pos.angulo=mix(-.086,pos.angulo,ease(0,.19));
- for(const [i,m] of pos.arms.entries()){
-  const lado=i?1:-1,altura=pos.hip-pos.chest;
-  m.ex=mix(lado*13,m.ex,juntar);m.ey=mix(0,m.ey+altura,juntar);
-  m.wx=mix(lado*12,m.wx,juntar);m.wy=mix(7,m.wy+altura,juntar)
- }
- return pos
+ return pose
 }
 
-// Detalhes na mesma grade de pixels da camisa e do rosto.
-function detalhesDoGesto(act,skin){
- if(act.silencio>.35){
-  const {wx,wy}=act.arms[1],l=Math.round(7*act.silencio);
-  px(wx-2,wy-l,4,l+1,ink);px(wx-1,wy-l+1,2,l,skin)
+function detalhesDoGesto(act){
+ if(act.coracao>.91){
+  // O coração aparece acima das mãos sem esconder os dedos.
+  const x=14,y=-27-Math.round(3*act.pulso);
+  px(x+1,y,2,2,'#ff4672');px(x+4,y,2,2,'#ff4672');
+  px(x,y+1,7,2,'#e72151');px(x+1,y+3,5,1,'#e72151');px(x+2,y+4,3,1,'#be1035');px(x+3,y+5,1,1,'#be1035');
+  px(x+1,y+1,2,1,'#ffdbd9')
  }
- if(act.coracao>.2){
-  const z=act.pulso>.53?1.4:1;
-  p.save();p.translate(0,-8);p.scale(z,z);
-  const linhas=['.##.##.','#######','#######','.#####.','..###..','...#...'];
-  for(const borda of [1,0])linhas.forEach((linha,y)=>{
-   for(let j=0;j<linha.length;j++)if(linha[j]==='#')px(j-3-borda,y-3-borda,1+2*borda,1+2*borda,borda?ink:y>=3?'#d80c49':'#ff3168')
-  });
-  px(-2,-2,2,1,'#ffe6df');p.restore()
- }
- if(act.cobre>.4){
-  for(const {wx,wy} of act.arms){
-   px(wx-3,wy-5,6,7,ink);px(wx-2,wy-4,4,7,skin);
-   px(wx-1,wy-4,1,4,'#fff4')
-  }
- }
- if(act.escuta>.6){
-  const m=act.arms[1];
-  px(m.wx-1,m.wy-4,3,7,skin);px(m.wx,m.wy-4,2,2,'#ffce9e');
-  const d=act.pulso>.5?2:0;
-  for(let j=-1;j<=1;j++){
-   px(17+d-Math.abs(j)*2,m.wy-2+j*5,5,2,'#ffcb28');
-   px(20+d-Math.abs(j)*2,m.wy-2+j*6,3,2,'#ffffcc')
-  }
- }
- if(act.palmas>.08||act.duvida>.25){
-  for(const [i,m] of act.arms.entries()){
-   const s=i?1:-1;
-   px(m.wx+(s>0?-2:-5),m.wy-3,8,5,ink);
-   px(m.wx+(s>0?-1:-4),m.wy-2,6,3,skin);
-   if(act.palmas>.6){
-    px(m.wx-1,m.wy-9,2,4,'#fffbd2');px(m.wx+4*s,m.wy-7,2,3,'#ffca15')
-   }
-  }
- }
- if(act.ritmo>.6){
+ if(act.ritmo>.7){
   for(const s of [-1,1]){
-   const x=26*s-2,y=-32+Math.round(s*act.pulso*4);
-   px(x-2,y+6,6,5,ink);px(x+1,y-1,4,10,ink);px(x+1,y-1,7,5,ink);
+   const x=22*s-2,y=-32+Math.round(s*act.pulso*3);
    const cor=s>0?'#fff260':'#69faff';
-   px(x-1,y+7,4,3,cor);px(x+2,y,2,9,cor);px(x+2,y,5,3,cor)
+   px(x,y,1,6,cor);px(x,y,4,1,cor);px(x-2,y+5,3,2,cor)
   }
  }
 }
-
 function gramaSolta(x,y,un,pose){
  const t=pose.relva;
  if(!(t>0&&t<1))return;
@@ -311,17 +382,21 @@ function gramaSolta(x,y,un,pose){
 }
 
 function shotReaction(x,ground,h){
- const pose=poseCobrador(reacao,(elapsed-inicioDoGesto)/1000);
+ const ms=elapsed-inicioDoGesto;
+ const dt=replaying?Math.min(1,(tempoDeResultado()-inicioDoGesto)/(1000*duracaoGesto(reacao))):1;
+ const pose=transicaoDoChute(poseCobrador(reacao,ms/(dt*1000)),ms);
  const unidade=h/67;
  x+=unidade*pose.x;
  // O pé ou joelho mais baixo toca a grama quando o corpo se inclina.
  const sen=Math.sin(pose.angulo),cos=Math.cos(pose.angulo);
+ const cp=Math.cos(pose.giroQuadril),sp=Math.sin(pose.giroQuadril);
  let apoio=0;
- for(const perna of pose.legs||[{kx:-6,ky:16,fx:-8,fy:29},{kx:6,ky:16,fx:8,fy:29}]){
-  const {kx,ky,fx,fy}=perna;
-  apoio=Math.max(apoio,fx*sen+fy*cos+4,kx*sen+ky*cos+4)
+ for(let i=0;i<2;i++){
+  const {kx,ky,fx,fy}=pose.legs[i],lado=i?1:-1;
+  apoio=Math.max(apoio,tornozeloNoGiro(fx,cp,sp,lado)*sen+fy*cos+4,joelhoNoGiro(kx,cp,sp,lado)*sen+ky*cos+4)
  }
  const elevacao=pose.salto+(apoio-33)*(1-clamp(pose.salto/2));
+ if(reacao==='grupo')reunirEquipe(x,ground,h,pose);
  figure(x,ground,h,pose,pose.angulo,elevacao*unidade);
  gramaSolta(x,ground,unidade,pose)
 }

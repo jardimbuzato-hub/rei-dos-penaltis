@@ -32,6 +32,7 @@ function apoioDaPose(rig){
 function prepararPostura(fase,perfil,passos,flexao){
  const ritmo=fase*.008*baseGK(perfil).ritmo;
  const rig=keeperRig(0,0,0,flexao+passos*Math.abs(Math.sin(ritmo))*.12,0,0);
+ rig.baseVisual={ritmo,passos,flexao,perfil};
  for(let i=0;i<2;i++)passoGK(rig.parts[i],i?1:-1,fase,perfil,flexao,passos);
  return apoioDaPose(rig)
 }
@@ -209,7 +210,8 @@ function mergulho(flight,ms,tx,ty,C,B,G,GH,idle,ficaCaido=false,info={}){
  const altura=ms>0?mix(alvoH,rig.support,queda**2):mix(impulso.support,alvoH,progresso)+salto;
  const clearance=queda===1?0:Math.max(0,altura-rig.support);
  if(estica>.46&&ms<chao)rig.expressao={esforco:true,tilt:0};
- return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch:alcance*estica*(1-encolhe),clearance,pouso:chao,recuperadoEm:tempo}
+ return {x,y:B-(rig.support+clearance)*unit,size,rig,stretch:alcance*estica*(1-encolhe),clearance,pouso:chao,recuperadoEm:tempo,
+   defesaVisual:{t,ms,dir,lado,baixo,alto,encaixe,encolhe,levanta,finaliza,ficaCaido,perfil:info.perfil}}
 }
 // A bola muda de trajetória só depois do contato. A âncora do rebote
 // é a pose no impacto e não a posição atual das mãos em recuperação.
@@ -240,4 +242,120 @@ function bolaNaDefesa(pose,flight,inicial){
   y=mix(y0,B-r,f**1.6)-Math.abs(Math.sin(f*Math.PI*2))*GH*.062
  }else return aposLuva(ms,x0,y0,tipo,dir,traves)
  return {x,y,r,ground}
+}
+
+// O desenho é uma cópia curta das articulações. O esqueleto de contato nunca
+// recebe ajustes estéticos, mesmo que bolaNaDefesa seja chamada depois do desenho.
+function posturaDeDefesa(pose){
+ const origem=pose.rig,base=origem.baseVisual,d=pose.defesaVisual;
+ if(reducedMotion||origem.gesture||origem.reacao||(!base&&!d))return {rig:origem,act:origem.reacao};
+ const rig={...origem,parts:[{...origem.parts[0]},{...origem.parts[1]}]};
+ const act={look:{tilt:0}};
+ if(!d){
+  // Contrapeso no lado do apoio. As duas mãos não sobem com o mesmo pé.
+  const {ritmo,passos,perfil,flexao}=base;
+  const ativo=perfil==='Agitado',peso=passos*baseGK(perfil).passo;
+  const troca=Math.sin(ritmo)*peso,armar=easeKeeper((flexao-.3)/.6);
+  const peito=Math.sin(ritmo*.42)*passos;
+  act.ombroX=-troca*1.58;
+  act.cabeca=troca*.88;
+  act.nod=.95*armar+.64*peito;
+  act.chest=.88*peito-armar*.83;
+  act.look.tilt=.045*troca-.31*rig.angle;
+  for(let i=0;i<2;i++){
+   const m=rig.parts[i],s=i?1:-1;
+   if(m.front)continue;
+   const pisa=Math.max(0,-s*troca);
+   m.kx-=troca*1.45;
+   m.ex-=troca*1.9;m.ey+=pisa*.94;
+   m.wx-=troca*2.5+s*.55*armar;m.wy-=pisa*1.1+1.3*armar;
+   m.mao=armar>.45||ativo&&pisa>.6?'aberta':'concha';
+   m.direcao=-Math.PI*.5+s*(.42+.27*pisa-.25*armar)
+  }
+  return {rig,act}
+ }
+ const {t,ms,dir,lado,baixo,perfil}=d;
+ const u=dir*lado;
+ if(d.emX){
+  const f=d.abre;
+  act.chest=-1.42*f;act.nod=2.3*baixo*f;act.ombroX=u*2*f;
+  act.giroRosto=.31*u*f;act.look.tilt=-u*.11*f;
+  for(let i=0;i<2;i++){
+   const m=rig.parts[i],s=i?1:-1;
+   m.mao=f>.2?'aberta':'concha';
+   m.direcao=-Math.PI/2+s*(.4+.66*f);
+   m.ey+=2*f;m.ex+=s*2*f
+  }
+  return {rig,act}
+ }
+ const {encolhe,levanta,finaliza,encaixe,alto}=d;
+ const pouso=pose.pouso;
+ const impulso=Math.sin(Math.PI*clamp(t/.65))*baseGK(perfil).forca;
+ const estica=easeKeeper((t-.09)/.86)*(1-encolhe);
+ const pressao=easeKeeper((ms-pouso+82)/168)*(1-easeKeeper((ms-pouso-352)/192))*lado;
+ const amortecer=Math.sin(Math.PI*clamp((ms-pouso+56)/232));
+ const sobe=Math.sin(Math.PI*finaliza),gira=rig.angle;
+ const ar=Math.sin(Math.PI*t)*lado;
+ // Primeiro o olhar, depois o ombro. Na queda a cabeça deixa a linha de
+ // contato e o antebraço inferior toma o peso antes de empurrar o gramado.
+ act.ombroX=u*(1.94*impulso-1.65*encolhe*(1-finaliza)-.9*sobe);
+ act.chest=2.38*estica-.9*impulso-1.65*amortecer-1.25*sobe;
+ act.nod=1.9*impulso-.95*alto*estica+2.65*amortecer+1.68*sobe;
+ act.cabeca=-u*(1.74*estica+1.12*amortecer);
+ act.giroRosto=u*(.58*impulso+.38*estica-.32*encolhe*(1-finaliza));
+ act.look.tilt=-dir*(.16*ar+.22*lado*estica+.29*pressao+.10*lado*sobe);
+ if(ms===0||ms<pouso*.76)act.face='determinado';
+ else if(ms<pouso+90)act.face='determinado';
+ else if(result==='goal')act.face=d.ficaCaido?'tristeza':'frustrado';
+ else if(result==='save'&&ms>pouso+305)act.face='alivio';
+ else act.face='foco';
+ const sn=Math.sin(gira),cs=Math.cos(gira);
+ const largura=rig.largura=1-((1-(rig.largura||1))*.46);
+ const recuo=encaixe?0:Math.sin(Math.PI*clamp(ms/162));
+ for(let i=0;i<2;i++){
+  const s=i?1:-1,m=rig.parts[i],lider=s===dir;
+  // A perna de impulsão termina de estender antes da livre abrir a tesoura.
+  // Limitar a altura pela projeção impede atravessar a linha do gramado.
+  if(ar>.001){
+   const carga=ar*(lider?1:-1);
+   m.ky-=carga*2.65;m.kx+=dir*carga*.84;
+   m.fy-=carga*2.8;
+   const excesso=Math.max(0,m.fx*sn+m.fy*cs+4-rig.support-pose.clearance);
+   m.fx-=sn*excesso;m.fy-=cs*excesso
+  }
+  m.mao=encaixe&&estica+encolhe>.62?'concha':estica+impulso+pressao>.16?'aberta':'concha';
+  const alvo=m.baixa?Math.PI/2:-Math.PI/2;
+  m.direcao=alvo+s*(.42*(1-estica)-.22*ar+(lider?.4:-.3)*recuo);
+  m.ex+=s*(2*impulso+2.65*estica+2*amortecer);
+  m.ey+=lider?1.24*ar:-1.18*ar;
+  if(encaixe)continue;
+  if(!lider){
+   // A segunda luva não toca a bola nas espalmadas laterais.
+   m.wx+=s*(4.6*lado*estica+4*pressao);
+   m.wy+=ar*5.6+7*pressao;
+   m.ex+=s*(3.5*pressao+3.4*lado*estica);
+   m.ey+=2*pressao;continue
+  }
+  m.wy+=2.85*recuo;m.ey+=1.65*recuo;
+  if(pressao>0){
+   const r=rig.support-6.1,apoioX=dir*(6+5.6*levanta);
+   const x=(apoioX*cs+r*sn)/largura,y=r*cs-apoioX*sn;
+   m.wx=mix(m.wx,x,pressao);m.wy=mix(m.wy,y,pressao);
+   m.ex=mix(m.ex,dir*12.5,pressao);m.ey=mix(m.ey,m.wy*.42-5.8,pressao);
+   const giraMao=dir>0?0:-Math.PI;
+   m.direcao=mix(m.direcao,giraMao-gira,pressao);
+   if(pressao>.24)m.front=true
+  }
+ }
+ // Corrige a projeção da manga e da palma, sem mover uma luva de contato.
+ const limite=rig.support+pose.clearance;
+ for(const m of rig.parts){
+  const cotovelo=sn*m.ex*largura+cs*m.ey+4-limite;
+  if(cotovelo>0){m.ex-=sn*cotovelo/largura;m.ey-=cs*cotovelo}
+  if(!encaixe){
+   const palma=sn*m.wx*largura+cs*m.wy+6-limite;
+   if(palma>.0001){m.wx-=sn*palma/largura;m.wy-=cs*palma}
+  }
+ }
+ return {rig,act}
 }

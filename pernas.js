@@ -81,7 +81,8 @@ function guardaX(flight,ms,mx,my,inicio,perfil,tempo){
  }
  apoioDaPose(rig);
  const x=mix(inicio,C+desloca*u,easeKeeper(t))+(climate==='rain'?dir*lado*3*u*volta:0);
- return {x,y:B-rig.support*u,size,rig,stretch:0,clearance:0,recuperadoEm:600}
+ return {x,y:B-rig.support*u,size,rig,stretch:0,clearance:0,recuperadoEm:600,
+  defesaVisual:{t,ms,dir:dir||1,lado,baixo,emX:true,abre,volta,perfil}}
 }
 // A bola cruza o plano da linha de gol uma única vez. Cápsulas cobrem
 // o joelho, a canela e a chuteira. Medir no referencial local evita

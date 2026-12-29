@@ -3,86 +3,50 @@
 const bothSides=fn=>[-1,1].map(fn);
 function armPose(s,ex,ey,wx,wy,front=false){return {ex:ex*s,ey,wx:wx*s,wy,front}}
 function deepBreath(){
- const phase=(clock%1670)/1670,inhale=Math.sin(Math.PI*phase)**2;
- const h=reducedMotion?0:inhale*(decisive?3:2.1);
- return {chest:h,nod:-h*.47,arms:bothSides(s=>armPose(s,13+h,-1-h,12+h*.7,6-h))}
-}
-function detailsPlayer(act,skin,y,sy){
- const face=genteNova?null:act.face;
- if(act.captain&&!genteNova){px(-15,sy+4,7,3,'#ffcf27');px(-15,sy+4,7,1,'#ffffb2')}
- if(face==='joy'){
-  p.save();p.translate(Math.round(act.cabeca||0),0);
-  for(let s of [-1,1]){
-   px(4*s-2,y-8,4,4,skin);px(4*s-2,y-7,4,2,ink);px(4*s-1,y-8,2,2,ink);
-   px(5*s-1,y-5,2,1,'#ed6148')
-  }
-  px(-4,y-3,8,3,ink);px(-3,y-2,6,4,ink);px(-3,y-3,6,1,'#fff');px(-2,y,4,1,'#ee5b63')
-  p.restore()
- }else if(face==='frustrado'||face==='susto'){
-  const x=Math.round(act.cabeca||0);
-  px(x-3,y-2,6,3,skin);
-  if(face==='susto'){
-   px(x-2,y-3,4,4,ink);px(x-1,y-1,2,1,'#ed7257')
-  }else{
-   for(const s of [-1,1]){
-    px(x+4*s-2,y-8,4,4,skin);px(x+4*s-2,y-6,4,1,ink)
-   }
-   if(act.baixo){
-    px(x-7,y-11,14,5,'#25122f50');px(x-7,y-11,14,2,ink)
-   }
-   px(x-3,y-2,6,1,ink);px(x-4,y-1,2,1,ink);px(x+2,y-1,2,1,ink)
-  }
- }else if(face==='cry'){
-  for(const s of [-1,1]){
-   px(s*4-3,y-9,6,6,skin);
-   px(s*4-2,y-6,4,2,ink);px(s*5-1,y-5,2,2,ink);
-   px(2*s-1,y-10,3,2,ink);px(5*s-1,y-9,3,2,ink);
-   if(act.tears>0){
-    const f=(act.tears/670+(s===1?.46:0))%1,x=s*5;
-    const stream=Math.floor(2+Math.min(1,act.tears/350)*4);
-    px(x-1,y-4,2,stream,'#62c8ff');px(x-1,y-4,1,3,'#e7fcff');
-    if(act.tears>300){
-     const drop=y+1+Math.floor(f*f*18);
-     px(x-1,drop,2,4,'#168cdb');px(x-2,drop+1,4,2,'#67dcff');px(x-1,drop+1,1,1,'#fff')
-    }
-   }
-  }
-  px(-4,y-1,8,2,skin);px(-3,y-2,6,3,ink);px(-4,y-1,8,2,ink);px(-2,y,4,1,'#ef5771')
- }
- if(act.arms)for(const arm of act.arms){
-  if(!arm.front)continue;
-  if(act.kitGloves){
-   limb(arm.ex,arm.ey,arm.wx,arm.wy,4.6,kitGoleiro(act.team).a);
-   continue
-  }
-  limb(arm.ex,arm.ey,arm.wx,arm.wy,4.6,skin);
-  px(arm.wx-3,arm.wy-3,6,6,ink);px(arm.wx-2,arm.wy-2,4,4,skin);
-  px(arm.wx-2,arm.wy-2,3,1,'#ffd7a578')
- }
- if(act.arms)detalhesDoGesto(act,skin);
- if(act.kitGloves)for(const arm of act.arms){
-  if(arm.indice){
-   px(arm.wx-2,arm.wy-14,5,14,ink);px(arm.wx-1,arm.wy-13,3,13,'#fff');
-   px(arm.wx,arm.wy-9,2,1,'#7bbee9')
-  }
-  paintGlove(arm)
- }
+ const forte=decisive||derby;
+ const fase=clock*(forte?.00374:.00285);
+ const ritmo=reducedMotion?0:1;
+ const h=(.5-.5*Math.cos(fase))*(forte?2.05:1.58)*ritmo;
+ const peso=.84*Math.sin(fase*.53)*ritmo;
+ const pulso=.5*(1-Math.cos(fase-.56))*ritmo;
+ return {chest:h,nod:-h*.52+.45*peso,ombroX:peso,cabeca:-.46*peso,
+  look:{tilt:.034*peso},face:forte?'determinado':'foco',
+  arms:bothSides(s=>{
+   const a=armPose(s,12.45+.74*h+s*peso,-.72-h+s*peso*.44,
+    11.58+1.45*pulso+s*peso,7.18-h+.46*pulso+s*peso*.64);
+   a.direcao=Math.PI*.5+s*(.13-.11*pulso);
+   return a
+  })}
 }
 function figure(x,ground,h,act,angle=0,jump=0){
  const scale=h/67;
  oval(x,ground,h*.267,h*.042,'#041d36a1');
  ctx.save();ctx.translate(x,ground-33*scale-jump);
- if(act.turn)ctx.scale(act.turn,1);
+
  athlete(false,0,0,h,angle,0,0,null,null,act);
  ctx.restore()
 }
 function walkingPlayer(team,slot,phase,front=false,run=false){
  const stride=Math.sin(phase),speed=run?1.55:1;
+ const hip=-Math.abs(stride)*1.5*speed,ombroX=.91*stride*speed;
+ const giro=.13*Math.sin(phase*.5+slot*1.3)+.069*stride;
+ const oscilacao=Math.cos(phase-.36);
  return {team,slot,front,goalie:slot===10,kitGloves:slot===10,number:[10,9,7,11,8,5,6,2,3,4,1][slot%11],captain:slot===0,
-  hip:-Math.abs(stride)*1.5*speed,
+  hip,ombroX,cabeca:-.42*ombroX,chest:.56*stride*stride,nod:.63*oscilacao,
+  giroRosto:front?giro:(giro<0?-Math.PI:Math.PI)-giro,look:{tilt:-.024*stride},
+  face:slot%3===0?'determinado':slot%3===1?'confianca':'foco',
   arms:bothSides(s=>{
-   const swing=s*stride*speed;
-   return armPose(s,13+swing,-2-2*swing,12-4*swing,6-6*swing-(run?5:0),swing>.28)
+   const puxa=-s*oscilacao;
+   const vem=Math.max(0,puxa),vai=Math.max(0,-puxa);
+   const sup=.51+.14*speed*stride*s+.08*vai;
+   const inf=-.15-.67*vem*speed+.36*vai-(run?.4:0);
+   const ex=8+8.9*Math.sin(sup),ey=hip-9+8.9*Math.cos(sup)-2.2*vem*speed;
+   const braco=8.24-2.6*vem-1.65*vai;
+   const a=armPose(s,ex,ey,ex+braco*Math.sin(inf),ey+braco*Math.cos(inf),front===(puxa>.08));
+   a.ex+=ombroX;a.wx+=ombroX;
+   a.direcao=Math.PI*.5-s*(inf+.16*stride*s);
+   a.mao=run?'punho':'relaxada';
+   return a
   }),
   legs:bothSides(s=>{
    const strideSide=s*stride*speed,lift=Math.max(0,s*Math.cos(phase));

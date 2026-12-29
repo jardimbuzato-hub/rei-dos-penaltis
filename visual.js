@@ -112,107 +112,246 @@ function perfilAtleta(id,ordem,kit){
   calcado:['#fa602f','#5cf3cf','#ffffe3','#fcb429','#ff527b'][(id+slot*3)%5],fase:key*547%3203};
  perfisElenco.set(key,obj);return obj
 }
+// Cada linha descreve uma vista da cabeça, de frente até a nuca.
+// Têmpora, orelha, queixo, olho próximo e distante, nariz, centro e largura da boca.
+const vistasRosto=[
+ [-7,-10,0,-6,4, 2,4, 0,0,8],
+ [-6, -9,1,-4,4, 4,3, 2,2,8],
+ [-4, -7,1,-2,4, 5,2, 5,4,6],
+ [-2, -5,2, 1,4, 7,1, 7,5,5],
+ [ 0, -3,2, 3,4, 0,0, 8,6,4],
+ [ 2, -1,2, 5,3, 0,0, 8,7,3],
+ [ 4,  1,2, 7,1, 0,0, 8,7,2],
+ [ 6,  3,1, 0,0, 0,0, 0,0,0],
+ [ 7,  5,0, 0,0, 0,0, 0,0,0],
+ [ 8,  7,0, 0,0, 0,0, 0,0,0]
+];
+const alturaCorte=[-15,-18,-15,-16,-16,-17,-14,-16];
+// Canto interno da sobrancelha (-1 elevado), nível, abertura do olho, inclinação da cabeça.
+const fisionomias={
+ alegria:[-1,-9,3,0], confianca:[0,-9,3,-.04], foco:[1,-9,3,0],
+ nervoso:[-1,-9,3,.025], raiva:[2,-10,2,.03], frustrado:[1,-9,2,.07],
+ tristeza:[-2,-8,2,.08], susto:[-1,-10,4,-.05], alivio:[0,-9,0,0],
+ deboche:[1,-9,2,-.08], determinado:[1,-9,2,0], euforia:[1,-10,3,-.04]
+};
+function lerEmocao(m,q,act,isGK){
+ const nome=act?.face;
+ if(nome==='cry')return 'tristeza';
+ if(nome==='joy')return derby||decisive||titleGame()?'euforia':'alegria';
+ if(Object.hasOwn(fisionomias,nome))return nome;
+ if(q?.grin>.42)return 'deboche';
+ // Sem consultar resultado, destino do chute ou decisão da IA.
+ if(isGK){
+  if(mode==='fly'||q?.esforco||mode==='run')return 'determinado';
+  if(decisive||titleGame()){
+   if(m.perfil==='Agitado')return 'nervoso';
+   if(m.perfil==='Muralha'||derby)return 'determinado'
+  }
+  if(m.perfil==='Provocador'&&mode==='aim')return 'confianca'
+ }
+ return 'foco'
+}
+// A rotação é aplicada depois de pintar a grade. Assim preservamos olhos e boca
+// mesmo no close. O mesmo recorte é reutilizado, sem criar uma tela por atleta.
+const telaCabeca=document.createElement('canvas');
+telaCabeca.width=28;telaCabeca.height=34;
+const detalheCabeca=telaCabeca.getContext('2d');
 function retrato(front,y,m,q,act,isGK){
  const {skin,hair,corte,barba}=m;
- const face=act?.face,feliz=face==='joy',triste=face==='frustrado'||face==='cry',susto=face==='susto';
- const sorriso=q?.grin>.42&&!face,esforco=isGK&&(mode==='fly'||q?.esforco)&&!face;
- const firme=isGK&&!face&&!sorriso&&!esforco&&m.perfil==='Muralha';
- const pisca=!reducedMotion&&!face&&!esforco&&!sorriso&&(clock+m.fase)%3250<83;
- const grito=feliz&&(reducedMotion||Math.sin(clock*.009+m.fase)>.0);
- const luz='#fff2b73d',sombra='#4b092956',escuro='#1b1227';
+ const t=reducedMotion?0:(clock||0),f=reducedMotion?.62:(act?.faseGesto??.6);
+ const ritmo=t*.004+m.fase*.018,forca=Math.sin(Math.PI*clamp(f));
+ const angulo=Number.isFinite(act?.giroRosto)?act.giroRosto:front?0:
+  (Math.abs(act?.olhar)>.45?Math.sign(act.olhar)*2.17:Math.PI);
+ const vista=Math.min(9,Math.round(Math.abs(angulo)*9/Math.PI)),lado=angulo<0?-1:1;
+ const [tampa,orelha,queixo,perto,wPerto,longe,wLonge,nariz,boca,wBoca]=vistasRosto[vista];
+ const nome=lerEmocao(m,q,act,isGK),[slope,nivel,abertura,tombo]=fisionomias[nome];
+ const chora=act?.face==='cry',alivio=nome==='alivio',euforia=nome==='euforia';
+ const ri=nome==='alegria'||euforia,deboche=nome==='deboche',irritado=nome==='raiva';
+ const nervo=nome==='nervoso',surpresa=nome==='susto',triste=nome==='tristeza';
+ const firme=nome==='determinado',frustrado=nome==='frustrado';
+ const lateral=Math.round(Math.sin(Math.PI*vista/9)*5);
+ const acento=ri?.032*Math.sin(ritmo*3):nervo?.021*Math.sin(ritmo*4):0;
+ const giro=(q?.tilt||0)+(vista>5||reducedMotion?0:((q?.dir||1)*tombo+acento)*forca);
+ const inclinacao=Math.round(clamp(giro,-.42,.42)*20)/20;
+ const sombra='#4b112750',luz='#ffedba47',claro='#fffbea',pelo='#1e1024';
  p.save();p.translate(0,Math.round(y));
- px(-4,-2,8,7,ink);px(-3,-2,6,7,skin);px(-3,-2,6,5,sombra);
- if(q?.tilt)p.rotate(q.tilt);
- const bloco=(x,y,w,h,c)=>{px(x-1,y-1,w+2,h+2,bordaAtleta);px(x,y,w,h,c)};
- bloco(-8,-13,16,12,skin);bloco(-5,-6,10,8,skin);
- px(-7,-9,14,9,skin);px(-6,-3,12,4,skin);
- for(const x of [-10,7]){bloco(x,-6,3,4,skin);px(x+1,-5,1,2,sombra)}
- px(-7,-11,14,10,skin);px(-7,-11,2,8,luz);px(6,-11,2,9,sombra);
- px(-6,-2,12,2,sombra);px(-5,0,10,2,sombra);
- if(front){
+ px(-4,-2,8,7,bordaAtleta);px(-3,-2,6,7,skin);px(-3,-2,6,5,sombra);
+ const g=inclinacao?detalheCabeca:p;
+ if(inclinacao){
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,28,34);
+  g.translate(14,25)
+ }
+ const r=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};
+ const bloco=(x,y,w,h,c)=>{r(x-1,y-1,w+2,h+2,bordaAtleta);r(x,y,w,h,c)};
+ g.save();if(lado<0)g.scale(-1,1);
+ // O maxilar avança durante o perfil enquanto o pescoço permanece sobre a gola.
+ bloco(-8,-13,16,11,skin);bloco(queixo-5,-6,10,8,skin);
+ r(-7,-9,14,9,skin);r(queixo-6,-4,12,5,skin);
+ r(-7,-11,2,8,luz);r(6,-11,2,9,sombra);
+ r(queixo-6,-2,12,2,sombra);r(queixo-5,0,10,2,sombra);
+ if(vista===0||vista===9){
+  bloco(vista===0?7:-10,-6,3,4,skin);
+  r(vista===0?8:-9,-5,1,2,sombra)
+ }else if(vista===1||vista===8)bloco(vista===1?8:-9,-6,1,4,skin);
+ if(vista<7){
+  const escuro=barba===1?hair:'#290e3759';
   if(barba===1||barba===3){
-   const c=barba===1?hair:'#270e3155';
-   for(let s of [-1,1]){
-    px(s<0?-7:5,-4,2,4,c);px(s<0?-6:4,-2,2,3,c)
-   }
-   px(-5,0,10,2,c);px(-3,1,6,1,c)
+   r(tampa,-4,2,4,escuro);
+   if(vista<3)r(6,-4,2,4,escuro);
+   r(queixo-5,-1,10,3,escuro);
+   if(vista>0)r(queixo-6,-2,12,2,escuro)
   }
-  if(barba===2){px(-5,-3,10,2,hair);px(-5,-2,2,2,hair);px(3,-2,2,2,hair)}
-  const olhosFechados=face==='cry'||pisca||(feliz&&!grito);
-  for(let s of [-1,1]){
-   const x=s*4-2,brow=susto||feliz||sorriso&&s===q.dir?-10:-9;
-   px(x,brow,4,1,escuro);
-   px(x+((triste||susto)===(s>0)?2:0),brow+1,2,1,escuro);
-   if(olhosFechados||sorriso&&q.wink&&s===q.dir){
-    px(x,-6,4,1,ink);px(x+1,triste?-5:-7,2,1,ink)
+  if(barba===2){
+   const x=boca-Math.ceil(wBoca/2);
+   r(x,-3,wBoca,2,hair);r(x,-2,1,2,hair);
+   if(vista<3)r(x+wBoca-1,-2,1,2,hair)
+  }
+  const ciclo=(t+m.fase)%(nervo?1680:3160);
+  const pisca=!reducedMotion&&!surpresa&&!firme&&ciclo<83;
+  const fecha=chora||pisca||alivio||(ri&&(!euforia||Math.cos(ritmo*2)>.3))||
+   (frustrado&&forca>.9&&Math.sin(ritmo)>.1);
+  const mira=nervo&&!reducedMotion?Math.round(Math.sin(ritmo*2.5)):deboche?-1:0;
+  const arqueado=deboche||nome==='confianca';
+  for(let i=0;i<=1;i++){
+   const x=i?longe:perto,w=i?wLonge:wPerto;
+   if(w===0)continue;
+   if(w===1){r(x,-7,1,3,ink);continue}
+   const sinal=(i?1:-1)*lado,destaque=arqueado&&sinal===(q?.dir||1);
+   const ySobrancelha=destaque?-10:nivel;
+   const grau=destaque?-1:slope;
+   const altura=irritado||firme?2:1;
+   const meio=w>>1;
+   r(i?x+meio:x,ySobrancelha,w-meio,altura,pelo);
+   r(i?x:x+w-meio,ySobrancelha+grau,meio,altura,pelo);
+   if(Math.abs(grau)===2)r(x+meio-1,ySobrancelha+Math.sign(grau),2,1,pelo);
+   const piscarUm=deboche&&sinal===(q?.dir||1)&&(q?.wink||(!reducedMotion&&f>.54&&f<.64));
+   const yOlho=surpresa?-8:abertura===2?-6:-7;
+   if(fecha||piscarUm){
+    r(x,-6,w,1,ink);r(x+1,ri||piscarUm?-7:-5,Math.max(1,w-2),1,ink)
    }else{
-    const oy=susto?-8:-7,eh=esforco?2:susto?4:3;
-    px(x,oy,4,eh,'#fffcf1');px(x+1,oy,2,eh,ink);
-    if(!esforco&&!firme)px(x+1,oy,1,1,'#d5f2ff');
-    if(firme)px(x,-9,4,2,ink)
+    r(x,yOlho,w,abertura,claro);
+    const pupila=clamp(x+meio-1+(vista===0?lado*mira:+!i),x,x+w-2);
+    r(pupila,yOlho,2,abertura,ink);
+    if(abertura>2&&w>=3)r(pupila,yOlho,1,1,'#aae2ff')
    }
-   if(feliz||sorriso)px(x,-4,3,1,'#fd725578');
-   if(face==='cry'&&act.tears>0){
-    const d=(act.tears/590+(s<0?.5:0))%1;
-    px(x+1,-5,2,3+Math.floor(d*3),'#50bffe');px(x+1,-5,1,3,'#eaffff')
+   if(ri||alivio)r(x,-4,Math.min(3,w),1,'#ff635a91');
+   if(chora&&act.tears>0){
+    const d=reducedMotion?.4:(act.tears/605+i*.48)%1;
+    r(x+meio-1,-5,2,3+Math.floor(d*4),'#50bffe');
+    r(x+meio-1,-5,1,3,'#e2faff')
    }
   }
-  px(-1,-5,2,2,sombra);px(-1,-5,1,1,luz);
-  if(feliz||sorriso){
-   px(-4,-3,8,2,ink);px(-3,-2,6,grito?4:3,ink);px(-3,-3,6,1,'#fffbed');
-   if(grito)px(-2,0,4,1,'#ff6180');else px(-2,-2,4,1,'#fffbed');
-   if(sorriso)px(3,-4,2,2,ink)
-  }else if(susto||face==='cry'){
-   px(-2,-3,4,4,ink);px(-1,0,2,1,'#fa697f')
-  }else if(triste){
-   px(-2,-2,4,1,ink);px(-3,-1,2,1,ink);px(1,-1,2,1,ink)
-  }else if(esforco){px(-3,-3,6,3,ink);px(-2,-2,4,1,'#ffffec')}
-  else if(isGK&&m.perfil==='Provocador'){px(-2,-2,5,2,escuro);px(2,-3,2,2,escuro);px(-1,-2,3,1,'#fff2d8')}
-  else if(isGK&&m.perfil==='Agitado'){px(-2,-3,4,3,ink);px(-1,-2,2,1,'#cc5451')}
-  else px(-2,-2,4,1,escuro)
+  if(nervo&&vista<2){
+   const gota=-10+Math.floor(6*((t+m.fase)%1050)/1050);
+   r(-7,gota,2,3,'#1b5389');r(-7,gota,1,2,'#7ccaf9');r(-7,gota,1,1,'#f1faff')
+  }
+  if(vista>=3){
+   bloco(nariz-1,-6,2,2,skin);r(nariz,-6,1,1,luz);r(nariz-1,-5,2,1,sombra)
+  }else{
+   r(nariz-1,-5,2,2,sombra);r(nariz-1,-5,1,1,luz)
+  }
+  // O bigode e a barba contornam a boca sem apagar o desenho dos lábios.
+  const cx=boca,a=Math.max(1,wBoca>>1),b=Math.max(1,a-1),c=Math.max(1,b-1);
+  if(barba&&vista<=3){
+   r(cx-b,-2,b*2,2,skin);r(cx-b,-2,b*2,2,sombra);
+   if(barba===1)r(cx-c,0,c*2,1,'#fdba795a')
+  }
+  const aberta=Math.cos(ritmo*2)>.13;
+  const grito=euforia&&(aberta||forca>.92);
+  if(ri){
+   r(cx-a,-3,a*2,2,ink);r(cx-b,-2,b*2,grito?4:3,ink);
+   r(cx-b,-3,b*2,1,claro);
+   if(grito)r(cx-c,0,c*2,1,'#ff6080');
+   else if(!euforia)r(cx-c,-2,c*2,1,claro)
+  }else if(arqueado){
+   const l=b,dir=lado*(q?.dir||1);
+   r(cx-l,-2,l*2,deboche?2:1,ink);
+   r(dir>0?cx+l-1:cx-l-1,-3,2,1,ink);
+   if(deboche)r(cx-l+1,-2,Math.max(1,l*2-2),1,claro)
+  }else if(surpresa||chora||alivio){
+   const h=alivio?2:surpresa&&forca>.7||chora?4:3;
+   r(cx-c,-3,c*2,h,ink);
+   if(alivio)r(cx-c,-1,c*2,1,'#fc977c');
+   if(!alivio&&h===4)r(cx-c+1,0,Math.max(1,2*c-2),1,'#fc7190')
+  }else if(triste||frustrado||nervo){
+   r(cx-c,-2,c*2,1,ink);r(cx-b,-1,1,1,ink);r(cx+b-1,-1,1,1,ink);
+   if(nervo){r(cx-b,-2,b*2,2,ink);r(cx-c,-2,c*2,1,claro)}
+   if(frustrado)r(cx-c,-1,c*2,1,ink)
+  }else if(irritado||firme){
+   const berra=irritado&&forca>.52;
+   r(cx-b,-3,b*2,berra?5:3,ink);r(cx-c,berra?-3:-2,c*2,1,claro);
+   if(berra)r(cx-c,0,c*2,1,'#e15560')
+  }else r(cx-c,-2,c*2,1,pelo)
  }
- // Cada corte possui uma silhueta e uma nuca próprias.
- const topo=[-15,-18,-15,-16,-16,-17,-14,-16][corte];
- bloco(-8,topo+2,16,-11-topo,hair);bloco(-6,topo,12,4,hair);px(-7,topo+2,14,3,hair);
- for(const x of [-8,6])px(x,-12,2,6,hair);
- if(!front){
-  px(-7,-11,14,8,hair);px(-6,-4,12,2,hair);px(-5,-2,10,1,sombra);
-  px(-7,-6,14,3,'#10142b60');px(-7,-3,14,1,'#15142b66')
+ // Massas de cabelo que passam da têmpora até a nuca sem comprimir o crânio.
+ const topo=alturaCorte[corte],base=corte===6?'#776052':hair;
+ bloco(-8,topo+2,16,-12-topo,base);bloco(-6,topo,12,4,base);r(-7,topo+2,14,3,base);
+ r(-8,-12,2,6,base);
+ if(vista<=1||vista>=7)r(6,-12,2,6,base);
+ if(vista>0){
+  const n=Math.min(7,tampa);
+  r(-8,-12,n+8,8,base);r(-7,-5,n+7,3,base);
+  r(-6,-3,Math.max(1,n+5),2,sombra);
+  r(-7,-6,n+7,2,'#0c142b4d')
  }
+ if(corte===0){
+  r(-6,-14,9,1,luz);r(-8,-9,2,2,'#77594a');r(-8,-10,2,1,skin);
+  if(vista>0){
+   const w=Math.min(14,tampa+7);
+   r(-7,-6,w,4,'#7a5b52');r(-7,-7,Math.min(w,3),1,skin);r(-5,-8,Math.min(w,3),1,skin)
+  }
+ }
+ if(vista>=7){
+  r(-6,-3,12,2,corte===0?'#7a5b52':base);r(-5,-1,10,1,sombra)
+ }
+ if(corte===2&&vista>2){
+  const x=-3-lateral;
+  r(x,-13,6,9,'#be7d2d');r(x+1,-14,4,8,'#f5c963')
+ }
+ if(corte===4&&vista>0)r(-7,-12,Math.min(14,tampa+7),4,'#bd783a');
+ if(corte===5){
+  for(let i=-3;i<=3;i++){
+   const x=i*3-1,fin=x<tampa?-2+(i&1):Math.abs(i)===3?-5:-11+(i&1);
+   if(i===3&&vista>1&&vista<7)continue;
+   r(x,-16,3,16+fin,ink);r(x,-16,2,15+fin,hair);r(x,-16,1,4,luz);
+   if(Math.abs(i)===3)r(x,fin-2,2,1,'#ffcb4a')
+  }
+ }
+ bloco(orelha,-6,3,4,skin);r(orelha,-5,2,2,sombra);r(orelha+1,-6,2,1,luz);
+ g.restore();
+ // O coque é preso atrás. A franja passa à frente e volta com a desaceleração.
+ const desloca=lado*lateral;
+ const balanco=!reducedMotion&&act?.faseGesto!=null?Math.round(Math.sin(f*9)*forca):0;
  switch(corte){
-  case 0:
-   px(-6,-14,9,1,luz);px(-8,-10,2,4,'#9c7b6f');px(-8,-9,2,1,skin);
-   if(!front){px(-7,-6,14,4,'#7a5b52');px(-6,-3,12,1,skin);px(-7,-7,3,1,skin);px(-5,-8,3,1,skin)}
-   break;
   case 1:
    for(const [x,y] of [[-10,-14],[5,-14],[-8,-18],[2,-19],[-4,-20]]){
-    bloco(x,y,5,5,hair);px(x+1,y,3,1,luz)
+    bloco(x,y,5,5,hair);r(x+1,y,3,1,luz)
    }
-   px(-8,-15,16,4,hair);px(-5,-12,3,2,hair);px(1,-12,3,2,hair);break;
+   r(-8,-15,16,4,hair);
+   if(vista<5){r(-5+Math.round(desloca*.5),-12,3,2,hair);r(1+Math.round(desloca*.5),-12,3,2,hair)}
+   break;
   case 2:
-   bloco(-4,-18,8,6,'#e6ae49');bloco(-2,-20,5,5,'#ffe996');px(-3,-16,7,3,'#e6ae49');
-   if(!front){px(-3,-13,6,9,'#c78432');px(-2,-14,4,8,'#f7ca69')}
+   bloco(-4,-18,8,6,'#e6ae49');bloco(-2,-20,5,5,'#ffe996');r(-3,-16,7,3,'#e6ae49');
    break;
   case 3:
-   bloco(-4,-22,8,5,hair);px(-2,-22,4,1,luz);px(-3,-18,6,1,'#f96542');
-   px(-6,-14,3,1,luz);px(-4,-15,3,1,luz);if(!front)px(-2,-4,4,3,hair);break;
-  case 4:
-   bloco(-7,-16,13,4,'#ce8845');bloco(-4,-18,11,4,'#f5b85f');
-   px(-6,-15,8,3,'#f5b85f');px(-3,-17,7,1,'#fff299');px(-7,-12,4,2,'#ce8845');
-   if(!front)px(-7,-11,14,3,'#bd783a');break;
-  case 5:
-   for(let i=-3;i<=3;i++){
-    let x=i*3-1,fin=front?(Math.abs(i)===3?-5:-11+(i&1)):-2+(i&1);
-    px(x,-16,3,16+fin,ink);px(x,-16,2,15+fin,hair);px(x,-16,1,4,luz);
-    if(Math.abs(i)===3)px(x,fin-2,2,1,'#ffcb4a')
-   }break;
-  case 6:
-   px(-6,-13,12,2,'#776052');px(-5,-14,10,1,'#927462');
-   if(!front){px(-7,-11,14,7,'#67544d');px(-6,-4,12,2,'#836751')}
-   break;
+   r(-2-desloca,-19,4,6,hair);
+   bloco(-4-desloca,-22+balanco,8,5,hair);r(-2-desloca,-22+balanco,4,1,luz);r(-3-desloca,-18,6,1,'#f96542');
+   r(-6,-14,3,1,luz);r(-4,-15,3,1,luz);break;
+  case 4:{
+   const a=Math.round(desloca*.35);
+   bloco(-7+a,-16,13,4,'#ce8845');bloco(-4+a,-18,11,4,'#f5b85f');
+   r(-6+a,-15,8,3,'#f5b85f');r(-3+a,-17,7,1,'#fff299');
+   if(vista<5)r(-7+a,-12,4,2,'#ce8845');break
+  }
+  case 6:r(-5,-14,10,1,'#927462');r(-6,-12,12,1,'#62463e');break;
   case 7:
    bloco(-7,-19,10,5,hair);bloco(1,-18,6,5,hair);
-   px(-6,-17,12,5,hair);px(-5,-18,6,1,luz);px(1,-17,4,1,luz);px(-5,-12,5,2,hair);break
+   r(-6,-17,12,5,hair);r(-5,-18,6,1,luz);r(1,-17,4,1,luz);
+   if(vista<6)r(-5+Math.round(desloca*.7),-12,5,2,hair);break
+ }
+ if(inclinacao){
+  p.rotate(inclinacao);p.imageSmoothingEnabled=false;
+  p.drawImage(telaCabeca,-14,-25)
  }
  p.restore()
 }

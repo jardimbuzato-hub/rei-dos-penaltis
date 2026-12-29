@@ -29,7 +29,7 @@ function victoryFrame(g,team,t,colors,rivalGK=false,oponente){
  let cycle=t%5.8;
  const prog=clamp((cycle-.18)/.68);
  let lift=prog*prog*(3-2*prog);
- if(cycle>5.15)lift=clamp((5.8-cycle)/.65);
+ if(cycle>5.15)lift=easeKeeper((5.8-cycle)/.65);
  const light=g.createRadialGradient(153,48,6,153,48,120);
  light.addColorStop(0,'#fff5a378');light.addColorStop(.5,'#ffad3540');light.addColorStop(1,'#ffc00000');
  g.fillStyle=light;g.fillRect(0,0,306,132);
@@ -57,66 +57,46 @@ function victoryFrame(g,team,t,colors,rivalGK=false,oponente){
   partyPlayer(g,x,y,scale,team,i,phase,lift,jump,rivalGK,oponente);
  }
 }
+// No pódio, o mesmo esqueleto da partida é desenhado no canvas da taça.
+// O capitão mantém os pulsos na base. Os demais olham para ele antes de pular.
+const filaDaTaca=[4,10,5,0,1,2,3];
 function partyPlayer(g,x,y,z,id,index,phase,lift,jump,rivalGK,oponente){
- const cap=index===0,which=index+3;
- let skin=['#b76d43','#80452e','#f5ae74','#d88552','#965232','#ee9c5b','#713f2d'][which];
- let hair=['#312039','#15152b','#bb652e','#211526','#16122c','#ebac46','#1f172b'][which];
- let [,,a,b,c,style]=teams[id];a='#'+a;b='#'+b;c='#'+c;
- let special=id===SPECIAL,shorts=id===BRAZIL?c:special?'#091f51':id===15?'#fff':a==='#ffffff'||b==='#ffffff'?b:ink;
- const keeper=index===-2,kit=keeper?kitGoleiro(id,oponente):null;
- const pessoa=genteNova?perfilAtleta(id,[4,10,5,0,1,2,3][index+3],kit):null;
- if(keeper){
-  special=false;({a,b,skin,hair}=kit);
-  style='g';shorts=ink
- }
- if(pessoa)({skin,hair}=pessoa);
- p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,112,112);p.translate(56,56);
- for(let s of [-1,1]){
-  let foot=s*(8+Math.round(jump*.6)),fy=29-Math.round((s===Math.sign(index)?jump*.7:0));
-  limb(s*4,5,s*7,17,6,skin);limb(s*7,17,foot,fy,5,!keeper&&id===BRAZIL?'white':a);
-  px(s*7-3,16,6,2,b);px(s*7-3,19,6,1,'white');
-  limb(foot,fy,foot+3*s,fy+1,4,ink);px(foot-2,fy,5,2,special?'white':'#ff651b');
-  limb(s*4,4,s*5,10,8,shorts);
-  px(s*8-1,5,2,6,special?b:a);
- }
- px(-8,3,16,6,shorts);px(-8,3,16,2,'#0004');
- const trophyBottom=Math.round(-1-lift*36);
- for(let s of [-1,1]){
-  let cheer=Math.sin(phase+s*.5),elX=s*(cap?Math.round(20-5*lift):17);
-  let elY=cap?Math.round(1-lift*22):Math.round(-16+cheer*4);
-  let handX=cap?s*9:s*(19+4*Math.sin(phase+s));
-  let handY=cap?trophyBottom-4:Math.round(-27+cheer*5);
-  limb(8*s,-10,elX,elY,6,a);
-  limb(elX,elY,handX,handY,4,keeper?a:skin);
-  px(elX-3,elY,6,2,special?'white':b);
-  if(keeper)paintGlove({wx:handX,wy:handY});
-  else if(!cap){
-   px(handX-4,handY-4,8,8,ink);px(handX-3,handY-3,6,6,skin);px(handX-3,handY+3,6,2,'white');
+ const slot=filaDaTaca[index+3],cap=index===0,keeper=index===-2;
+ const lado=Math.sign(index),dist=Math.abs(index);
+ const ritmo=Math.sin(phase),voo=clamp(jump/(cap?5:6+dist));
+ const agacha=Math.max(0,-Math.cos(phase))**3*(cap?lift:1);
+ const alonga=Math.sin(Math.PI*lift);
+ const base=Math.round(16-54*lift);
+ const ator={team:id,slot,oponente,front:true,captain:cap,goalie:keeper,kitGloves:keeper,
+  face:cap?(lift<.34?'determinado':'euforia'):voo>.28||keeper?'euforia':'alegria',
+  faseGesto:.5+.32*ritmo,hip:2.2*agacha+(cap?1.6*alonga:0),
+  chest:cap?4.2*lift:voo*1.6+.51*ritmo,
+  giroRosto:cap?.22*ritmo*lift:-lado*(.54-.23*lift+.14*ritmo),
+  look:{tilt:cap?.032*ritmo:-lado*.074+.055*ritmo},
+  nod:cap?1-3*lift:.81*ritmo-1.1*voo,
+  ombroX:cap?0:.76*ritmo};
+ ator.legs=bothSides(s=>{
+  const livre=(cap?s>0:s===lado)?voo:0;
+  return {kx:s*(6+agacha*2+livre),ky:16+agacha-2*livre,
+   fx:s*(8+2*livre),fy:29-livre*(cap?2:5)}
+ });
+ ator.arms=bothSides(s=>{
+  if(cap){
+   const m=armPose(s,14+4*alonga,2-27*lift,11,base-1,true);
+   m.mao='concha';m.direcao=-Math.PI/2-s*.4;
+   return m
   }
- }
- poly([-10,-12,-5,-14,5,-14,10,-12,8,4,-8,4],a,2.4);
- if(style==='v')for(let k=-1;k<=1;k++){px(k*7-2,-12,4,16,b);if(c==='#ffffff'&&!special)px(k*7+2,-12,1,15,c)}
- if(style==='h'||style==='b'){px(-9,-9,18,4,b);px(-8,style==='b'?-5:-1,16,4,style==='b'?c:b)}
- if(style==='d')poly([-9,-12,-5,-13,9,0,8,4,4,4,-9,-8],b);
- px(-8,2,16,2,'#01163855');px(6,-10,2,13,'#02154945');
- px(-4,-13,8,3,special?'#fff':b);
- if(keeper){desenhoCamisa(kit,-12);sujarKit(id,-12,4,null,null)}
- escudoNoPeito(id,-9);
- if(pessoa)retrato(true,-16,pessoa,null,{face:'joy'},keeper);else{
- head(true,-16,skin,hair,which%4,null,kit);
- // Olhos sorrindo, bochechas e boca aberta.
- for(let s of [-1,1]){
-  px(s*4-2,-25,4,6,skin);px(s*4-2,-23,4,2,ink);px(s*4-1,-24,2,1,ink);
-  px(s*4-3,-22,1,2,ink);px(s*4+2,-22,1,2,ink);px(s*5-1,-20,2,1,'#f5805d');
- }
- const open=cap||Math.sin(phase)>.12;
- px(-4,-19,8,3,ink);px(-3,-18,6,open?5:3,ink);px(-3,-19,6,1,'#fff');
- px(-2,-18,4,1,'white');if(open)px(-2,-16,4,2,'#fc5475');
- if(which===1||which===5){px(-7,-29,14,2,b);px(-6,-31,12,2,a)}
- if(cap&&special){px(-6,-33,12,1,'#4e3b40');px(-3,-37,6,3,hair)}
- }
- g.drawImage(sprite,x-Math.round(56*z),y-Math.round(56*z),Math.round(112*z),Math.round(112*z));
- if(cap)goldCup(g,x,y+trophyBottom,skin,phase)
+  const balanco=Math.sin(phase+s*.44);
+  const bracoAlto=s===lado||dist===1;
+  const forca=clamp(.43+.27*balanco+.29*voo+.12*lift);
+  const abre=bracoAlto?forca:.41+.3*balanco;
+  const m=armPose(s,14+2*balanco,-11-8*abre,16+2*balanco,-13-16*abre,true);
+  m.mao=dist===1?'aberta':dist===3&&bracoAlto?'apontar':'punho';
+  m.direcao=-Math.PI/2+s*(.26+.18*balanco);
+  return m
+ });
+ athlete(false,x,y,z*67,cap?0:.038*ritmo,0,0,null,null,ator,g);
+ if(cap)goldCup(g,x,y+base,perfilAtleta(id,slot,null).skin,phase)
 }
 function goldCup(g,x,y,skin,phase){
  g.save();g.translate(x,y);g.lineJoin='round';
@@ -138,7 +118,11 @@ function goldCup(g,x,y,skin,phase){
  rect(-15,-35,30,5,edges);rect(-14,-34,28,3,gold);rect(-13,-34,24,1,'#ffffc2');
  g.beginPath();for(let i=0;i<10;i++){let theta=i*Math.PI/5,r=i%2?2.4:5.5;g.lineTo(r*Math.sin(theta),-23-r*Math.cos(theta))}g.fillStyle='#b36b07';g.fill();
  if(skin)for(let s of [-1,1]){
-  rect(s*10-4,-8,8,9,ink);rect(s*10-3,-7,6,6,skin);rect(s*10-2,-6,4,1,'#ffcf9a')
+  // Só a ponta dos dedos cobre a frente do pedestal.
+  g.save();g.scale(s,1);
+  rect(7,-6,4,5,skin);rect(6,-6,4,2,skin);rect(6,-3,4,2,skin);
+  rect(6,-6,4,1,'#ffdda480');rect(6,-4,4,1,'#43082f85');rect(7,-1,3,1,'#43082f85');
+  g.restore()
  }
  let k=Math.round(2+2*Math.sin(phase));rect(-10,-32-k,1,1+2*k,'white');rect(-10-k,-32,1+2*k,1,'white');g.restore()
 }
