@@ -409,19 +409,56 @@ const kitDigits=[
  [7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],
  [7,4,7,1,7],[7,4,7,5,7],[7,1,1,2,2],[7,5,7,5,7],[7,5,7,1,7]
 ];
-function kitNumber(n,bottom,id,gk=false){
- const digits=String(n).split(''),x0=digits.length===1?-3:-7;
- const light=!gk&&(id===BRAZIL||id===11||teams[id][2]==='ffffff');
- const color=!gk&&id===BRAZIL?'#006343':light?ink:'#fff';
- const edge=light?'#ffffffba':ink;
- for(const outline of [1,0]){
-  if(outline&&id===BRAZIL&&!gk)continue;
-  digits.forEach((d,k)=>kitDigits[+d].forEach((bits,y)=>{
-   for(let x=0;x<3;x++)if(bits&(4>>x)){
-    px(x0+k*8+x*2-outline,bottom-10+y*2-outline,2+2*outline,2+2*outline,outline?edge:color)
+const numerosPadrao=[10,9,7,11,8,5,6,2,3,4,1],numerosFFC=[7,10,9,11,8,5,6,2,3,4,1];
+function numeroCamisa(team,slot=0){
+ return (team===SPECIAL?numerosFFC:numerosPadrao)[slot%11]
+}
+// Cada combinação de algarismo e contraste é pintada uma vez na grade original.
+// A inclinação do tecido nunca interpola os retângulos internos de um algarismo.
+const estampasCamisa=new Map();
+// O espaço disponível diminui quando o jogador se abaixa. Preserva as cinco linhas.
+const linhasCamisa=[
+ [0,2,3,4,5,6],[0,2,3,4,5,7],[0,2,3,5,6,8],[0,2,4,5,7,9]
+];
+function estampaNumero(n,id,gk,altura){
+ const claro=!gk&&(id===BRAZIL||id===11||teams[id][2]==='ffffff');
+ const estilo=!gk&&id===BRAZIL?2:claro?1:0;
+ const chave=altura*1000+estilo*100+n;
+ let tela=estampasCamisa.get(chave);
+ if(tela)return tela;
+ const algarismos=String(n);
+ tela=document.createElement('canvas');
+ // Grade de 5 × 9 com borda de um pixel. O 1 mantém a haste de dois pixels.
+ const colunas=[0,2,3,5],um=[0,1,3,5],faixas=linhasCamisa[altura-8];
+ tela.width=7*algarismos.length;tela.height=altura;
+ const g=tela.getContext('2d');
+ for(let borda=1;borda>=0;borda--){
+  g.fillStyle=borda?(claro?'#fff':ink):(estilo===2?'#006343':claro?ink:'#fff');
+  for(let i=0;i<algarismos.length;i++){
+   const linhas=kitDigits[+algarismos[i]],cols=algarismos[i]==='1'?um:colunas;
+   for(let y=0;y<5;y++)for(let x=0;x<3;x++)if(linhas[y]&(4>>x)){
+    g.fillRect(i*7+1+cols[x]-borda,1+faixas[y]-borda,
+     cols[x+1]-cols[x]+2*borda,faixas[y+1]-faixas[y]+2*borda)
    }
-  }))
+  }
  }
+ estampasCamisa.set(chave,tela);
+ return tela
+}
+function kitNumber(n,id,gk,hy,sy,neck,shear,ct,st){
+
+ // Reserva a nuca e a barra mesmo quando o atleta se curva para colocar a bola.
+ const topo=Math.min(hy-6,Math.max(hy-12,sy+3,Math.round(neck)+6));
+ const altura=clamp(hy+1-topo,8,11);
+ const tela=estampaNumero(n,id,gk,altura);
+ const perfil=Math.abs(st);
+ const largura=Math.max(1,Math.round(tela.width*Math.abs(ct)*(1-.23*perfil)));
+ const desloca=-4.6*st*perfil;
+ // O número segue a linha central das costas, na mesma grade do sprite.
+ // Os limites inteiros mantêm o contorno opaco durante todo o movimento.
+ const centro=topo+altura*.5;
+ const x=Math.round((centro-hy-1)*shear+desloca-largura*.5);
+ p.drawImage(tela,x,topo,largura,altura)
 }
 function poly(coords,c,border=0){
  p.beginPath();for(let i=0;i<coords.length;i+=2)p.lineTo(Math.round(coords[i]),Math.round(coords[i+1]));

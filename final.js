@@ -123,12 +123,9 @@ function desenharFinal(d){
   derrota?1-(fim-ms)/290:0))
 }
 
-function numeroFinal(team,slot){
- return (team===SPECIAL?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[slot%11]
-}
 function uniformeFinal(slot,goleiro=false){
  const team=career.player;
- return {team,slot,number:goleiro?1:numeroFinal(team,slot),
+ return {team,slot,number:goleiro?1:numeroCamisa(team,slot),
   goalie:goleiro,kitGloves:goleiro,front:true,captain:!goleiro&&slot%11===0}
 }
 // As mesmas chuteiras dão o impulso, voam e voltam à grama em cada passada.

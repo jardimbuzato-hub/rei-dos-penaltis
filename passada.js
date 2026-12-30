@@ -4,7 +4,7 @@ function desenharCobrador(r,t,voo,meio,bolaY,tamanho,team,raio,g=ctx){
  const un=tamanho/67;
  const {act,inclina,dx,dy,salto}=passada(r,t,voo,raio/un);
  act.team=team;
- if(g!==ctx){act.slot=0;act.number=10}
+ if(g!==ctx){act.slot=0;act.number=numeroCamisa(team,0)}
  const x=meio+dx*un,base=bolaY+dy*un;
  if(g===ctx&&mode==="result"&&voo===1)fimDaBatida={act,inclina,dx,dy,raio:raio/un};
  sombraDoAtleta(x,base+salto*un,tamanho,clamp(salto/6),g);

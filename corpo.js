@@ -117,14 +117,18 @@ function athlete(isGK,x,y,size,angle,move,follow,rig=null,placing=null,act=null,
    p.scale(.21+.79*ct,1);
    escudoNoPeito(id,sy+3-Math.round(4*(act?.beijo||0)))
   }
- }else if(!roda||ct<-.17){
-  const n=act?.number??(kit?1:(special?[7,10,9,11,8,5,6,2,3,4,1]:[10,9,7,11,8,5,6,2,3,4,1])[(jersey||0)%11]);
-  p.translate(-6.5*st,0);p.scale(Math.abs(ct),1);kitNumber(n,hy-2,id,!!kit)
  }
  p.restore();
+ const neck=sy-4+crouch*5+Math.round(clamp((act?.nod||0)*.48,-1,2));
+ // Estampar fora do recorte e da deformação das faixas, antes dos braços e da cabeça.
+ if(!frente&&(!roda||ct<-.17)){
+  const n=act?.number??(kit?1:numeroCamisa(id,act?.slot??jersey));
+  p.save();p.imageSmoothingEnabled=false;
+  kitNumber(n,id,!!kit,hy,sy,neck,shear,ct,st);
+  p.restore()
+ }
  if(primeiroPlano)manga(primeiroPlano<0?esq:dir,primeiroPlano);
  if(kit)sujarKit(id,sy,hy,rig,act);
- const neck=sy-4+crouch*5+Math.round(clamp((act?.nod||0)*.48,-1,2));
  const headX=ombroX+Math.round(act?.cabeca||0);
  limb(ombroX,sy-1,headX,neck,5.7,skin);
  p.save();p.translate(headX,0);

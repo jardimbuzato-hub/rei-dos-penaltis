@@ -31,7 +31,7 @@ function walkingPlayer(team,slot,phase,front=false,run=false){
  const hip=-Math.abs(stride)*1.5*speed,ombroX=.91*stride*speed;
  const giro=.13*Math.sin(phase*.5+slot*1.3)+.069*stride;
  const oscilacao=Math.cos(phase-.36);
- return {team,slot,front,goalie:slot===10,kitGloves:slot===10,number:[10,9,7,11,8,5,6,2,3,4,1][slot%11],captain:slot===0,
+ return {team,slot,front,goalie:slot===10,kitGloves:slot===10,number:numeroCamisa(team,slot),captain:slot===0,
   hip,ombroX,cabeca:-.42*ombroX,chest:.56*stride*stride,nod:.63*oscilacao,
   giroRosto:front?giro:(giro<0?-Math.PI:Math.PI)-giro,look:{tilt:-.024*stride},
   face:slot%3===0?'determinado':slot%3===1?'confianca':'foco',
